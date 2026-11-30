@@ -369,7 +369,7 @@ export function generateExports({
       publishExports: outputExports,
     };
   }
-  if (typeof source === 'string') {
+  if (typeof source === 'string' && jsSubpaths.length > 0) {
     // Match the Node.js package exports resolver's numeric key check.
     const numericKey = Number(source);
     if (

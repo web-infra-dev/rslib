@@ -367,6 +367,18 @@ describe('generateExports with source', () => {
     },
   );
 
+  it('should allow a numeric source condition when only CSS is exported', () => {
+    expect(
+      generate(
+        [createLibInfo('esm', 'esm')],
+        {
+          esm: [entry('theme', undefined, { css: css('dist/theme.css') })],
+        },
+        { source: '0' },
+      ).exports,
+    ).toEqual({ './theme.css': './dist/theme.css' });
+  });
+
   it('should throw when an entry is built from multiple modules', () => {
     expect(() =>
       generate(
