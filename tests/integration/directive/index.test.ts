@@ -2,6 +2,7 @@ import { describe, expect, test } from '@rstest/core';
 import fs from 'node:fs';
 import os from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { buildAndGetResults, queryContent } from 'test-helper';
 
 const onlyStartsWith = (str: string, target: string) => {
@@ -196,4 +197,16 @@ describe('shims with shebang and directives', async () => {
       }
     },
   );
+
+  test('require.resolve with `require` shims', async () => {
+    for (const files of [contents.esm0!, contents.esm1!]) {
+      const { path, content } = queryContent(files, 'directive.js', {
+        basename: true,
+      });
+      expect(content).toContain('require.resolve(');
+
+      const { resolvePath } = await import(pathToFileURL(path).href);
+      expect(resolvePath()).toBe('node:path');
+    }
+  });
 });
