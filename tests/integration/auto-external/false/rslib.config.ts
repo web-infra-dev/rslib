@@ -4,18 +4,19 @@ import { generateBundleCjsConfig, generateBundleEsmConfig } from 'test-helper';
 export default defineConfig({
   lib: [
     generateBundleEsmConfig({
-      autoExternal: false,
       dts: {
         bundle: true,
       },
     }),
     generateBundleCjsConfig({
-      autoExternal: false,
       dts: {
         bundle: true,
       },
     }),
   ],
+  output: {
+    autoExternal: false,
+  },
   source: {
     entry: {
       index: './src/index.ts',

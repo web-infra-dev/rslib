@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@rstest/core';
+import { describe, expect, onTestFinished, test } from '@rstest/core';
 import path from 'node:path';
 import { composeCreateRsbuildConfig } from '../src/config';
 import { resolveExeTargets } from '../src/exe';
@@ -13,6 +13,7 @@ import {
   assertSupportedExeRuntime,
   isExeSupportedNodeVersion,
 } from '../src/exe/version';
+import { logger } from '../src/utils/logger';
 
 const packageRoot = path.resolve(import.meta.dirname, '..');
 
@@ -192,6 +193,13 @@ describe('experiments.exe', () => {
   });
 
   test('should force disable deprecated lib.autoExternal for executables', async () => {
+    // Suppress the expected warning from exercising the deprecated option.
+    const originalLogLevel = logger.level;
+    onTestFinished(() => {
+      logger.level = originalLogLevel;
+    });
+    logger.level = 'error';
+
     const [config] = await withSupportedNodeRuntime(() =>
       composeTestRslibConfig({
         format: 'esm',

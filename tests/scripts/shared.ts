@@ -251,34 +251,29 @@ export async function getResults(
   };
 }
 
-const updateConfigForTest =
-  (logLevel?: LogLevel) => (rslibConfig: RslibConfig) => {
-    Object.assign(rslibConfig, {
-      performance: {
-        ...rslibConfig.performance,
-        // Do not print file size in tests
-        printFileSize: false,
-      },
-      logLevel,
-    });
-  };
-
 export async function rslibBuild({
   cwd,
   path,
   modifyConfig,
   lib,
+  logLevel = 'warn',
 }: {
   cwd: string;
   path?: string;
   modifyConfig?: (config: RslibConfig) => void;
   lib?: string[];
+  logLevel?: LogLevel;
 }) {
   const result = await loadConfig({
     cwd,
     path,
   });
   const rslibConfig = result.content;
+  rslibConfig.logLevel = logLevel;
+  rslibConfig.performance = {
+    ...rslibConfig.performance,
+    printFileSize: false,
+  };
   modifyConfig?.(rslibConfig);
   process.chdir(cwd);
   const rslib = await createRslib({
@@ -314,7 +309,7 @@ export async function buildAndGetResults({
   configPath,
   type = 'js',
   lib,
-  logLevel = 'warn',
+  logLevel,
 }: {
   fixturePath: string;
   configPath?: string;
@@ -325,8 +320,8 @@ export async function buildAndGetResults({
   const { rslib, buildResult, rslibConfig } = await rslibBuild({
     cwd: fixturePath,
     path: configPath,
-    modifyConfig: updateConfigForTest(logLevel),
     lib,
+    logLevel,
   });
   const {
     origin: { bundlerConfigs, rsbuildConfig },

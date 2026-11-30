@@ -1,16 +1,14 @@
 import { createRslib, loadConfig } from '@rslib/core';
-import { describe, expect, onTestFinished, test } from '@rstest/core';
+import { describe, expect, test } from '@rstest/core';
 import { existsSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { setImmediate } from 'node:timers/promises';
-import { stripVTControlCharacters } from 'node:util';
 import {
   buildAndGetResults,
   createTempFiles,
   getFileBySuffix,
   globContentJSON,
-  proxyConsole,
   queryContent,
   rslibBuild,
 } from 'test-helper';
@@ -36,24 +34,21 @@ describe('dts with JavaScript API when bundle: false', () => {
 
   test('rebuilds declarations in watch mode', async () => {
     const loadedConfig = await loadConfig({ cwd: basicPath });
-    const { content } = loadedConfig;
-    content.logLevel = 'info';
+    loadedConfig.content.logLevel = 'warn';
     const rslib = await createRslib({ cwd: basicPath, config: loadedConfig });
+    let buildFinished = false;
+    rslib.onAfterCreateRsbuild(({ rsbuild }) => {
+      rsbuild.onAfterBuild(() => {
+        buildFinished = true;
+      });
+    });
     const sourceFile = join(basicPath, 'src/utils.ts');
     const original = await readFile(sourceFile, 'utf8');
     const configFile = join(basicPath, 'tsconfig.json');
     const originalConfig = await readFile(configFile, 'utf8');
     const declarationFile = join(basicPath, 'dist/esm/utils.d.ts');
-    const { logs, restore } = proxyConsole('log');
-    onTestFinished(restore);
     const waitForBuildEnd = async () => {
-      // The new API backend has no independent watcher. Rspack's afterCompile
-      // awaits its DTS task before the done hook prints this log.
-      await expect
-        .poll(() => stripVTControlCharacters(logs.join('\n')), {
-          timeout: 10_000,
-        })
-        .toContain('built in');
+      await expect.poll(() => buildFinished, { timeout: 10_000 }).toBe(true);
       // Rspack installs its watcher on the next tick after the done hooks.
       await setImmediate();
     };
@@ -71,16 +66,16 @@ describe('dts with JavaScript API when bundle: false', () => {
     try {
       await waitForBuildEnd();
       await waitForDeclaration('=> number');
-      logs.length = 0;
+      buildFinished = false;
       writeFileSync(
         sourceFile,
         'export const add = (a: number, b: number): string => String(a + b);',
       );
       await waitForBuildEnd();
       await waitForDeclaration('=> string');
-      logs.length = 0;
       const config = JSON.parse(originalConfig);
       config.compilerOptions.declarationMap = true;
+      buildFinished = false;
       writeFileSync(configFile, JSON.stringify(config));
       await waitForBuildEnd();
       await waitForDeclaration('sourceMappingURL=utils.d.ts.map');
@@ -125,8 +120,9 @@ describe('dts with JavaScript API when bundle: false', () => {
     config.compilerOptions.target = 'invalid';
     try {
       await writeFile(configFile, JSON.stringify(config));
+      // The DTS subprocess inherits stdio and bypasses Rstest's console capture.
       await expect(
-        rslibBuild({ cwd: basicPath, lib: ['esm'] }),
+        rslibBuild({ cwd: basicPath, lib: ['esm'], logLevel: 'silent' }),
       ).rejects.toThrow('declaration files generation');
     } finally {
       await writeFile(configFile, original);
@@ -152,6 +148,7 @@ describe('dts with JavaScript API when bundle: false', () => {
     await expect(
       rslibBuild({
         cwd: fixturePath,
+        logLevel: 'silent',
         modifyConfig(config) {
           for (const lib of config.lib!) {
             lib.dts = { ...(lib.dts as object), abortOnError: undefined };
@@ -163,6 +160,7 @@ describe('dts with JavaScript API when bundle: false', () => {
     const { js, dts } = await buildAndGetResults({
       fixturePath,
       type: 'all',
+      logLevel: 'silent',
     });
     expect(js.isSuccess).toBe(true);
     expect(getFileBySuffix(js.contents.esm, 'index.js')).toContain('getA');
@@ -350,6 +348,7 @@ describe('dts with JavaScript API when bundle: false', () => {
       const fixturePath = join(__dirname, 'no-emit-on-error');
       const { buildResult } = await rslibBuild({
         cwd: fixturePath,
+        logLevel: 'silent',
         modifyConfig(config) {
           config.source = {
             ...config.source,
