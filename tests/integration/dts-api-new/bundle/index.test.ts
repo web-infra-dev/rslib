@@ -1,7 +1,13 @@
 import { describe, expect, test } from '@rstest/core';
 import { existsSync } from 'node:fs';
+import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { buildAndGetResults, createTempFiles, queryContent } from 'test-helper';
+import {
+  buildAndGetResults,
+  createTempFiles,
+  queryContent,
+  runCliSync,
+} from 'test-helper';
 
 describe('dts with JavaScript API when bundle: true', () => {
   test('basic', async () => {
@@ -47,15 +53,12 @@ describe('dts with JavaScript API when bundle: true', () => {
   });
 
   test('abortOnError: false preserves JavaScript output but skips declaration bundling', async () => {
-    const { js, dts } = await buildAndGetResults({
-      fixturePath: join(__dirname, 'abort-on-error'),
-      type: 'all',
-    });
+    const fixturePath = join(__dirname, 'abort-on-error');
+    const { status, stderr } = runCliSync('build', { cwd: fixturePath });
 
-    expect(js.isSuccess).toBe(true);
-    expect(js.files.esm).toHaveLength(1);
-    expect(js.entries.esm).toContain('getA');
-    expect(dts.files).toEqual({});
+    expect(status).toBe(0);
+    expect(stderr).toContain('TS2322');
+    expect(await readdir(join(fixturePath, 'dist/esm'))).toEqual(['index.js']);
   });
 
   test('autoExtension: true', async () => {

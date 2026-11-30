@@ -13,8 +13,8 @@ export default defineConfig({
     generateBundleEsmConfig({
       syntax: 'es5',
       externalHelpers: true,
-      autoExternal: false,
       output: {
+        autoExternal: false,
         distPath: './dist/2',
       },
     }),

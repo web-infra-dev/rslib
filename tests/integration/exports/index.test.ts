@@ -48,8 +48,8 @@ describe('exports', () => {
 
     expect(readFixtureExports('dual-format')).toEqual({
       '.': {
-        import: './dist/esm/index.mjs',
-        require: './dist/cjs/index.js',
+        import: './dist/esm/index.js',
+        require: './dist/cjs/index.cjs',
       },
     });
   });
@@ -59,7 +59,7 @@ describe('exports', () => {
     await buildAndGetResults({ fixturePath });
 
     expect(readFixtureExports('esm-only')).toEqual({
-      '.': './dist/esm/index.mjs',
+      '.': './dist/esm/index.js',
     });
   });
 
@@ -154,6 +154,7 @@ describe('exports', () => {
       [
         '{',
         '\t"name": "exports-esm-only-test",',
+        '\t"type": "module",',
         '\t"exports": {',
         '\t\t"./package.json": "./package.json",',
         '\t\t".": {',
@@ -172,8 +173,9 @@ describe('exports', () => {
       [
         '{',
         '\t"name": "exports-esm-only-test",',
+        '\t"type": "module",',
         '\t"exports": {',
-        '\t\t".": "./dist/esm/index.mjs"',
+        '\t\t".": "./dist/esm/index.js"',
         '\t}',
         '}',
         '',
@@ -186,13 +188,17 @@ describe('exports', () => {
     const fixturePath = join(__dirname, fixture);
     writeFileSync(
       join(fixturePath, 'package.json'),
-      JSON.stringify({ name: 'exports-esm-only-test', exports: './index.js' }),
+      JSON.stringify({
+        name: 'exports-esm-only-test',
+        type: 'module',
+        exports: './index.js',
+      }),
     );
 
     await buildAndGetResults({ fixturePath });
 
     expect(readFixtureExports(fixture)).toEqual({
-      '.': './dist/esm/index.mjs',
+      '.': './dist/esm/index.js',
     });
   });
 
@@ -248,7 +254,7 @@ describe('exports', () => {
     });
 
     expect(readFixtureExports(fixture)).toEqual({
-      '.': './dist/esm/index.mjs',
+      '.': './dist/esm/index.js',
       './package.json': './package.json',
       './pkg': './package.json',
     });
@@ -282,7 +288,7 @@ describe('exports', () => {
     expect(readFixtureExports(fixture)).toEqual({
       '.': {
         browser: './dist/browser.js',
-        default: './dist/esm/index.mjs',
+        default: './dist/esm/index.js',
       },
       './worker': './dist/esm/worker.mjs',
     });
@@ -299,8 +305,8 @@ describe('exports', () => {
     await buildAndGetResults({ fixturePath });
 
     expect(readFixtureExports('multiple-entries')).toEqual({
-      '.': './dist/esm/index.mjs',
-      './utils/numbers': './dist/esm/utils/numbers.mjs',
+      '.': './dist/esm/index.js',
+      './utils/numbers': './dist/esm/utils/numbers.js',
     });
   });
 
@@ -309,7 +315,7 @@ describe('exports', () => {
     await buildAndGetResults({ fixturePath });
 
     expect(readFixtureExports('bundleless')).toEqual({
-      '.': './dist/esm/index.mjs',
+      '.': './dist/esm/index.js',
     });
   });
 
@@ -326,7 +332,9 @@ describe('exports', () => {
 
   test('should not generate exports when the build fails', async () => {
     const fixturePath = join(__dirname, 'build-error');
-    await expectBuildToFail(buildAndGetResults({ fixturePath }));
+    await expectBuildToFail(
+      buildAndGetResults({ fixturePath, logLevel: 'silent' }),
+    );
 
     expect(readFixtureExports('build-error')).toBeUndefined();
   });
@@ -337,8 +345,8 @@ describe('exports', () => {
 
     expect(readFixtureExports('dts/matched')).toEqual({
       '.': {
-        import: './dist/esm/index.mjs',
-        require: './dist/cjs/index.js',
+        import: './dist/esm/index.js',
+        require: './dist/cjs/index.cjs',
       },
     });
   });
@@ -407,8 +415,8 @@ describe('exports', () => {
     await buildAndGetResults({ fixturePath });
 
     expect(readFixtureExports('include')).toEqual({
-      '.': './dist/esm/index.mjs',
-      './utils/numbers': './dist/esm/utils/numbers.mjs',
+      '.': './dist/esm/index.js',
+      './utils/numbers': './dist/esm/utils/numbers.js',
     });
   });
 
@@ -418,8 +426,8 @@ describe('exports', () => {
 
     expect(readFixtureExports('css')).toEqual({
       '.': {
-        import: './dist/esm/index.mjs',
-        require: './dist/cjs/index.js',
+        import: './dist/esm/index.js',
+        require: './dist/cjs/index.cjs',
       },
       './index.css': './dist/esm/index.css',
       './theme.css': './dist/esm/theme.css',
@@ -437,14 +445,14 @@ describe('exports', () => {
     await rslibBuild({
       cwd: fixturePath,
       modifyConfig: (config) => {
-        config.exports = { include: ['index.{js,mjs}', 'theme'] };
+        config.exports = { include: ['index.{js,cjs}', 'theme'] };
       },
     });
 
     expect(readFixtureExports(fixture)).toEqual({
       '.': {
-        import: './dist/esm/index.mjs',
-        require: './dist/cjs/index.js',
+        import: './dist/esm/index.js',
+        require: './dist/cjs/index.cjs',
       },
       './theme.css': './dist/esm/theme.css',
     });
@@ -480,8 +488,8 @@ describe('exports', () => {
       access: 'public',
       exports: {
         '.': {
-          import: './dist/esm/index.mjs',
-          require: './dist/cjs/index.js',
+          import: './dist/esm/index.js',
+          require: './dist/cjs/index.cjs',
         },
       },
     });
@@ -509,8 +517,8 @@ describe('exports', () => {
     const pkg = JSON.parse(readFileSync(packageJsonPath, 'utf8'));
     expect(pkg.exports).toEqual({
       '.': {
-        import: './dist/esm/index.mjs',
-        require: './dist/cjs/index.js',
+        import: './dist/esm/index.js',
+        require: './dist/cjs/index.cjs',
       },
     });
     expect(pkg.publishConfig).toEqual({ access: 'public' });
@@ -559,8 +567,8 @@ describe('exports', () => {
     expect(exports).toEqual({
       '.': {
         '@acme/source': './src/index.ts',
-        import: './dist/esm/index.mjs',
-        require: './dist/cjs/index.js',
+        import: './dist/esm/index.js',
+        require: './dist/cjs/index.cjs',
       },
     });
   });

@@ -16,7 +16,6 @@ const dynamicImportMetaUrl = async () => {
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
-console.log(__filename);
 
 const importMetaDirname = import.meta.dirname;
 const importMetaFilename = import.meta.filename;

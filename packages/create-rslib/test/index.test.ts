@@ -122,7 +122,10 @@ describe('node', () => {
         const { content, filePath } = await loadConfig({ cwd: dir });
         expect(filePath).toBe(join(dir, `rslib.config.${c.lang}`));
 
-        const rslib = await createRslib({ cwd: dir, config: content });
+        const rslib = await createRslib({
+          cwd: dir,
+          config: { ...content, logLevel: 'warn' },
+        });
         await rslib.build();
 
         const distPath = join(dir, 'dist');
