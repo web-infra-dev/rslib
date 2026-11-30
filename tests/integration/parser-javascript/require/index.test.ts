@@ -100,5 +100,3 @@ test('require as expression', async () => {
     expect(entries.cjs).toContain(statement);
   }
 });
-
-test.todo('require.resolve with `require` shims');
