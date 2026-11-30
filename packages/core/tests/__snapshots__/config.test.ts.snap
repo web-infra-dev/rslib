@@ -225,6 +225,10 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
       setup() {}
     },
     {
+      name: 'rsbuild:builtin-css',
+      setup() {}
+    },
+    {
       name: 'rsbuild:minimize',
       setup() {}
     },
@@ -4488,7 +4492,13 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     "output": {
       "assetPrefix": "auto",
       "autoExternal": true,
-      "dataUriLimit": 0,
+      "dataUriLimit": {
+        "assets": 0,
+        "font": 0,
+        "image": 0,
+        "media": 0,
+        "svg": 0,
+      },
       "distPath": {
         "css": "./",
         "cssAsync": "./",
@@ -4764,7 +4774,13 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     "output": {
       "assetPrefix": "auto",
       "autoExternal": true,
-      "dataUriLimit": 0,
+      "dataUriLimit": {
+        "assets": 0,
+        "font": 0,
+        "image": 0,
+        "media": 0,
+        "svg": 0,
+      },
       "distPath": {
         "css": "./",
         "cssAsync": "./",
