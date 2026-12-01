@@ -1,27 +1,17 @@
 import { define } from 'rstack';
 
-define.lint(({ globals, js, rstestPlugin, ts }) => [
-  {
-    ignores: [
-      // TypeScript does not support source phase imports syntax
-      'tests/integration/wasm/static-source/src/utils.js',
-      'tests/integration/wasm-inline/basic/src/source.js',
-    ],
-  },
+define.lint(({ globalIgnores, globals, js, rstestPlugin, ts }) => [
+  globalIgnores([
+    // TypeScript does not support source phase imports syntax
+    'tests/integration/wasm/static-source/src/utils.js',
+    'tests/integration/wasm-inline/basic/src/source.js',
+  ]),
   js.configs.recommended,
   ts.configs.recommended,
   {
     languageOptions: {
       parserOptions: {
-        project: [
-          './packages/*/tsconfig.json',
-          './packages/core/tests/tsconfig.json',
-          './examples/*/tsconfig.json',
-          './examples/module-federation/*/tsconfig.json',
-          './tests/tsconfig.json',
-          './tests/scripts/tsconfig.json',
-          './tests/type-tests/*/tsconfig.json',
-        ],
+        projectService: true,
       },
     },
     rules: {
@@ -31,7 +21,7 @@ define.lint(({ globals, js, rstestPlugin, ts }) => [
     },
   },
   {
-    files: ['**/*.js', '**/*.jsx', '**/*.mjs', '**/*.cjs'],
+    files: ['**/*.{js,jsx,mjs,cjs}'],
     languageOptions: {
       globals: {
         ...globals.node,
@@ -53,14 +43,22 @@ define.lint(({ globals, js, rstestPlugin, ts }) => [
       'rstest/expect-expect': [
         'warn',
         {
-          assertFunctionNames: [
-            'expect',
-            'assert',
-            'expect*',
-            'createAndValidate',
-          ],
+          assertFunctionNames: ['expect*', 'assert', 'createAndValidate'],
         },
       ],
+    },
+  },
+  {
+    // Templates lack installed dependencies, and test fixtures can expect type errors.
+    files: [
+      'packages/create-rslib/template-*/**',
+      'tests/integration/**/{__fixtures__,src}/**',
+      'tests/e2e/**/src/**',
+    ],
+    languageOptions: {
+      parserOptions: {
+        projectService: false,
+      },
     },
   },
 ]);
