@@ -1,4 +1,4 @@
-// @ts-expect-error ignore remote module type check for passing ci run build because we set @mf-types folder in .gitignore
+// @ts-ignore The remote's generated types are optional for a static build.
 import { Counter } from 'rslib-module';
 
 const Component = () => <Counter />;

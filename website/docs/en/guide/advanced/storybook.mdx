@@ -12,13 +12,14 @@ import { PackageManagerTabs, Tab, Tabs } from '@theme';
 
 :::info Storybook Rsbuild version map
 
-The table below shows how Storybook Rsbuild matches Storybook versions. If you are on Storybook v9 or earlier, follow the [official migration guide](https://github.com/storybookjs/storybook/blob/next/MIGRATION.md#from-version-9x-to-1000) to upgrade to the latest release.
+The table below shows how Storybook Rsbuild matches Storybook versions. If you are on Storybook v10 or earlier, follow the [Storybook migration guide](https://storybook.js.org/docs/11/releases/migration-guide) and the [Storybook Rsbuild migration guide](https://storybook.rsbuild.rs/guide/migration#upgrading-from-v3-to-v4) to upgrade to v11.
 
-| Storybook                              | Storybook Rsbuild                                                                  |
-| -------------------------------------- | ---------------------------------------------------------------------------------- |
-| [v10](https://storybook.js.org/docs/)  | [^3.0.0](https://storybook.rsbuild.rs)                                             |
-| [v9](https://storybook.js.org/docs/9/) | [^2.0.0](https://storybook-v2.rsbuild.rs)                                          |
-| [v8](https://storybook.js.org/docs/8/) | [^1.0.0](https://github.com/rstackjs/storybook-rsbuild/tree/v1/website/docs/guide) |
+| Storybook                                | Storybook Rsbuild                                                                  |
+| ---------------------------------------- | ---------------------------------------------------------------------------------- |
+| [v11](https://storybook.js.org/docs/)    | [^4.0.0](https://storybook.rsbuild.rs/)                                            |
+| [v10](https://storybook.js.org/docs/10/) | [^3.0.0](https://storybook-v3.rsbuild.rs/)                                         |
+| [v9](https://storybook.js.org/docs/9/)   | [^2.0.0](https://storybook-v2.rsbuild.rs/)                                         |
+| [v8](https://storybook.js.org/docs/8/)   | [^1.0.0](https://github.com/rstackjs/storybook-rsbuild/tree/v1/website/docs/guide) |
 
 :::
 
@@ -34,7 +35,7 @@ You can create a new project with Storybook already wired up via [create-rslib](
 
 ### Add Storybook to project
 
-Set up a Storybook project with an existing Rslib project. To use React, Vue 3, vanilla JavaScript, or other frameworks, you must first install the appropriate Storybook framework package. For installation instructions, refer to the [Storybook Rsbuild documentation](https://storybook.rsbuild.rs/guide/framework.html).
+To set up Storybook in an existing Rslib project, first install the Storybook framework package for your project. See the [Storybook Rsbuild guide](https://storybook.rsbuild.rs/guide/) for installation instructions.
 
 Using React as an example, at this step you need to:
 
@@ -45,7 +46,7 @@ Using React as an example, at this step you need to:
    - [@storybook/addon-onboarding](https://www.npmjs.com/package/@storybook/addon-onboarding): Interactive onboarding experience for Storybook.
    - [@rsbuild/core](https://www.npmjs.com/package/@rsbuild/core): Storybook builder.
    - [storybook-addon-rslib](https://www.npmjs.com/package/storybook-addon-rslib): This addon will make Storybook Rsbuild could derive Rsbuild configuration from Rslib config file.
-     The addon will automatically read the Rslib configuration and apply it to Storybook Rsbuild, ensuring that the configuration is unified. You can check the [storybook-addon-rslib](https://storybook.rsbuild.rs/guide/integrations/rslib.html) documentation for available options.
+     The addon will automatically read the Rslib configuration and apply it to Storybook Rsbuild, ensuring that the configuration is unified. You can check the [storybook-addon-rslib](https://storybook.rsbuild.rs/guide/integrations/rslib) documentation for available options.
 
    <PackageManagerTabs
      command={{
@@ -56,7 +57,7 @@ Using React as an example, at this step you need to:
      }}
    />
 
-   The dependencies varies for each framework, please refer to the [Storybook Rsbuild documentation](https://storybook.rsbuild.rs/guide/framework.html) for details. In this React example, we will install [storybook-react-rsbuild](https://www.npmjs.com/package/storybook-react-rsbuild) as the framework integration.
+   Dependencies vary by framework. This React example uses [storybook-react-rsbuild](https://www.npmjs.com/package/storybook-react-rsbuild) as the framework integration.
 
    <Tabs>
      <Tab label="React">
@@ -105,15 +106,19 @@ Using React as an example, at this step you need to:
    ```
 
 :::tip
-In case you are using [Yarn Plug-n-Play](https://yarnpkg.com/features/pnp) or your project is set up within a mono repository environment, you might run into issues with module resolution. In such cases, you can add an `getAbsolutePath('storybook-addon-rslib')` function to resolve the addon. Check the [Storybook's FAQ](https://storybook.js.org/docs/faq#how-do-i-fix-module-resolution-in-special-environments) for more information.
+If Storybook has trouble resolving packages in a monorepo, use `getAbsolutePath('storybook-addon-rslib')` in the Storybook config to resolve the addon. See the [Storybook FAQ](https://storybook.js.org/docs/faq#how-do-i-fix-module-resolution-in-special-environments).
+
+Storybook 11 requires the `node-modules` linker when using Yarn. In `.yarnrc.yml`, set `nodeLinker: node-modules` and reinstall dependencies.
 :::
 
-There you go, you could start and build the Storybook server with the following command:
+There you go, you can start and build Storybook with the following commands:
 
 ```bash
-npx storybook dev   // development mode
-npx storybook build // build static files
+npx storybook dev   # development mode
+npx storybook build # build static files
 ```
+
+Open the URL printed by `storybook dev` or pass `--open` to launch the browser automatically.
 
 Check out more details in the [Storybook Rsbuild documentation](https://storybook.rsbuild.rs/) and the [Storybook documentation](https://storybook.js.org/docs/react/get-started/introduction).
 

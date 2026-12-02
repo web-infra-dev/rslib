@@ -183,18 +183,25 @@ First, set up Storybook with the Rslib project. You can refer to the [Storybook 
 
 1. Install the following Storybook addons to let Storybook work with Rslib Module Federation:
    - [storybook-addon-rslib](https://www.npmjs.com/package/storybook-addon-rslib): Storybook addon that lets Storybook load the Rslib config.
-   - [@module-federation/storybook-addon](https://www.npmjs.com/package/@module-federation/rsbuild-plugin): Storybook addon that sets up the Module Federation config for Storybook.
+   - [@module-federation/storybook-addon](https://www.npmjs.com/package/@module-federation/storybook-addon): Storybook addon that sets up the Module Federation config for Storybook.
 
    <PackageManagerTabs command="add storybook-addon-rslib @module-federation/storybook-addon -D" />
 
 2. Then set up the Storybook configuration file `.storybook/main.ts`, specify the stories and addons, and set the framework with corresponding framework integration.
 
    ```ts title=".storybook/main.ts"
-   import { dirname, join } from 'node:path';
+   import { resolve } from 'node:path';
+   import { fileURLToPath } from 'node:url';
    import type { StorybookConfig } from 'storybook-react-rsbuild';
 
-   const getAbsolutePath = (value: string): string =>
-     dirname(require.resolve(join(value, 'package.json')));
+   const getAbsolutePath = (value: string): string => {
+     return resolve(
+       fileURLToPath(
+         new URL(import.meta.resolve(`${value}/package.json`, import.meta.url)),
+       ),
+       '..',
+     );
+   };
 
    const config: StorybookConfig = {
      stories: [
@@ -270,7 +277,7 @@ export const Primary = {};
 
 #### 5. Start Storybook app
 
-There you go, start Storybook with `npx storybook dev`.
+Run `npx storybook dev` and open the URL printed in the terminal.
 
 ## Consume other Module Federation modules
 

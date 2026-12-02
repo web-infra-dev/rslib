@@ -182,18 +182,25 @@ Rslib 支持使用 Storybook 开发 Rslib 模块联邦项目。
 
 1. 安装以下 Storybook addon，让 Storybook 与 Rslib 模块联邦一起使用:
    - [storybook-addon-rslib](https://www.npmjs.com/package/storybook-addon-rslib): Storybook addon 会让 Storybook 加载 Rslib 配置.
-   - [@module-federation/storybook-addon](https://www.npmjs.com/package/@module-federation/rsbuild-plugin): Storybook 插件，为 Storybook 设置模块联邦配置。
+   - [@module-federation/storybook-addon](https://www.npmjs.com/package/@module-federation/storybook-addon): Storybook 插件，为 Storybook 设置模块联邦配置。
 
    <PackageManagerTabs command="add storybook-addon-rslib @module-federation/storybook-addon -D" />
 
 2. 然后创建 Storybook 配置文件 `.storybook/main.ts`，指定 stories 和 addons，并设置 framework 和相应的 framework 集成。
 
 ```ts title=".storybook/main.ts"
-import { dirname, join } from 'node:path';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { StorybookConfig } from 'storybook-react-rsbuild';
 
-const getAbsolutePath = (value: string): string =>
-  dirname(require.resolve(join(value, 'package.json')));
+const getAbsolutePath = (value: string): string => {
+  return resolve(
+    fileURLToPath(
+      new URL(import.meta.resolve(`${value}/package.json`, import.meta.url)),
+    ),
+    '..',
+  );
+};
 
 const config: StorybookConfig = {
   stories: [
@@ -269,7 +276,7 @@ export const Primary = {};
 
 #### 5. 启动 Storybook app
 
-大功告成，启动 Storybook `npx storybook dev`。
+运行 `npx storybook dev`，然后打开终端中显示的 URL。
 
 ## 使用其他模块联合模块
 
