@@ -1,6 +1,7 @@
 import { expect, test } from '@rstest/core';
+import { SourceMap } from 'node:module';
 import { join } from 'node:path';
-import { buildAndGetResults } from 'test-helper';
+import { buildAndGetResults, getFileBySuffix } from 'test-helper';
 
 test('should not generate js sourcemap by default', async () => {
   const fixturePath = join(__dirname, 'default');
@@ -42,21 +43,45 @@ test('should generate js inline sourcemap: inline-cheap-module-source-map', asyn
   expect(code[0]).toContain('//# sourceMappingURL=data:application/json');
 });
 
-test('should generate css sourcemap file', async () => {
+test('should generate a css sourcemap', async () => {
   const fixturePath = join(__dirname, 'css');
   const { contents } = await buildAndGetResults({ fixturePath, type: 'css' });
-  const files = Object.keys(contents.esm);
-  const code = Object.values(contents.esm);
 
-  expect(files).toMatchInlineSnapshot(`
+  expect(Object.keys(contents.esm)).toMatchInlineSnapshot(`
     [
       "<ROOT>/tests/integration/sourcemap/css/dist/esm/index.css",
       "<ROOT>/tests/integration/sourcemap/css/dist/esm/index.css.map",
     ]
   `);
 
-  expect(code[0]).toContain('/*# sourceMappingURL=index.css.map */');
-  expect(code[0]).toContain('/*! css banner */');
-  expect(code[0]).toContain('/*! css footer */');
-  expect(JSON.parse(code[1]!)).toMatchObject({ version: 3 });
+  const css = getFileBySuffix(contents.esm, '/index.css');
+  expect(css).toContain('/*# sourceMappingURL=index.css.map */');
+
+  const map = JSON.parse(getFileBySuffix(contents.esm, '/index.css.map'));
+  expect(map.version).toBe(3);
+});
+
+test('should preserve the css sourcemap with a multiline banner and a footer', async () => {
+  const fixturePath = join(__dirname, 'css-with-banner');
+  const { contents } = await buildAndGetResults({ fixturePath, type: 'css' });
+
+  const css = getFileBySuffix(contents.esm, '/index.css');
+  expect(css).toContain('/*# sourceMappingURL=index.css.map */');
+  expect(css).toContain('/*! css banner\n * second line */');
+  expect(css).toContain('/*! css footer */');
+
+  const map = JSON.parse(getFileBySuffix(contents.esm, '/index.css.map'));
+  expect(map.version).toBe(3);
+
+  const selectorLine = css
+    .split('\n')
+    .findIndex((line) => line.startsWith('.hello-world'));
+  expect(selectorLine).toBe(2);
+  expect(new SourceMap(map).findEntry(selectorLine, 0)).toMatchObject({
+    generatedLine: selectorLine,
+    generatedColumn: 0,
+    originalSource: expect.stringMatching(/\/src\/index\.css$/),
+    originalLine: 0,
+    originalColumn: 0,
+  });
 });
