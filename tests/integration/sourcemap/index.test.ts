@@ -56,4 +56,7 @@ test('should generate css sourcemap file', async () => {
   `);
 
   expect(code[0]).toContain('/*# sourceMappingURL=index.css.map */');
+  expect(code[0]).toContain('/*! css banner */');
+  expect(code[0]).toContain('/*! css footer */');
+  expect(JSON.parse(code[1]!)).toMatchObject({ version: 3 });
 });
