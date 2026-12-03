@@ -4,7 +4,7 @@ import type { StorybookConfig } from 'storybook-react-rsbuild';
 
 /**
  * This function is used to resolve the absolute path of a package.
- * It is needed in projects that use Yarn PnP or are set up within a monorepo.
+ * This helps resolve dependencies in monorepos.
  */
 const getAbsolutePath = (value: string): string => {
   return resolve(
@@ -29,11 +29,6 @@ const config: StorybookConfig = {
     '@storybook/addon-onboarding',
     {
       name: getAbsolutePath('storybook-addon-rslib'),
-      options: {
-        rslib: {
-          include: ['**/stories/**'],
-        },
-      },
     },
     {
       name: '@module-federation/storybook-addon/preset',
@@ -46,7 +41,6 @@ const config: StorybookConfig = {
     },
   ],
   typescript: {
-    reactDocgen: 'react-docgen-typescript',
     check: true,
   },
 };
