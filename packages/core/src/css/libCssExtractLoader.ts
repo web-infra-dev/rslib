@@ -23,7 +23,7 @@ interface DependencyDescription {
   media?: string;
   supports?: string;
   layer?: string;
-  sourceMap?: string;
+  sourceMap?: Omit<Rspack.RawSourceMap, 'file'>;
   identifierIndex: number;
   filepath: string;
 }
@@ -89,9 +89,12 @@ export const pitch: Rspack.LoaderDefinition['pitch'] = function (
   const callback = this.async();
   const filepath = this.resourcePath;
   const rootDir = options.rootDir ?? this.rootContext;
-  const auto = options.auto;
-  const banner = options.banner;
-  const footer = options.footer;
+  const { auto, banner, footer } = options;
+  const bannerPrefix = banner ? `${banner}\n` : '';
+  // Each leading semicolon adds one unmapped generated line.
+  const bannerMappingPrefix = ';'.repeat(
+    bannerPrefix.match(/\r\n?|\n/g)?.length ?? 0,
+  );
 
   let { publicPath } = this._compilation.outputOptions;
 
@@ -177,10 +180,7 @@ export const pitch: Rspack.LoaderDefinition['pitch'] = function (
               supports,
               layer,
               identifierIndex: count,
-              sourceMap: sourceMap
-                ? JSON.stringify(sourceMap)
-                : // eslint-disable-next-line no-undefined
-                  undefined,
+              sourceMap,
               filepath,
             };
           })
@@ -277,7 +277,13 @@ export const pitch: Rspack.LoaderDefinition['pitch'] = function (
       }
       if (sourceMap) {
         const sourceMapPath = `${distFilepath}.map`;
-        m.set(sourceMapPath, sourceMap);
+        m.set(
+          sourceMapPath,
+          JSON.stringify({
+            ...sourceMap,
+            mappings: bannerMappingPrefix + sourceMap.mappings,
+          }),
+        );
         // Associate the source map with the CSS file
         const sourceMappingURL = `/*# sourceMappingURL=${cssFilename}.map */`;
         m.set(distFilepath, `${m.get(distFilepath)}\n${sourceMappingURL}`);
@@ -286,9 +292,7 @@ export const pitch: Rspack.LoaderDefinition['pitch'] = function (
     for (const [distFilepath, initialContent] of m.entries()) {
       let content = initialContent;
       if (distFilepath.endsWith('.css')) {
-        if (banner) {
-          content = `${banner}\n${content}`;
-        }
+        content = bannerPrefix + content;
 
         if (footer) {
           content = `${content}\n${footer}\n`;
