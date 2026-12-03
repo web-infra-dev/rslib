@@ -61,6 +61,16 @@ define.lint(({ globalIgnores, globals, js, rstestPlugin, ts }) => [
       },
     },
   },
+  {
+    files: ['tests/integration/minify/__fixtures__/src/index.ts'],
+    rules: {
+      // The minify tests check whether the deliberately unused baz is emitted.
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { varsIgnorePattern: '^(?:_|baz$)', argsIgnorePattern: '^_' },
+      ],
+    },
+  },
 ]);
 
 define.fmt({
