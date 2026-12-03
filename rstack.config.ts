@@ -61,6 +61,13 @@ define.lint(({ globalIgnores, globals, js, rstestPlugin, ts }) => [
       },
     },
   },
+  {
+    // Minify fixtures include dead code to exercise tree shaking.
+    files: ['tests/integration/minify/__fixtures__/**'],
+    rules: {
+      '@typescript-eslint/no-unused-vars': 'off',
+    },
+  },
 ]);
 
 define.fmt({
