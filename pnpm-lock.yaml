@@ -202,15 +202,15 @@ snapshots:
 				},
 				"@module-federation/enhanced": {
 					"specifier": "^2.9.4",
-					"version": "2.9.5",
+					"version": "2.9.4",
 				},
 				"@module-federation/rsbuild-plugin": {
 					"specifier": "^2.9.4",
 					"version": "2.9.4",
 				},
 				"@module-federation/storybook-addon": {
-					"specifier": "^6.0.24",
-					"version": "6.0.24",
+					"specifier": "^6.0.23",
+					"version": "6.0.23",
 				},
 				"@playwright/test": "1.65.1",
 				"@reduxjs/toolkit": {
@@ -3227,13 +3227,6 @@ snapshots:
 			},
 		},
 
-		"@module-federation/bridge-react-webpack-plugin@2.9.5": {
-			"integrity": "sha512-VZp6YfOT2l860lenO3CeWEOvQCulovfPZ2Cwh3FmgGh3pe56t2AwEvPdxJSNLGAZH3uwBQyVQ5O0xeUcHqzZWg==",
-			"dependencies": {
-				"@module-federation/sdk": "2.9.5",
-			},
-		},
-
 		"@module-federation/cli@2.9.4": {
 			"integrity": "sha512-yR3WqIJdqkQ4QgK/nUoZkJ9EDJiGuvy8NhQ+vtCUIpUTgvfH/TabYQgpyovpKLkcGfmqsRPWSSEuRaVdUG2PlQ==",
 			"engines": {"node": ">=16.0.0"},
@@ -3268,28 +3261,6 @@ snapshots:
 					},
 				},
 			],
-		},
-
-		"@module-federation/cli@2.9.5": {
-			"integrity": "sha512-DoJ1m1YhN3gmt1ii8V2t9JnBeTvT+ECfu8s/++r7IO6BJWIb+vYYxpiFVj2o2zvsJI7F0oJEpZSimQMhuqcHBA==",
-			"engines": {"node": ">=16.0.0"},
-			"hasBin": true,
-			"peerDependencies": {
-				"typescript": {
-					"version": "6.0.3",
-					"below": true,
-				},
-				"vue-tsc": {
-					"version": "3.3.14",
-					"below": true,
-				},
-			},
-			"dependencies": {
-				"@module-federation/dts-plugin": "2.9.5",
-				"@module-federation/sdk": "2.9.5",
-				"commander": "11.1.0",
-				"jiti": "2.4.2",
-			},
 		},
 
 		"@module-federation/dts-plugin@2.9.4": {
@@ -3339,31 +3310,6 @@ snapshots:
 					},
 				},
 			],
-		},
-
-		"@module-federation/dts-plugin@2.9.5": {
-			"integrity": "sha512-9r4IDulCsUP1/WUlsrJFy+Q8RcvGVZOZMd2ypC6VjE7+HCvwODs/FKtNbmxWlbcnwKDFjqVgFJJe7jwVu1f+Hw==",
-			"peerDependencies": {
-				"typescript": {
-					"specifier": "^4.9.0 || ^5.0.0 || ^6.0.0 || ^7.0.0",
-					"version": "6.0.3",
-				},
-				"vue-tsc": {
-					"specifier": ">=1.0.24",
-					"version": "3.3.14",
-					"optional": true,
-				},
-			},
-			"dependencies": {
-				"@module-federation/error-codes": "2.9.5",
-				"@module-federation/managers": "2.9.5",
-				"@module-federation/sdk": "2.9.5",
-				"@module-federation/third-party-dts-extractor": "2.9.5",
-				"adm-zip": "0.6.1",
-				"isomorphic-ws": "5.0.0",
-				"undici": "7.30.1",
-				"ws": "8.21.3",
-			},
 		},
 
 		"@module-federation/enhanced@2.9.4": {
@@ -3432,52 +3378,8 @@ snapshots:
 			],
 		},
 
-		"@module-federation/enhanced@2.9.5": {
-			"integrity": "sha512-8pefr4MNMfsqOALZD8tr3ZJigdTka5prsNHPGYpt1s/YZ5MZ3Zb5Yr4tr+6t24OPqgpC92e/RxR+SCBg6bkvQA==",
-			"hasBin": true,
-			"peerDependencies": {
-				"@rspack/core": {
-					"version": "2.3.4",
-					"below": true,
-				},
-				"typescript": {
-					"specifier": "^4.9.0 || ^5.0.0 || ^6.0.0 || ^7.0.0",
-					"version": "6.0.3",
-					"optional": true,
-				},
-				"vue-tsc": {
-					"specifier": ">=1.0.24",
-					"version": "3.3.14",
-					"optional": true,
-				},
-				"webpack": {
-					"specifier": "^5.64.4",
-					"optional": true,
-				},
-			},
-			"dependencies": {
-				"@module-federation/bridge-react-webpack-plugin": "2.9.5",
-				"@module-federation/cli": "2.9.5",
-				"@module-federation/dts-plugin": "2.9.5",
-				"@module-federation/error-codes": "2.9.5",
-				"@module-federation/inject-external-runtime-core-plugin": "2.9.5",
-				"@module-federation/managers": "2.9.5",
-				"@module-federation/manifest": "2.9.5",
-				"@module-federation/rspack": "2.9.5",
-				"@module-federation/runtime-tools": "2.9.5",
-				"@module-federation/sdk": "2.9.5",
-				"@module-federation/webpack-bundler-runtime": "2.9.5",
-				"schema-utils": "4.5.0",
-				"tapable": "2.3.0",
-			},
-		},
-
 		"@module-federation/error-codes@2.9.4": {
 			"integrity": "sha512-4JjaxBlQisDfkCTnMC4BaHphJRnlIYeobBNCgYSQY8xSnh1Y6rFFBHX7gyObDTJk66IrAB765G7xA9VYCcLB/g==",
-		},
-
-		"@module-federation/error-codes@2.9.5": {
-			"integrity": "sha512-DKWEsUUBfC6Ob3KuJ8iiYszFJfuLx3oYYvQlCRNWhViT5qV3FMEvZloNdSh7sb0E1tUFAtFlLhJckbv7uerZIA==",
 		},
 
 		"@module-federation/inject-external-runtime-core-plugin@2.9.4": {
@@ -3490,27 +3392,10 @@ snapshots:
 			},
 		},
 
-		"@module-federation/inject-external-runtime-core-plugin@2.9.5": {
-			"integrity": "sha512-jwxBjljIzScTWtG9Av2GBc98MCAXGQUW9J+6OUdGMM+K6tJR1greGlNKmT468qbVunTB0l3v+mM3XlgPKH6nVQ==",
-			"peerDependencies": {
-				"@module-federation/runtime-tools": {
-					"specifier": "2.9.5",
-					"version": "2.9.5",
-				},
-			},
-		},
-
 		"@module-federation/managers@2.9.4": {
 			"integrity": "sha512-lUrZ0NNloZ29xqafwNah82a/1RgW+RRgpbPGnKaXUptENpGiH9Ky3wqmAGSrQCNtv2o9N+UbzLjGVyT4T+qJpA==",
 			"dependencies": {
 				"@module-federation/sdk": "2.9.4",
-			},
-		},
-
-		"@module-federation/managers@2.9.5": {
-			"integrity": "sha512-7Yfouwqp0N31BtlsAVEgdhuyrJx8Wnswa5uFGae+ReWyWUypY/s5oyk+kodquu3Wee2aHei6bXkfPQ6Sek20mg==",
-			"dependencies": {
-				"@module-federation/sdk": "2.9.5",
 			},
 		},
 
@@ -3545,25 +3430,6 @@ snapshots:
 					},
 				},
 			],
-		},
-
-		"@module-federation/manifest@2.9.5": {
-			"integrity": "sha512-RGUJQ7bX2cRiaKulaSnpXuZ4sY9KUD5vyUZDynB9UCalZXsCDVVa/EQGbAS4yMU1zEWcWOKfdi2ziAc6MnOB9Q==",
-			"peerDependencies": {
-				"typescript": {
-					"version": "6.0.3",
-					"below": true,
-				},
-				"vue-tsc": {
-					"version": "3.3.14",
-					"below": true,
-				},
-			},
-			"dependencies": {
-				"@module-federation/dts-plugin": "2.9.5",
-				"@module-federation/managers": "2.9.5",
-				"@module-federation/sdk": "2.9.5",
-			},
 		},
 
 		"@module-federation/node@2.7.54": {
@@ -3708,35 +3574,6 @@ snapshots:
 			],
 		},
 
-		"@module-federation/rspack@2.9.5": {
-			"integrity": "sha512-7zV79k+13kg0IvWHNbNaVEgXzs9pCeySzUD+jWVbpqCc/MRKpRhq5QqK1HyVPBKa4MXoN6ka/QP7TTnavTZOhg==",
-			"peerDependencies": {
-				"@rspack/core": {
-					"specifier": "^0.7.0 || ^1.0.0 || ^2.0.0-0",
-					"version": "2.3.4",
-				},
-				"typescript": {
-					"specifier": "^4.9.0 || ^5.0.0 || ^6.0.0 || ^7.0.0",
-					"version": "6.0.3",
-					"optional": true,
-				},
-				"vue-tsc": {
-					"specifier": ">=1.0.24",
-					"version": "3.3.14",
-					"optional": true,
-				},
-			},
-			"dependencies": {
-				"@module-federation/bridge-react-webpack-plugin": "2.9.5",
-				"@module-federation/dts-plugin": "2.9.5",
-				"@module-federation/inject-external-runtime-core-plugin": "2.9.5",
-				"@module-federation/managers": "2.9.5",
-				"@module-federation/manifest": "2.9.5",
-				"@module-federation/runtime-tools": "2.9.5",
-				"@module-federation/sdk": "2.9.5",
-			},
-		},
-
 		"@module-federation/runtime-core@2.9.4": {
 			"integrity": "sha512-i2uEHkJGliwRmjb5ZOzWkA9xzTPwYjPMReqO0ZnIkpp0JuHaE4nDme9vacMnU2P4qRC2xzhGD0/Tb7uGUsUMtg==",
 			"dependencies": {
@@ -3745,27 +3582,11 @@ snapshots:
 			},
 		},
 
-		"@module-federation/runtime-core@2.9.5": {
-			"integrity": "sha512-q/Wu0nfVWvs98VRhtrkqNQumMcMEQiPgN4HtvJvlqqc1pPXEbfq7QC+jLUtszJcHbx9Vct1j4pIINDJUXC0LRQ==",
-			"dependencies": {
-				"@module-federation/error-codes": "2.9.5",
-				"@module-federation/sdk": "2.9.5",
-			},
-		},
-
 		"@module-federation/runtime-tools@2.9.4": {
 			"integrity": "sha512-dnC11AMYl5v4VLs3B6ubbDR64MfDX5LQxgffYDN7Dwha+2dyePwkA1BifIDxXekNahezw/0z184A4oarzki9gg==",
 			"dependencies": {
 				"@module-federation/runtime": "2.9.4",
 				"@module-federation/webpack-bundler-runtime": "2.9.4",
-			},
-		},
-
-		"@module-federation/runtime-tools@2.9.5": {
-			"integrity": "sha512-VrUuFqqKKGI+jrGedRWsEjlWESLm5NZkGQBM8n/ZRWmEhj1DHxauXcM6JzsSNkGIUK9Hkj220ZteY1h6knU78Q==",
-			"dependencies": {
-				"@module-federation/runtime": "2.9.5",
-				"@module-federation/webpack-bundler-runtime": "2.9.5",
 			},
 		},
 
@@ -3778,28 +3599,15 @@ snapshots:
 			},
 		},
 
-		"@module-federation/runtime@2.9.5": {
-			"integrity": "sha512-TcxsyuwfEJ04ePEFQOliGE6N5pngF6zlGe43MgXoR8/DxLSiaMoFze+tTL4MJT5kNZ8V0WyqOPuirck+JXx8/w==",
-			"dependencies": {
-				"@module-federation/error-codes": "2.9.5",
-				"@module-federation/runtime-core": "2.9.5",
-				"@module-federation/sdk": "2.9.5",
-			},
-		},
-
 		"@module-federation/sdk@2.9.4": {
 			"integrity": "sha512-o7VGOEXtM3ITWrYtFOiaB3y/ssFv6mLs5TBx6QEgwXVzm3URgVgqh1KR1husFa94GTheP4Ei8hq4/B6xMQpT8g==",
 		},
 
-		"@module-federation/sdk@2.9.5": {
-			"integrity": "sha512-tCmUb3uWD6I1NUVlocspj0Skl4WfA4jEUcF2RyybQkUUjRFY9moJaMbN7Y/g0MMivrvuG2zst4qpthP7bHAGpQ==",
-		},
-
-		"@module-federation/storybook-addon@6.0.24": {
-			"integrity": "sha512-a3e3GGh7MhOR8UHvq5m8nfyeJtgDfBe9C7nvNUUvh3RaSGATCXUGYe+kDC/dSbhR1deJnNMrq/AD+Xg8xiJ+ug==",
+		"@module-federation/storybook-addon@6.0.23": {
+			"integrity": "sha512-b2aa1BbqRwqV3imEG3WBGWvttCW9eShcoZ8UdfSrhSNjlVhLNYkQJ25j38gdIeM5Vz9ENhdnekA7731amGjyxQ==",
 			"peerDependencies": {
 				"@module-federation/sdk": {
-					"specifier": "^2.9.5",
+					"specifier": "^2.9.4",
 					"optional": true,
 				},
 				"@nx/module-federation": {
@@ -3855,17 +3663,13 @@ snapshots:
 				},
 			},
 			"dependencies": {
-				"@module-federation/enhanced": "2.9.5",
-				"@module-federation/sdk": "2.9.5",
+				"@module-federation/enhanced": "2.9.4",
+				"@module-federation/sdk": "2.9.4",
 			},
 		},
 
 		"@module-federation/third-party-dts-extractor@2.9.4": {
 			"integrity": "sha512-eD8jYf7tiF1gg9v503xL4+VKIgza6RmQSQXUlYiFlR25h9JMQY1u6mmLWxJ4zuxYsd0lK51DaCJk7MyRBF3/ww==",
-		},
-
-		"@module-federation/third-party-dts-extractor@2.9.5": {
-			"integrity": "sha512-VHFtNBQUHKxjqtShd6ENul47LjYui7JQssDOoiqK0uldsykNm0iZ3mIYwlUy7TCCQiVwbwTlwH5ZU3JxjfMyZQ==",
 		},
 
 		"@module-federation/webpack-bundler-runtime@2.9.4": {
@@ -3874,15 +3678,6 @@ snapshots:
 				"@module-federation/error-codes": "2.9.4",
 				"@module-federation/runtime": "2.9.4",
 				"@module-federation/sdk": "2.9.4",
-			},
-		},
-
-		"@module-federation/webpack-bundler-runtime@2.9.5": {
-			"integrity": "sha512-rjebTWm/ue7mqCQWaRlUJdsGHU0fD5JV96eUwl3L+n55c9mA3gprAsAJ5Bmdxcqz+fDTpdb/Hs+W9BedwUx5Fg==",
-			"dependencies": {
-				"@module-federation/error-codes": "2.9.5",
-				"@module-federation/runtime": "2.9.5",
-				"@module-federation/sdk": "2.9.5",
 			},
 		},
 
@@ -5894,7 +5689,7 @@ snapshots:
 			},
 			"dependencies": {
 				"@mdx-js/react": "3.1.1",
-				"@storybook/icons": "2.2.0",
+				"@storybook/icons": "2.0.2",
 				"react": "19.3.1",
 				"react-dom": "19.3.1",
 				"unplugin": "2.3.11",
@@ -5915,10 +5710,14 @@ snapshots:
 			"integrity": "sha512-FcOqPAXACP0I3oJ/ws6/rrPT9WGhu915Cg8D02a9YxLo0DE9zI+a9A5gRGvmQ09fiWPukqI8ZAEoQEdWUKMQdQ==",
 		},
 
-		"@storybook/icons@2.2.0": {
-			"integrity": "sha512-FpUB/xizIrV1ILhCIYFo+TtQNN9YEoLjfcnAW0JtOXL+BcM2aisSysI0B54JMWDnljriXySBHgN6ps4s9lb75A==",
+		"@storybook/icons@2.0.2": {
+			"integrity": "sha512-KZBCpXsshAIjczYNXR/rlxEtCUX/eAbpFNwKi8bcOomrLA4t/SyPz5RF+lVPO2oZBUE4sAkt43mfJUevQDSEEw==",
 			"peerDependencies": {
 				"react": {
+					"specifier": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0",
+					"version": "19.3.1",
+				},
+				"react-dom": {
 					"specifier": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0",
 					"version": "19.3.1",
 				},
@@ -13426,10 +13225,14 @@ snapshots:
 					"version": "19.3.1",
 					"below": true,
 				},
+				"react-dom": {
+					"version": "19.3.1",
+					"below": true,
+				},
 			},
 			"dependencies": {
 				"@storybook/global": "5.0.0",
-				"@storybook/icons": "2.2.0",
+				"@storybook/icons": "2.0.2",
 				"esbuild": "0.28.1",
 				"oxc-parser": "0.155.0",
 				"oxc-resolver": "11.21.2",

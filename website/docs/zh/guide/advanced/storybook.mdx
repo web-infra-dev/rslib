@@ -12,14 +12,14 @@ import { PackageManagerTabs, Tab, Tabs } from '@theme';
 
 :::info Storybook Rsbuild 版本对应表
 
-下表展示了 Storybook Rsbuild 与 Storybook 版本的对应关系。如果你正在使用 Storybook v10 或更早版本，请参考 [Storybook 迁移指南](https://storybook.js.org/docs/11/releases/migration-guide) 和 [Storybook Rsbuild 迁移指南](https://storybook.rsbuild.rs/guide/migration#upgrading-from-v3-to-v4) 升级到 v11。
+下表展示了 Storybook Rsbuild 与 Storybook 版本的对应关系。如果你正在使用 Storybook v10 或更早版本，请参考 [Storybook 迁移指南](https://storybook.js.org/docs/11/releases/migration-guide) 和 [Storybook Rsbuild 迁移指南](https://storybook.rsbuild.rs/zh/guide/migration#upgrading-from-v3-to-v4) 升级到 v11。
 
 | Storybook                                | Storybook Rsbuild                                                                  |
 | ---------------------------------------- | ---------------------------------------------------------------------------------- |
-| [v11](https://storybook.js.org/docs/)    | [^4.0.0](https://storybook.rsbuild.rs/)                                            |
-| [v10](https://storybook.js.org/docs/10/) | [^3.0.0](https://storybook-v3.rsbuild.rs/)                                         |
+| [v11](https://storybook.js.org/docs/)    | [^4.0.0](https://storybook.rsbuild.rs/zh/)                                         |
+| [v10](https://storybook.js.org/docs/10/) | [^3.0.0](https://storybook-v3.rsbuild.rs/zh/)                                      |
 | [v9](https://storybook.js.org/docs/9/)   | [^2.0.0](https://storybook-v2.rsbuild.rs/)                                         |
-| [v8](https://storybook.js.org/docs/8/)   | [^1.0.0](https://github.com/rstackjs/storybook-rsbuild/tree/v1/website/docs/guide) |
+| v8                                       | [^1.0.0](https://github.com/rstackjs/storybook-rsbuild/tree/v1/website/docs/guide) |
 
 :::
 
@@ -39,7 +39,8 @@ import { PackageManagerTabs, Tab, Tabs } from '@theme';
 
 :::tip 版本要求
 
-Storybook Rsbuild 4 需要 Node.js 22.12 或更高版本。
+- Storybook Rsbuild 4 需要 Node.js 22.12 或更高版本。
+- Storybook 11 的 React 与 Vue 3 框架要求安装 `typescript` 作为 peer dependency（即使在 JavaScript 项目中也是必需的），用于服务端 docgen。请使用 TypeScript 5.9 或 6.x —— TypeScript 7.0 不包含服务端 docgen 所需的编译器 API（React 也支持 TypeScript 7.1+）。
 
 :::
 
@@ -52,14 +53,15 @@ Storybook Rsbuild 4 需要 Node.js 22.12 或更高版本。
    - [@storybook/addon-onboarding](https://www.npmjs.com/package/@storybook/addon-onboarding)：Storybook 的交互式上手体验。
    - [@rsbuild/core](https://www.npmjs.com/package/@rsbuild/core)：Storybook 构建器。
    - [storybook-addon-rslib](https://www.npmjs.com/package/storybook-addon-rslib)：此插件将使 Storybook Rsbuild 能够从 Rslib 配置文件中继承 Rsbuild 配置。
-     该插件将自动读取 Rslib 配置并将其应用于 Storybook Rsbuild，确保配置统一。你可以查看 [storybook-addon-rslib](https://storybook.rsbuild.rs/guide/integrations/rslib) 文档以了解可用选项。
+     该插件将自动读取 Rslib 配置并将其应用于 Storybook Rsbuild，确保配置统一。你可以查看 [storybook-addon-rslib](https://storybook.rsbuild.rs/zh/guide/integrations/rslib) 文档以了解可用选项。
+   - [typescript](https://www.npmjs.com/package/typescript)：Storybook 11 服务端 docgen 所需的 peer dependency（请使用 `5.9` 或 `6.x`，JavaScript 项目同样需要）。
 
    <PackageManagerTabs
      command={{
-       npm: 'npm add storybook @storybook/react @storybook/addon-docs @storybook/addon-onboarding storybook-addon-rslib @rsbuild/core -D',
-       yarn: 'yarn add storybook @storybook/react @storybook/addon-docs @storybook/addon-onboarding storybook-addon-rslib @rsbuild/core -D',
-       pnpm: 'pnpm add storybook @storybook/react @storybook/addon-docs @storybook/addon-onboarding storybook-addon-rslib @rsbuild/core -D',
-       bun: 'bun add storybook @storybook/react @storybook/addon-docs @storybook/addon-onboarding storybook-addon-rslib @rsbuild/core -D',
+       npm: 'npm add storybook @storybook/react @storybook/addon-docs @storybook/addon-onboarding storybook-addon-rslib @rsbuild/core typescript@6 -D',
+       yarn: 'yarn add storybook @storybook/react @storybook/addon-docs @storybook/addon-onboarding storybook-addon-rslib @rsbuild/core typescript@6 -D',
+       pnpm: 'pnpm add storybook @storybook/react @storybook/addon-docs @storybook/addon-onboarding storybook-addon-rslib @rsbuild/core typescript@6 -D',
+       bun: 'bun add storybook @storybook/react @storybook/addon-docs @storybook/addon-onboarding storybook-addon-rslib @rsbuild/core typescript@6 -D',
      }}
    />
 
@@ -126,7 +128,7 @@ npx storybook build # 构建静态文件
 
 打开 `storybook dev` 在终端中显示的 URL，或加上 `--open` 自动打开浏览器。
 
-查看 [Storybook Rsbuild 文档](https://storybook.rsbuild.rs/) 和 [Storybook 文档](https://storybook.js.org/docs/react/get-started/introduction) 以了解更多信息。
+查看 [Storybook Rsbuild 文档](https://storybook.rsbuild.rs/zh/) 和 [Storybook 文档](https://storybook.js.org/docs/react/get-started/introduction) 以了解更多信息。
 
 ## 示例
 

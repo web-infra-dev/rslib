@@ -29,11 +29,6 @@ const config: StorybookConfig = {
     '@storybook/addon-onboarding',
     {
       name: getAbsolutePath('storybook-addon-rslib'),
-      options: {
-        rslib: {
-          include: ['**/stories/**'],
-        },
-      },
     },
     {
       name: '@module-federation/storybook-addon/preset',

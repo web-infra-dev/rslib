@@ -152,6 +152,7 @@ export const createAndValidate = (
     for (const dep of storybookDeps) {
       expect(pkgJson.devDependencies[dep]).toBeTruthy();
     }
+    expect(pkgJson.devDependencies.typescript).toMatch(/^\^6\./);
 
     const pnpmWorkspacePath = path.join(dir, 'pnpm-workspace.yaml');
     if (packageManager === 'pnpm') {

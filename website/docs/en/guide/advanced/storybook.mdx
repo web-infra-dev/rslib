@@ -19,7 +19,7 @@ The table below shows how Storybook Rsbuild matches Storybook versions. If you a
 | [v11](https://storybook.js.org/docs/)    | [^4.0.0](https://storybook.rsbuild.rs/)                                            |
 | [v10](https://storybook.js.org/docs/10/) | [^3.0.0](https://storybook-v3.rsbuild.rs/)                                         |
 | [v9](https://storybook.js.org/docs/9/)   | [^2.0.0](https://storybook-v2.rsbuild.rs/)                                         |
-| [v8](https://storybook.js.org/docs/8/)   | [^1.0.0](https://github.com/rstackjs/storybook-rsbuild/tree/v1/website/docs/guide) |
+| v8                                       | [^1.0.0](https://github.com/rstackjs/storybook-rsbuild/tree/v1/website/docs/guide) |
 
 :::
 
@@ -39,7 +39,8 @@ To set up Storybook in an existing Rslib project, first install the Storybook fr
 
 :::tip Version requirements
 
-Storybook Rsbuild 4 requires Node.js 22.12 or later.
+- Storybook Rsbuild 4 requires Node.js 22.12 or later.
+- Storybook 11's React and Vue 3 frameworks require `typescript` as a peer dependency (even in JavaScript projects) for server-side docgen. Use TypeScript 5.9 or 6.x — TypeScript 7.0 does not include the compiler API used by server-side docgen (React also supports TypeScript 7.1+).
 
 :::
 
@@ -53,13 +54,14 @@ Using React as an example, at this step you need to:
    - [@rsbuild/core](https://www.npmjs.com/package/@rsbuild/core): Storybook builder.
    - [storybook-addon-rslib](https://www.npmjs.com/package/storybook-addon-rslib): This addon will make Storybook Rsbuild could derive Rsbuild configuration from Rslib config file.
      The addon will automatically read the Rslib configuration and apply it to Storybook Rsbuild, ensuring that the configuration is unified. You can check the [storybook-addon-rslib](https://storybook.rsbuild.rs/guide/integrations/rslib) documentation for available options.
+   - [typescript](https://www.npmjs.com/package/typescript): Required peer dependency for Storybook 11 server-side docgen (use `5.9` or `6.x`, even in JavaScript projects).
 
    <PackageManagerTabs
      command={{
-       npm: 'npm add storybook @storybook/react @storybook/addon-docs @storybook/addon-onboarding storybook-addon-rslib @rsbuild/core -D',
-       yarn: 'yarn add storybook @storybook/react @storybook/addon-docs @storybook/addon-onboarding storybook-addon-rslib @rsbuild/core -D',
-       pnpm: 'pnpm add storybook @storybook/react @storybook/addon-docs @storybook/addon-onboarding storybook-addon-rslib @rsbuild/core -D',
-       bun: 'bun add storybook @storybook/react @storybook/addon-docs @storybook/addon-onboarding storybook-addon-rslib @rsbuild/core -D',
+       npm: 'npm add storybook @storybook/react @storybook/addon-docs @storybook/addon-onboarding storybook-addon-rslib @rsbuild/core typescript@6 -D',
+       yarn: 'yarn add storybook @storybook/react @storybook/addon-docs @storybook/addon-onboarding storybook-addon-rslib @rsbuild/core typescript@6 -D',
+       pnpm: 'pnpm add storybook @storybook/react @storybook/addon-docs @storybook/addon-onboarding storybook-addon-rslib @rsbuild/core typescript@6 -D',
+       bun: 'bun add storybook @storybook/react @storybook/addon-docs @storybook/addon-onboarding storybook-addon-rslib @rsbuild/core typescript@6 -D',
      }}
    />
 
