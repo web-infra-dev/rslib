@@ -1357,6 +1357,52 @@ describe('id', () => {
   });
 });
 
+describe('built-in CSS', () => {
+  test.each([
+    { css: true, lib: [{ bundle: false }] },
+    { bundle: false, lib: [{ css: {} }] },
+  ])('rejects built-in CSS in bundleless mode with %j', async (config) => {
+    await expect(composeRsbuildEnvironments(config)).rejects.toThrow(
+      'Leave "css" unset or set it to false.',
+    );
+  });
+
+  test('rejects built-in CSS enabled by an environment hook in bundleless mode', async () => {
+    const rslib = await createRslib({
+      config: { root: join(__dirname, '..'), bundle: false },
+    });
+    rslib.onAfterCreateRsbuild(({ rsbuild }) => {
+      rsbuild.modifyEnvironmentConfig((config) => {
+        config.css = true;
+      });
+    });
+
+    await expect(rslib.inspectConfig()).rejects.toThrow(
+      'Leave "css" unset or set it to false.',
+    );
+  });
+
+  test.each([
+    { shared: {}, bundleless: {} },
+    {
+      shared: { css: { modules: { namedExports: true } } },
+      bundleless: { css: false },
+    },
+  ])('resolves CSS per library with %j', async ({ shared, bundleless }) => {
+    const { environments } = await composeRsbuildEnvironments({
+      root: join(__dirname, '..'),
+      ...shared,
+      lib: [
+        { id: 'bundled' },
+        { id: 'bundleless', bundle: false, ...bundleless },
+      ],
+    });
+
+    expect(environments.bundled?.css).toEqual(shared.css);
+    expect(environments.bundleless?.css).toBe(false);
+  });
+});
+
 describe('wasm', () => {
   test('supports top-level wasm config', async () => {
     const rslibConfig: RslibConfig = {

@@ -128,9 +128,9 @@ Object.defineProperty(exports, '__esModule', {
 `;
 
 exports[`JSX syntax should be preserved 2`] = `
-"import { App2, app2Props } from "./App2";
+"import * as __rspack_external__App1_8534127d from "./App1";
+import { App2, app2Props } from "./App2";
 import { App3, App3C } from "./App3";
-import * as __rspack_external__App1_8534127d from "./App1";
 const DynamicComponent = ()=>{
     const Component = Math.random() > 0.5 ? __rspack_external__App1_8534127d.App1A : __rspack_external__App1_8534127d.App1C;
     return import("./App1").then((mod)=>{
@@ -217,9 +217,9 @@ export default Root;
 `;
 
 exports[`JSX syntax should be preserved 3`] = `
-"import { App2, app2Props } from "./App2";
+"import * as __rspack_external__App1_8534127d from "./App1";
+import { App2, app2Props } from "./App2";
 import { App3, App3C } from "./App3";
-import * as __rspack_external__App1_8534127d from "./App1";
 const DynamicComponent = ()=>{
     const Component = Math.random() > 0.5 ? __rspack_external__App1_8534127d.App1A : __rspack_external__App1_8534127d.App1C;
     return import("./App1").then((mod)=>{
