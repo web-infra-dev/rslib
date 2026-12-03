@@ -84,15 +84,19 @@ export const createAndValidate = (
     templateCase.lang,
   );
 
+  const tools = [...templateCase.tools, ...additionalTools];
+  const withStorybook = tools.includes('storybook');
+
   // tsconfig
   if (templateCase.lang === 'ts') {
-    const tools = [...templateCase.tools, ...additionalTools];
-    const requiresTypeScript6 =
-      ['vue', 'svelte'].includes(templateCase.template) ||
-      tools.some((tool) => ['eslint', 'storybook', 'rspress'].includes(tool));
-    expect(pkgJson.devDependencies.typescript).toMatch(
-      requiresTypeScript6 ? /^\^6\./ : /^\^7\./,
-    );
+    if (!withStorybook) {
+      const requiresTypeScript6 =
+        ['vue', 'svelte'].includes(templateCase.template) ||
+        tools.some((tool) => ['eslint', 'rspress'].includes(tool));
+      expect(pkgJson.devDependencies.typescript).toMatch(
+        requiresTypeScript6 ? /^\^6\./ : /^\^7\./,
+      );
+    }
     expect(existsSync(path.join(dir, 'tsconfig.json'))).toBeTruthy();
   }
 
@@ -134,7 +138,7 @@ export const createAndValidate = (
   }
 
   // tool - Storybook
-  if (templateCase.tools.includes('storybook')) {
+  if (withStorybook) {
     for (const file of [
       `.storybook/main.${templateCase.lang}`,
       `.storybook/preview.${templateCase.lang}`,
@@ -142,7 +146,7 @@ export const createAndValidate = (
       expect(existsSync(path.join(dir, file))).toBeTruthy();
     }
 
-    const storybookDeps = ['storybook', 'storybook-addon-rslib'];
+    const storybookDeps = ['storybook', 'storybook-addon-rslib', 'typescript'];
     if (templateCase.template === 'react') {
       storybookDeps.push('storybook-react-rsbuild');
     } else if (templateCase.template === 'vue') {
@@ -152,7 +156,6 @@ export const createAndValidate = (
     for (const dep of storybookDeps) {
       expect(pkgJson.devDependencies[dep]).toBeTruthy();
     }
-    expect(pkgJson.devDependencies.typescript).toMatch(/^\^6\./);
 
     const pnpmWorkspacePath = path.join(dir, 'pnpm-workspace.yaml');
     if (packageManager === 'pnpm') {

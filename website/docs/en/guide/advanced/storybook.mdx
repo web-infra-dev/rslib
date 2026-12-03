@@ -40,7 +40,7 @@ To set up Storybook in an existing Rslib project, first install the Storybook fr
 :::tip Version requirements
 
 - Storybook Rsbuild 4 requires Node.js 22.12 or later.
-- Storybook 11's React and Vue 3 frameworks require `typescript` as a peer dependency (even in JavaScript projects) for server-side docgen. Use TypeScript 5.9 or 6.x — TypeScript 7.0 does not include the compiler API used by server-side docgen (React also supports TypeScript 7.1+).
+- The React and Vue 3 frameworks in Storybook 11 require `typescript` as a peer dependency even in JavaScript projects. Both frameworks support TypeScript 5.9 and 6.x for server-side docgen, with React also supporting 7.1 and later (7.0 lacks the required compiler API).
 
 :::
 
@@ -54,7 +54,7 @@ Using React as an example, at this step you need to:
    - [@rsbuild/core](https://www.npmjs.com/package/@rsbuild/core): Storybook builder.
    - [storybook-addon-rslib](https://www.npmjs.com/package/storybook-addon-rslib): This addon will make Storybook Rsbuild could derive Rsbuild configuration from Rslib config file.
      The addon will automatically read the Rslib configuration and apply it to Storybook Rsbuild, ensuring that the configuration is unified. You can check the [storybook-addon-rslib](https://storybook.rsbuild.rs/guide/integrations/rslib) documentation for available options.
-   - [typescript](https://www.npmjs.com/package/typescript): Required peer dependency for Storybook 11 server-side docgen (use `5.9` or `6.x`, even in JavaScript projects).
+   - [typescript](https://www.npmjs.com/package/typescript): A required peer dependency for Storybook 11's server-side docgen, including in JavaScript projects.
 
    <PackageManagerTabs
      command={{

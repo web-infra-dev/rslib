@@ -40,7 +40,7 @@ import { PackageManagerTabs, Tab, Tabs } from '@theme';
 :::tip 版本要求
 
 - Storybook Rsbuild 4 需要 Node.js 22.12 或更高版本。
-- Storybook 11 的 React 与 Vue 3 框架要求安装 `typescript` 作为 peer dependency（即使在 JavaScript 项目中也是必需的），用于服务端 docgen。请使用 TypeScript 5.9 或 6.x —— TypeScript 7.0 不包含服务端 docgen 所需的编译器 API（React 也支持 TypeScript 7.1+）。
+- Storybook 11 的 React 和 Vue 3 框架需要安装 `typescript` 作为 peer dependency（JavaScript 项目也需要安装）。两种框架的服务端 docgen 都支持 TypeScript 5.9 和 6.x，React 还支持 7.1+（7.0 缺少所需的编译器 API）。
 
 :::
 
@@ -54,7 +54,7 @@ import { PackageManagerTabs, Tab, Tabs } from '@theme';
    - [@rsbuild/core](https://www.npmjs.com/package/@rsbuild/core)：Storybook 构建器。
    - [storybook-addon-rslib](https://www.npmjs.com/package/storybook-addon-rslib)：此插件将使 Storybook Rsbuild 能够从 Rslib 配置文件中继承 Rsbuild 配置。
      该插件将自动读取 Rslib 配置并将其应用于 Storybook Rsbuild，确保配置统一。你可以查看 [storybook-addon-rslib](https://storybook.rsbuild.rs/zh/guide/integrations/rslib) 文档以了解可用选项。
-   - [typescript](https://www.npmjs.com/package/typescript)：Storybook 11 服务端 docgen 所需的 peer dependency（请使用 `5.9` 或 `6.x`，JavaScript 项目同样需要）。
+   - [typescript](https://www.npmjs.com/package/typescript)：Storybook 11 服务端 docgen 所需的 peer dependency，JavaScript 项目也需要安装。
 
    <PackageManagerTabs
      command={{
