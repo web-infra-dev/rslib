@@ -285,13 +285,14 @@ export const pitch: Rspack.LoaderDefinition['pitch'] = function (
     }
     for (const [distFilepath, initialContent] of m.entries()) {
       let content = initialContent;
-      // add banner and footer to css files in bundleless mode
-      if (banner) {
-        content = `${banner}\n${content}`;
-      }
+      if (distFilepath.endsWith('.css')) {
+        if (banner) {
+          content = `${banner}\n${content}`;
+        }
 
-      if (footer) {
-        content = `${content}\n${footer}\n`;
+        if (footer) {
+          content = `${content}\n${footer}\n`;
+        }
       }
 
       this.emitFile(distFilepath, content);
