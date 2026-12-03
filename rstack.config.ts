@@ -62,13 +62,10 @@ define.lint(({ globalIgnores, globals, js, rstestPlugin, ts }) => [
     },
   },
   {
-    files: ['tests/integration/minify/__fixtures__/src/index.ts'],
+    // Minify fixtures include dead code to exercise tree shaking.
+    files: ['tests/integration/minify/__fixtures__/**'],
     rules: {
-      // The minify tests check whether the deliberately unused baz is emitted.
-      '@typescript-eslint/no-unused-vars': [
-        'error',
-        { varsIgnorePattern: '^(?:_|baz$)', argsIgnorePattern: '^_' },
-      ],
+      '@typescript-eslint/no-unused-vars': 'off',
     },
   },
 ]);
