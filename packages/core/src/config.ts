@@ -23,6 +23,7 @@ import {
   RSLIB_CSS_ENTRY_FLAG,
   composeCssConfig,
   cssExternalHandler,
+  validateBundlelessCss,
 } from './css/cssConfig';
 import { isCssGlobalFile, type CssLoaderOptionsAuto } from './css/utils';
 import { composeExeConfig } from './exe';
@@ -664,7 +665,7 @@ const composeBundleConfig = (
     };
   }
 
-  return { rsbuildConfig: {} };
+  return { rsbuildConfig: { css: false } };
 };
 
 const composeShimsConfig = (
@@ -1934,6 +1935,10 @@ export async function composeCreateRsbuildConfig(
       sharedRsbuildConfig,
       libConfig,
     );
+
+    if (userConfig.bundle === false) {
+      validateBundlelessCss(userConfig.css);
+    }
 
     // Enable caching with built-in defaults after resolving user overrides.
     if (userConfig.performance?.buildCache === true) {

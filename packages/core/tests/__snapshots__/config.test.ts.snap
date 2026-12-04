@@ -293,7 +293,8 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
       name: 'rsbuild:nonce',
       setup() {}
     }
-  ]
+  ],
+  css: false
 }"
 `;
 
@@ -313,9 +314,9 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     aggregateTimeout: 0
   },
   experiments: {
+    newCache: true,
     sourceImport: true,
-    runtimeMode: 'rspack',
-    newCache: true
+    runtimeMode: 'rspack'
   },
   devtool: false,
   cache: {
@@ -1219,9 +1220,9 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     aggregateTimeout: 0
   },
   experiments: {
+    newCache: true,
     sourceImport: true,
-    runtimeMode: 'rspack',
-    newCache: true
+    runtimeMode: 'rspack'
   },
   devtool: false,
   cache: {
@@ -2122,9 +2123,9 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     aggregateTimeout: 0
   },
   experiments: {
+    newCache: true,
     sourceImport: true,
-    runtimeMode: 'rspack',
-    newCache: true
+    runtimeMode: 'rspack'
   },
   devtool: false,
   cache: {
@@ -2935,9 +2936,9 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     aggregateTimeout: 0
   },
   experiments: {
+    newCache: true,
     sourceImport: true,
-    runtimeMode: 'rspack',
-    newCache: true
+    runtimeMode: 'rspack'
   },
   devtool: false,
   cache: {
@@ -3753,9 +3754,9 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     aggregateTimeout: 0
   },
   experiments: {
+    newCache: true,
     sourceImport: true,
-    runtimeMode: 'rspack',
-    newCache: true
+    runtimeMode: 'rspack'
   },
   devtool: false,
   cache: {

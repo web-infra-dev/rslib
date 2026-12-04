@@ -14,6 +14,15 @@ const require = createRequire(import.meta.url);
 
 export const RSLIB_CSS_ENTRY_FLAG = '__rslib_css__';
 
+export function validateBundlelessCss(css: EnvironmentConfig['css']): void {
+  // TODO: Remove this check once bundleless mode supports built-in CSS.
+  if (css) {
+    throw new Error(
+      'Built-in CSS is not yet supported in bundleless mode. Leave "css" unset or set it to false.',
+    );
+  }
+}
+
 type ExternalCallback = (arg0?: undefined, arg1?: string) => void;
 
 export async function cssExternalHandler(
@@ -119,7 +128,9 @@ const pluginLibCss = (
       },
     );
 
-    api.modifyBundlerChain((config, { CHAIN_ID }) => {
+    api.modifyBundlerChain((config, { CHAIN_ID, environment }) => {
+      validateBundlelessCss(environment.config.css);
+
       let isUsingCssExtract = false;
       const ruleIds = Object.keys(config.module.rules.entries());
 
