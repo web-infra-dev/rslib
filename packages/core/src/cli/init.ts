@@ -65,18 +65,38 @@ export const parseEntryOption = (
     entryList.push({ key: basename, value, explicit: false });
   }
 
-  const keyCount: Record<string, number> = {};
+  const automaticCounts = new Map<string, number>();
+  const explicitKeys = new Set<string>();
   for (const { key, explicit } of entryList) {
-    if (!explicit) keyCount[key] = (keyCount[key] ?? 0) + 1;
+    if (explicit) {
+      explicitKeys.add(key);
+    } else {
+      automaticCounts.set(key, (automaticCounts.get(key) ?? 0) + 1);
+    }
   }
 
-  const keyIndex: Record<string, number> = {};
+  // Keep names that can be used as-is available for their original entries.
+  const usedKeys = new Set(explicitKeys);
+  for (const [key, count] of automaticCounts) {
+    if (count === 1) usedKeys.add(key);
+  }
+
+  const nextIndex = new Map<string, number>();
   const parsed: Record<string, string> = {};
 
   for (const { key, value, explicit } of entryList) {
-    const needsIndex = !explicit && (keyCount[key] ?? 0) > 1;
-    const finalKey = needsIndex ? `${key}${keyIndex[key] ?? 0}` : key;
-    if (needsIndex) keyIndex[key] = (keyIndex[key] ?? 0) + 1;
+    let finalKey = key;
+    const needsIndex =
+      !explicit &&
+      ((automaticCounts.get(key) ?? 0) > 1 || explicitKeys.has(key));
+    if (needsIndex) {
+      let index = nextIndex.get(key) ?? 0;
+      do {
+        finalKey = `${key}${index++}`;
+      } while (usedKeys.has(finalKey));
+      nextIndex.set(key, index);
+      usedKeys.add(finalKey);
+    }
     parsed[finalKey] = value;
   }
 
