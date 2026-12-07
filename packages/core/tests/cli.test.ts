@@ -119,6 +119,24 @@ describe('applyCliOptions', () => {
     ]);
   });
 
+  test('keeps CLI entry objects independent across libraries', () => {
+    const config: RslibConfig = {
+      lib: [{ format: 'esm' }, { format: 'cjs' }],
+    };
+    const options = { entry: ['index=src/index.ts'] } as CommonOptions;
+
+    applyCliOptions(config, options, '/abs/root');
+
+    const esmEntry = config.lib?.[0]?.source?.entry;
+    const cjsEntry = config.lib?.[1]?.source?.entry;
+    expect(esmEntry).toEqual({ index: 'src/index.ts' });
+    expect(cjsEntry).toEqual(esmEntry);
+    expect(cjsEntry).not.toBe(esmEntry);
+
+    esmEntry!.index = 'src/changed.ts';
+    expect(cjsEntry?.index).toBe('src/index.ts');
+  });
+
   test('does not apply CLI flags to null lib field as implicit default library', () => {
     const config = {
       lib: null,
