@@ -1,4 +1,4 @@
-import type { RestartFn, RsbuildEntry } from '@rsbuild/core';
+import type { RestartFn } from '@rsbuild/core';
 import path from 'node:path';
 import { createRslib } from '../createRslib';
 import { loadConfig as baseLoadConfig } from '../loadConfig';
@@ -46,6 +46,8 @@ export const parseEntryOption = (
   if (!entries?.length) return undefined;
 
   const entryList: { key: string; value: string; explicit: boolean }[] = [];
+  const automaticCounts = new Map<string, number>();
+  const explicitKeys = new Set<string>();
 
   for (const rawEntry of entries) {
     const value = rawEntry?.trim();
@@ -57,22 +59,14 @@ export const parseEntryOption = (
       const entryPath = value.slice(equalIndex + 1).trim();
       if (name && entryPath) {
         entryList.push({ key: name, value: entryPath, explicit: true });
+        explicitKeys.add(name);
         continue;
       }
     }
 
     const basename = path.basename(value, path.extname(value));
     entryList.push({ key: basename, value, explicit: false });
-  }
-
-  const automaticCounts = new Map<string, number>();
-  const explicitKeys = new Set<string>();
-  for (const { key, explicit } of entryList) {
-    if (explicit) {
-      explicitKeys.add(key);
-    } else {
-      automaticCounts.set(key, (automaticCounts.get(key) ?? 0) + 1);
-    }
+    automaticCounts.set(basename, (automaticCounts.get(basename) ?? 0) + 1);
   }
 
   // Keep names that can be used as-is available for their original entries.
@@ -122,6 +116,7 @@ export const applyCliOptions = (
 
   if (options.exports !== undefined) config.exports = options.exports;
 
+  const entry = parseEntryOption(options.entry);
   for (const lib of config.lib) {
     if (options.format !== undefined) lib.format = options.format;
     if (options.bundle !== undefined) lib.bundle = options.bundle;
@@ -129,10 +124,9 @@ export const applyCliOptions = (
       lib.source ||= {};
       lib.source.tsconfigPath = options.tsconfig;
     }
-    const entry = parseEntryOption(options.entry);
     if (entry !== undefined) {
       lib.source ||= {};
-      lib.source.entry = entry as RsbuildEntry;
+      lib.source.entry = config.lib.length === 1 ? entry : { ...entry };
     }
     const syntax = options.syntax;
     if (syntax !== undefined) lib.syntax = syntax;
