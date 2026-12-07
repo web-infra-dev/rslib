@@ -48,6 +48,31 @@ describe('parseEntryOption', () => {
     });
   });
 
+  test('does not overwrite entries whose names match an automatic suffix', () => {
+    const result = parseEntryOption([
+      './reports/index.ts',
+      'index1=./src/public.ts',
+      './pages/index.ts',
+      './src/index0.ts',
+    ]);
+
+    expect(result).toEqual({
+      index0: './src/index0.ts',
+      index1: './src/public.ts',
+      index2: './reports/index.ts',
+      index3: './pages/index.ts',
+    });
+  });
+
+  test('assigns a suffix to an automatic name reserved by an explicit entry', () => {
+    const result = parseEntryOption(['./src/main.ts', 'main=./lib/main.ts']);
+
+    expect(result).toEqual({
+      main0: './src/main.ts',
+      main: './lib/main.ts',
+    });
+  });
+
   test('mixed named and unnamed entries with trimming', () => {
     const result = parseEntryOption([
       ' main = ./src/main.ts ',
