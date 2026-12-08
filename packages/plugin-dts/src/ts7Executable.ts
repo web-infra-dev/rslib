@@ -221,6 +221,9 @@ export async function emitDtsWithTs7Executable(
     });
 
     childProcess.on('close', async (code) => {
+      // A failed spawn also emits 'close', but produced no declarations.
+      if (childProcess.pid === undefined) return;
+
       try {
         if (code !== 0) {
           hasErrors = true;
