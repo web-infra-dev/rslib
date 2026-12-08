@@ -148,21 +148,12 @@ create({
       label: 'React Compiler - optimization',
       order: 'pre',
       when: ({ templateName }) => templateName.startsWith('react-'),
-      action: ({ templateName, distFolder, addAgentsMdSearchDirs }) => {
-        const toolFolder = path.join(
-          __dirname,
-          '..',
-          'template-react-compiler',
-        );
-        const subFolder = path.join(toolFolder, templateName);
-
+      action: ({ templateName, distFolder }) => {
         copyFolder({
-          from: subFolder,
+          from: path.join(root, 'template-react-compiler', templateName),
           to: distFolder,
           isMergePackageJson: true,
         });
-
-        addAgentsMdSearchDirs(toolFolder);
       },
     },
     {
@@ -194,22 +185,13 @@ create({
       label: 'Storybook - component development',
       when: ({ templateName }) =>
         templateName.startsWith('react') || templateName.startsWith('vue'),
-      action: ({
-        templateName,
-        distFolder,
-        skipFiles,
-        addAgentsMdSearchDirs,
-      }) => {
-        const toolFolder = path.join(__dirname, '..', 'template-storybook');
-        const subFolder = path.join(toolFolder, templateName);
-
+      action: ({ templateName, distFolder, skipFiles }) => {
         copyFolder({
-          from: subFolder,
+          from: path.join(root, 'template-storybook', templateName),
           to: distFolder,
           isMergePackageJson: true,
           skipFiles,
         });
-        addAgentsMdSearchDirs(toolFolder);
       },
     },
   ],
