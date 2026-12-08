@@ -195,6 +195,12 @@ export async function emitDtsWithTs7Executable(
 
     let hasErrors = false;
 
+    // Without a listener, a failed spawn (e.g. ENOENT/EACCES) emits an
+    // unhandled 'error' event that crashes the process instead of rejecting.
+    childProcess.on('error', (error) => {
+      reject(error);
+    });
+
     childProcess.stdout?.on('data', (data) => {
       const output = data.toString();
       const lines = output.split('\n');
