@@ -14,7 +14,7 @@ Rslib uses SWC by default for transpiling TypeScript code, and it also supports 
 
 Unlike the native TypeScript compiler, tools like SWC and Babel compile each file separately and cannot determine whether an imported name is a type or a value. Therefore, when using TypeScript in Rslib, you need to enable the [isolatedModules](https://typescriptlang.org/tsconfig/#isolatedModules) option in your `tsconfig.json` file:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "isolatedModules": true
@@ -40,7 +40,7 @@ export type { SomeType } from './types';
 
 Add the preset types to [`compilerOptions.types`](https://www.typescriptlang.org/tsconfig/#types) in `tsconfig.json`:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["@rslib/core/types"]
@@ -64,7 +64,7 @@ You can skip type checking by setting the [noCheck](https://www.typescriptlang.o
 
 Rslib by default reads the `tsconfig.json` file from the root directory. You can use [source.tsconfigPath](/config/rsbuild/source#sourcetsconfigpath) to configure a custom `tsconfig.json` file path.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     // ...

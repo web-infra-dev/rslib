@@ -39,7 +39,7 @@ Rslib 1.1 支持自动生成 `package.json` 的 `exports` 字段，帮助你保�
 
 设置 `exports: true` 即可启用，下面以同时构建 ESM 和 CommonJS 的双入口 TypeScript 库为例。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 const dts = { autoExtension: true };
@@ -61,7 +61,7 @@ export default defineConfig({
 
 构建完成后，Rslib 会在 `package.json` 中写入以下导出项。
 
-```json title="package.json"
+```json filename="package.json"
 {
   "name": "@example/lib",
   "type": "module",
@@ -88,7 +88,7 @@ Rslib 支持使用 TypeScript 7.1 Beta 生成类型声明，并支持通过其�
 
 使用时，只需安装对应的 mapper，并在 `tsconfig.json` 中注册它处理的文件扩展名。假设你已安装用于处理 CSS Modules 的 `example-css-modules-mapper`（示例包名），可以按下面的方式配置。
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "contentMappers": [
     {

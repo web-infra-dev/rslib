@@ -24,7 +24,7 @@ Make sure to declare and install `@swc/helpers` in `dependencies` field of `pack
 
 Take the following code as an example:
 
-```ts title="index.ts"
+```ts filename="index.ts"
 export default class FOO {
   get bar() {
     return;
@@ -34,7 +34,7 @@ export default class FOO {
 
 When `externalHelpers` is disabled, the output JavaScript will inline helper functions.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -47,7 +47,7 @@ export default {
 
 Below is the output JavaScript file, the highlighted code is the inlined helper functions:
 
-```js title="index.js"
+```js filename="index.js"
 // [!code highlight:18]
 function _class_call_check(instance, Constructor) {
   if (!(instance instanceof Constructor))
@@ -85,7 +85,7 @@ export { src_FOO as default };
 
 When `externalHelpers` is enabled, the output JavaScript will import helper functions from the external module `@swc/helpers`.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -98,7 +98,7 @@ export default {
 
 Below is the output JavaScript file, the highlighted code is importing helper functions:
 
-```js title="index.js"
+```js filename="index.js"
 // [!code highlight:2]
 import { _ } from '@swc/helpers/_/_class_call_check';
 import { _ as _create_class_ } from '@swc/helpers/_/_create_class';

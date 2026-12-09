@@ -42,7 +42,7 @@ import { PackageManagerTabs } from '@theme';
 
 例如，在 `rslib.config.ts` 中配置：
 
-```ts title="rslib.config.ts" twoslash
+```ts filename="rslib.config.ts" twoslash
 import { defineConfig } from '@rslib/core';
 import { pluginReact } from '@rsbuild/plugin-react'; // [!code highlight]
 
@@ -70,7 +70,7 @@ export default defineConfig({
 
 对于使用 TypeScript 的 ReactLynx 项目，在 `tsconfig.json` 中设置 `"jsx": "preserve"` 和 `"jsxImportSource": "@lynx-js/react"`，并在 `types` 中添加 `@lynx-js/types`：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     // [!code highlight:3]
@@ -87,7 +87,7 @@ export default defineConfig({
 
 在 `package.json` 中配置 `.jsx` 入口和类型声明入口，并将 ReactLynx 及其类型依赖声明为 peer 依赖：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "name": "reactlynx-scroll-list",
   "type": "module",
@@ -117,7 +117,7 @@ export default defineConfig({
 
 同时，使用 `@lynx-js/react` 提供的 `withDefaultConfig` 函数加载 [ReactLynx 测试预设](https://lynxjs.org/zh/api/reactlynx-testing-library/#rstest)，并注册 `@lynx-js/react-rsbuild-plugin` 的 `pluginReactLynx` 插件来编译 JSX：
 
-```ts title="rstest.config.ts"
+```ts filename="rstest.config.ts"
 import { pluginReactLynx } from '@lynx-js/react-rsbuild-plugin'; // [!code ++]
 import { withDefaultConfig } from '@lynx-js/react/testing-library/rstest-config'; // [!code ++]
 import { withRslibConfig } from '@rstest/adapter-rslib';
@@ -143,7 +143,7 @@ export default defineConfig({
 
 通过上述配置构建并发布的组件库会保留 JSX，在 Lynx 应用中安装后，可以直接导入使用，由应用侧的 ReactLynx 编译器处理其中的 JSX。例如，使用组件库导出的 `ScrollList`：
 
-```tsx title="src/App.tsx"
+```tsx filename="src/App.tsx"
 import { ScrollList } from 'reactlynx-scroll-list';
 
 export function App() {
@@ -199,13 +199,13 @@ Lynx 应用也可以在运行时按需加载 External Bundle，其中的 JSX 已
 
 示例仅在 `src/scroll-list/index.ts` 中导入 `reactlynx-scroll-list`，其他组件通过本地路径引用该入口：
 
-```ts title="src/scroll-list/index.ts"
+```ts filename="src/scroll-list/index.ts"
 export { ScrollList } from 'reactlynx-scroll-list';
 ```
 
 [outBase](/config/lib/out-base) 和入口需按依赖的实际产物调整，包含需要处理的代码、样式和静态资源：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pluginReact } from '@rsbuild/plugin-react';
@@ -283,7 +283,7 @@ export default defineConfig({
 
 以下配置以 bundleless 方式构建组件库源码并保留 JSX，同时复制依赖产物。示例同样仅在 `src/scroll-list/index.ts` 中导入该依赖，`output.externals` 中的路径相对于生成的 `dist/scroll-list/index.jsx`：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pluginReact } from '@rsbuild/plugin-react';

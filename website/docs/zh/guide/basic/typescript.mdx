@@ -14,7 +14,7 @@ Rslib 默认使用 SWC 进行 TypeScript 代码的转译，同时也支持切换
 
 不同于原生的 TypeScript 编译器，SWC 和 Babel 这类工具会单独编译每个文件，这会导致无法确定导入的名称是类型还是值。因此，在 Rslib 中使用 TypeScript 时，你需要在 `tsconfig.json` 文件中启用 [isolatedModules](https://typescriptlang.org/tsconfig/#isolatedModules) 选项：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "isolatedModules": true
@@ -40,7 +40,7 @@ export type { SomeType } from './types';
 
 你可以在 `tsconfig.json` 的 [`compilerOptions.types`](https://www.typescriptlang.org/tsconfig/#types) 中添加这些预设类型：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["@rslib/core/types"]
@@ -64,7 +64,7 @@ Rslib 提供了 [dts](/config/lib/dts) 配置项用于生成 TypeScript 声明�
 
 Rslib 默认从根目录下读取 `tsconfig.json` 文件。你可以使用 [source.tsconfigPath](/config/rsbuild/source#sourcetsconfigpath) 配置一个自定义的 `tsconfig.json` 文件路径。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     // ...

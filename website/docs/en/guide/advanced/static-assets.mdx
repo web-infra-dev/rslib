@@ -124,7 +124,7 @@ When referencing static assets with `new URL()`, only ESM output is supported, s
 
 You can also reference static assets by using JavaScript's native [URL](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) together with [import.meta.url](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import.meta):
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 const logo = new URL('./assets/logo.svg', import.meta.url);
 ```
 
@@ -150,7 +150,7 @@ Files such as `.js`, `.ts`, `.css`, and `.scss` referenced through `new URL()` a
 
 When [bundle](/config/lib/bundle) is `false`, the default entry is the `src/**` glob pattern, which also matches static asset files under `src`. Assets referenced through `new URL()` need to be excluded from [source.entry](/config/rsbuild/source#sourceentry).
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -177,7 +177,7 @@ When building ESM output, Rslib processes `new URL()` expressions in JavaScript 
 
 To preserve the original `new URL()` expressions without having Rslib emit the corresponding assets, set the URL parser to `false` through [tools.bundlerChain](/config/rsbuild/tools#toolsbundlerchain):
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({
@@ -193,7 +193,7 @@ export default defineConfig({
 
 After the parser is disabled, the `new URL()` expression is preserved unchanged, and Rslib does not emit the referenced file:
 
-```js title="dist/index.js"
+```js filename="dist/index.js"
 const logo = new URL('./assets/logo.svg', import.meta.url);
 ```
 
@@ -203,7 +203,7 @@ The output retains the standard `new URL(path, import.meta.url)` form. If the re
 
 To skip processing for a specific `new URL()` expression, add the [rspackIgnore](https://rspack.rs/api/runtime-api/module-methods#rspackignore) comment before its first argument. The output then preserves the standard `new URL(path, import.meta.url)` expression:
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 const logo = new URL(
   /* rspackIgnore: true */ './assets/logo.svg',
   import.meta.url,
@@ -214,7 +214,7 @@ const logo = new URL(
 
 In CSS files, you can import static assets with relative paths:
 
-```css title="src/index.css"
+```css filename="src/index.css"
 .logo {
   background-image: url('./assets/logo.png');
 }
@@ -222,7 +222,7 @@ In CSS files, you can import static assets with relative paths:
 
 Import with **alias** are also supported:
 
-```css title="src/index.css"
+```css filename="src/index.css"
 .logo {
   background-image: url('@/assets/logo.png');
 }
@@ -365,7 +365,7 @@ The `type: 'text'` import attribute is recommended over the `?raw` query paramet
 
 With TypeScript 7.1 or later, add the following declaration to `src/env.d.ts` to type imports using `type: 'text'` as `string`:
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 /// <reference types="@rslib/core/types" />
 
 declare module '*' with { type: 'text' } {
@@ -396,7 +396,7 @@ Once static assets are imported, they will automatically be output to the build 
 
 - Modify the filename of the outputs through [output.filename](/config/rsbuild/output#outputfilename). For example, add a hash value to the filename of the outputs, which is usually used when there are files with the same name to avoid filename conflicts.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   output: {
     filename: {
@@ -412,7 +412,7 @@ export default {
 
 - Change the output path of the outputs through [output.distPath](/config/rsbuild/output#outputdistpath). For example, emit static assets output to the `dist/resource` directory.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   output: {
     distPath: {
@@ -438,7 +438,7 @@ To fix this, use one of the following methods:
 
 - Method 1: If the `@rslib/core` package is installed, you can add the [preset types](/guide/basic/typescript#preset-types) provided by `@rslib/core` to `tsconfig.json`:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["@rslib/core/types"]
@@ -448,7 +448,7 @@ To fix this, use one of the following methods:
 
 - Method 2: Manually add the required type declarations:
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 // Taking png images as an example
 declare module '*.png' {
   const content: string;
@@ -466,7 +466,7 @@ If the built-in asset types in Rslib cannot meet your requirements, you can exte
 
 By using the [source.assetsInclude](/config/rsbuild/source#sourceassetsinclude) config, you can specify additional file types to be treated as static assets.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   source: {
     assetsInclude: /\.gltf$/,
@@ -488,7 +488,7 @@ You can modify the built-in Rspack configuration and add custom static assets ha
 
 For example, to treat `*.gltf` files as assets and output them to the dist directory, you can add the following configuration:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   tools: {
     rspack(config, { addRules }) {

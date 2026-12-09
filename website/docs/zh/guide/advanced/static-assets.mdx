@@ -124,7 +124,7 @@ export { logo_namespaceObject as default };
 
 你可以通过 JavaScript 原生的 [URL](https://developer.mozilla.org/zh-CN/docs/Web/API/URL/URL) 和 [import.meta.url](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Operators/import.meta) 相配合，来引用静态资源：
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 const logo = new URL('./assets/logo.svg', import.meta.url);
 ```
 
@@ -150,7 +150,7 @@ const logo = new URL('./static/svg/logo.svg', import.meta.url);
 
 当 [bundle](/config/lib/bundle) 为 `false` 时，默认入口为 glob 模式 `src/**`，会同时匹配 `src` 下的静态资源文件。对于已经通过 `new URL()` 引用的资源，需要在 [source.entry](/config/rsbuild/source#sourceentry) 中排除这些文件。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -177,7 +177,7 @@ export default {
 
 如果希望保留原始的 `new URL()` 表达式，且不由 Rslib 输出对应资源，可以通过 [tools.bundlerChain](/config/rsbuild/tools#toolsbundlerchain) 将 URL parser 设置为 `false`：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({
@@ -193,7 +193,7 @@ export default defineConfig({
 
 关闭后，`new URL()` 表达式会原样保留，引用的文件不会由 Rslib 输出：
 
-```js title="dist/index.js"
+```js filename="dist/index.js"
 const logo = new URL('./assets/logo.svg', import.meta.url);
 ```
 
@@ -203,7 +203,7 @@ const logo = new URL('./assets/logo.svg', import.meta.url);
 
 如果只需要跳过某个 `new URL()` 表达式的处理，可以在第一个参数前添加 [rspackIgnore](https://rspack.rs/zh/api/runtime-api/module-methods#rspackignore) 注释。此时，产物中会保留标准的 `new URL(path, import.meta.url)` 表达式：
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 const logo = new URL(
   /* rspackIgnore: true */ './assets/logo.svg',
   import.meta.url,
@@ -214,7 +214,7 @@ const logo = new URL(
 
 在 CSS 文件中，可以引用相对路径下的静态资源：
 
-```css title="src/index.css"
+```css filename="src/index.css"
 .logo {
   background-image: url('./assets/logo.png');
 }
@@ -222,7 +222,7 @@ const logo = new URL(
 
 也支持使用**路径别名**来引用：
 
-```css title="src/index.css"
+```css filename="src/index.css"
 .logo {
   background-image: url('@/assets/logo.png');
 }
@@ -365,7 +365,7 @@ console.log(fooText); // foo.js 的原始内容
 
 使用 TypeScript 7.1 及以上版本时，在 `src/env.d.ts` 中添加以下声明，即可为 `type: 'text'` 导入提供 `string` 类型提示：
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 /// <reference types="@rslib/core/types" />
 
 declare module '*' with { type: 'text' } {
@@ -396,7 +396,7 @@ console.log(rawSvg); // 输出 SVG 文件的原始内容
 
 - 通过 [output.filename](/config/rsbuild/output#outputfilename) 来修改产物的文件名。例如，在产物的文件名中添加 hash 值，这通常在有同名文件时使用，以避免文件名冲突。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   output: {
     filename: {
@@ -412,7 +412,7 @@ export default {
 
 - 通过 [output.distPath](/config/rsbuild/output#outputdistpath) 来修改产物的输出路径。例如，将静态资源产物输出到 `dist/resource` 目录下。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   output: {
     distPath: {
@@ -438,7 +438,7 @@ TS2307: Cannot find module './logo.png' or its corresponding type declarations.
 
 - 方法一：如果项目里安装了 `@rslib/core` 包，你可以在 `tsconfig.json` 中添加 `@rslib/core` 提供的 [预设类型](/guide/basic/typescript#预设类型)：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["@rslib/core/types"]
@@ -448,7 +448,7 @@ TS2307: Cannot find module './logo.png' or its corresponding type declarations.
 
 - 方法二：手动添加需要的类型声明：
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 // 以 png 图片为例
 declare module '*.png' {
   const url: string;
@@ -466,7 +466,7 @@ declare module '*.png' {
 
 通过 [source.assetsInclude](/config/rsbuild/source#sourceassetsinclude) 配置项，你可以指定需要被视为静态资源的额外文件类型。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   source: {
     assetsInclude: /\.gltf$/,
@@ -488,7 +488,7 @@ console.log(myFile); // "/static/assets/model.gltf"
 
 比如，把 `*.gltf` 文件当做静态资源输出到产物目录，可以添加以下配置：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   tools: {
     rspack(config, { addRules }) {

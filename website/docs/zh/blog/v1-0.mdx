@@ -103,7 +103,7 @@ Rslib 面向不同的库发布与消费场景，让库开发也能受益于应�
 - **使用 TypeScript 7**：当项目使用 TypeScript 7 及以上版本时，Rslib 会自动使用 [native TypeScript (tsgo)](/config/lib/dts#dtstsgo) 生成声明文件，在保留类型检查的同时加快类型生成。
 - **使用 Isolated Declarations**：对于希望进一步缩短构建时间的项目，可以使用实验性的 [Isolated Declarations](/config/lib/dts#dtsisolated) 类型生成方式。Rslib 会在 Rspack 构建过程中，为构建依赖图中的模块快速生成声明文件，进一步减少类型生成的开销。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   dts: {
     isolated: true,
@@ -121,7 +121,7 @@ export default {
 
 以 React 组件库为例，注册 [@rsbuild/plugin-react](https://rsbuild.rs/zh/plugins/list/plugin-react) 后即可编译 JSX 和 TSX。通过该插件，还可以启用集成在 SWC 中的 Rust 版 [React Compiler](/guide/solution/react#react-compiler)，在构建阶段自动优化组件代码，无需额外接入 Babel：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rslib/core';
 
@@ -191,7 +191,7 @@ npx rslib build --entry src/index.ts --format esm --dts
 
 多个产物共用的 `syntax`、`plugins` 等配置可以放在顶层，各个 `lib` 只需配置不同的部分，也可以按需覆盖顶层配置，减少重复。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({
@@ -228,7 +228,7 @@ Rslib 可以与 Rstack 生态中的工具和插件配合，覆盖库开发流程
 
 使用 `create-rslib` 创建的新项目默认配置了 Rstest。通过 [@rstest/adapter-rslib](/guide/advanced/rstest#%E5%A4%8D%E7%94%A8-rslib-%E9%85%8D%E7%BD%AE)，Rstest 可以复用 Rslib 的相关配置，减少重复维护，也让测试时的模块解析和源码处理更接近实际构建。
 
-```ts title="rstest.config.ts"
+```ts filename="rstest.config.ts"
 import { withRslibConfig } from '@rstest/adapter-rslib';
 import { defineConfig } from '@rstest/core';
 
@@ -245,7 +245,7 @@ Rslib 项目可以使用 Rspress 搭建文档站点。对于组件库，可以�
 
 发布前，可以通过 [rsbuild-plugin-publint](https://github.com/rstackjs/rsbuild-plugin-publint) 检查 `package.json`、包结构和导出配置等常见问题，并通过 [rsbuild-plugin-arethetypeswrong](https://github.com/rstackjs/rsbuild-plugin-arethetypeswrong) 检查类型声明能否在不同的模块解析方式下正确使用。这些检查可以只在 CI 环境中启用：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 import { pluginAreTheTypesWrong } from 'rsbuild-plugin-arethetypeswrong';
 import { pluginPublint } from 'rsbuild-plugin-publint';

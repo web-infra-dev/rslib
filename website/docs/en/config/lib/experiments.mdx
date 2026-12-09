@@ -80,7 +80,7 @@ This means the generated executable uses:
 - The current host `arch` (`process.arch`)
 - The current Node.js version (`process.version`)
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -108,7 +108,7 @@ By default, Rslib uses the entry JavaScript file name as the default file name. 
 
 When multiple targets are configured, Rslib appends `-<platform>-<arch>-<nodeVersion>` to avoid file name conflicts.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -130,7 +130,7 @@ Specify the output directory of the executable file.
 
 By default, Rslib outputs the executable to the current JavaScript output directory.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -164,7 +164,7 @@ Specify the list of executable targets to generate. Each item supports one of th
 
 Here is an example that uses a custom Node.js binary path:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -182,7 +182,7 @@ export default {
 
 Here is an example that generates executables for multiple platforms in a single build:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {

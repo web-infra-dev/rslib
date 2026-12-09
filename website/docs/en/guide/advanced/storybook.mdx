@@ -78,7 +78,7 @@ Using React as an example, at this step you need to:
 
 2. Configure the Storybook configuration file `.storybook/main.js`, specify the stories and addons, and set the framework with corresponding framework integration.
 
-   ```js title=".storybook/main.js"
+   ```js filename=".storybook/main.js"
    export default {
      stories: [
        '../stories/**/*.mdx',
@@ -95,7 +95,7 @@ Using React as an example, at this step you need to:
 
 3. Add a simple story to the `stories` directory. For example, create a `Button.stories.js` file with the following content:
 
-   ```js title="stories/Button.stories.js"
+   ```js filename="stories/Button.stories.js"
    import { Button } from '../src/Button';
 
    const meta = {

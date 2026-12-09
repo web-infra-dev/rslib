@@ -78,7 +78,7 @@ Options:
 
 如果需要根据是否开启 watch 模式来调整配置，可以检查 `process.argv`：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 const isWatch = process.argv.some((arg) => arg === '--watch' || arg === '-w');

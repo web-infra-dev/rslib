@@ -20,7 +20,7 @@ To upgrade from Rsdoctor 1.x, see the [Rsdoctor 2.0 migration guide](https://rsd
 
 2. Set the `RSDOCTOR=true` environment variable before running the CLI command:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "build:rsdoctor": "RSDOCTOR=true rslib"
@@ -30,7 +30,7 @@ To upgrade from Rsdoctor 1.x, see the [Rsdoctor 2.0 migration guide](https://rsd
 
 Because Windows does not support this syntax, you can use [cross-env](https://npmjs.com/package/cross-env) to set environment variables across different systems:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "build:rsdoctor": "cross-env RSDOCTOR=true rslib"
@@ -47,7 +47,7 @@ After running these scripts, Rslib automatically registers the Rsdoctor plugin a
 
 To configure the [options](https://rsdoctor.rs/config/options/options) exposed by the Rsdoctor plugin, you can manually register the plugin:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { RsdoctorRspackPlugin } from '@rsdoctor/core';
 import { defineConfig } from '@rslib/core';
 

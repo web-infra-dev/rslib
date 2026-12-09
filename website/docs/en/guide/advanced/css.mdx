@@ -14,13 +14,13 @@ Rslib also provides several configurations to customize CSS file processing.
 
 You can import CSS files directly in JavaScript files.
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import './index.css';
 ```
 
 You should note that the default value of Rslib's [output.target](/config/rsbuild/output#outputtarget) is `'node'`. If you need to handle CSS styles, you need to set it to `'web'`.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   output: {
     target: 'web',
@@ -40,7 +40,7 @@ If you want to preserve the `import` statement referencing the CSS, you can use 
 
 1. **Use banner**: Configure [banner.js](/config/lib/banner#bannerjs) to add `import './index.css';` to the top of the output JavaScript file.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -54,7 +54,7 @@ export default {
 
 For more complex scenarios, such as when code splitting generates multiple chunk files, you can use Rspack's [BannerPlugin](https://rspack.rs/plugins/webpack/banner-plugin) to precisely control which modules need to add a banner, avoiding adding it to all chunks.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -268,7 +268,7 @@ Taking the Sass plugin as an example, you can install the plugin via the followi
 
 Then register the plugin in the `rslib.config.ts` file:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { pluginSass } from '@rsbuild/plugin-sass';
 
 export default {
@@ -286,7 +286,7 @@ Rslib supports transforming CSS code through [PostCSS](https://postcss.org/). Yo
 
 Rslib uses [postcss-load-config](https://github.com/postcss/postcss-load-config) to load the PostCSS configuration file in the root directory of the current project, such as postcss.config.cjs:
 
-```js title="postcss.config.cjs"
+```js filename="postcss.config.cjs"
 module.exports = {
   plugins: {
     'postcss-px-to-viewport': {
@@ -308,7 +308,7 @@ module.exports = {
 
 You can also configure the postcss-loader through [tools.postcss](/config/rsbuild/tools#toolspostcss) option, which supports modifying the built-in configuration through a function, for example:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   tools: {
     postcss: (opts) => {
@@ -340,7 +340,7 @@ We recommend using the [@rsbuild/plugin-tailwindcss](https://rsbuild.rs/plugins/
 
 2. Register the plugin in the `rslib.config.ts` file:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss';
 
 export default {
@@ -350,7 +350,7 @@ export default {
 
 3. Add an `@import` to your CSS entry file that imports Tailwind CSS.
 
-```css title="src/index.css"
+```css filename="src/index.css"
 @import 'tailwindcss';
 ```
 
@@ -376,7 +376,7 @@ Rslib has built-in support for PostCSS, so projects that already have a PostCSS 
 
 You can register the Tailwind CSS PostCSS plugin through a [PostCSS configuration file](https://npmjs.com/package/postcss-loader#config) or [tools.postcss](/config/rsbuild/tools#toolspostcss).
 
-```js title="postcss.config.mjs"
+```js filename="postcss.config.mjs"
 export default {
   plugins: {
     '@tailwindcss/postcss': {},
@@ -394,7 +394,7 @@ By default (when [bundle](/config/lib/bundle) is `true`), Rslib will extract CSS
 
 To inline styles into your JS file, set [output.injectStyles](/config/rsbuild/output#outputinjectstyles) to `true` to disable CSS extraction logic. When the JS file is requested by the browser, JS dynamically inserts the `<style>` tag into the HTML to load the CSS styles.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   output: {
     injectStyles: true,
@@ -410,7 +410,7 @@ Rslib supports importing CSS files from `node_modules`.
 
 - Import in a JS file:
 
-```ts title="src/index.js"
+```ts filename="src/index.js"
 /* Import normalize.css */
 /* https://github.com/necolas/normalize.css */
 import 'normalize.css';
@@ -418,7 +418,7 @@ import 'normalize.css';
 
 - Import in a CSS file:
 
-```css title="src/index.css"
+```css filename="src/index.css"
 @import 'normalize.css';
 
 body {
@@ -428,7 +428,7 @@ body {
 
 - In Sass and Less files, it is also allowed to add the `~` prefix to resolve style files in `node_modules`. However, this is a **deprecated feature** and it is recommended to remove the `~` prefix from the code.
 
-```scss title="src/index.scss"
+```scss filename="src/index.scss"
 @import '~normalize.css';
 ```
 
@@ -442,7 +442,7 @@ Import attributes only take effect when [bundle](/config/lib/bundle) is set to `
 
 Rslib supports importing raw CSS source as a string in JavaScript by using import attributes with `type: 'text'`.
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import rawCss from './style.css' with { type: 'text' };
 
 console.log(rawCss); // Output the raw content of the CSS file
@@ -490,7 +490,7 @@ Sass, Less, and Stylus plugins also support the `?inline` query parameter.
 
 Rslib supports importing raw CSS files as strings in JavaScript by using the `?raw` query parameter.
 
-```ts title="src/index.js"
+```ts filename="src/index.js"
 import rawCss from './style.css?raw';
 
 console.log(rawCss); // Output the raw content of the CSS file

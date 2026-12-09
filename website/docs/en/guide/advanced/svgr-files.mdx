@@ -22,7 +22,7 @@ import { PackageManagerTabs } from '@theme';
 
 You can register the plugin in the `rslib.config.ts` file:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { pluginSvgr } from '@rsbuild/plugin-svgr';
 
 export default {
@@ -38,7 +38,7 @@ In bundle mode, all usages supported by [@rsbuild/plugin-svgr](https://rsbuild.r
 
 Here is an example of usage:
 
-```jsx title="App.jsx"
+```jsx filename="App.jsx"
 import Logo from './logo.svg?react';
 
 export const App = () => <Logo />;
@@ -75,7 +75,7 @@ pluginSvgr({
 });
 ```
 
-```jsx title="App.jsx"
+```jsx filename="App.jsx"
 import { ReactComponent as Logo } from './logo.svg';
 
 export const App = () => <Logo />;

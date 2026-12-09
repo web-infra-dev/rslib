@@ -33,7 +33,7 @@ import { PackageManagerTabs } from '@theme';
 
 然后在 `rslib.config.ts` 中注册插件:
 
-```ts title="rslib.config.ts" twoslash
+```ts filename="rslib.config.ts" twoslash
 import { pluginModuleFederation } from '@module-federation/rsbuild-plugin';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rslib/core';
@@ -103,7 +103,7 @@ Rslib 支持宿主应用和 Rslib 模块联邦项目同时开发。
 
 添加 `dev` 命令在 `package.json` 文件:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "dev": "rslib mf-dev"
@@ -120,7 +120,7 @@ Rslib 支持宿主应用和 Rslib 模块联邦项目同时开发。
 
 设置宿主应用消费 Rslib 的模块联邦库。查看 [@module-federation/rsbuild-plugin](https://www.npmjs.com/package/@module-federation/rsbuild-plugin) 获取更多信息。
 
-```ts title="rsbuild.config.ts" twoslash
+```ts filename="rsbuild.config.ts" twoslash
 import { pluginModuleFederation } from '@module-federation/rsbuild-plugin';
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
@@ -163,7 +163,7 @@ Rslib 支持使用 Storybook 开发 Rslib 模块联邦项目。
 
 添加 `dev` 命令在 `package.json` 文件:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "dev": "rslib mf-dev"
@@ -188,7 +188,7 @@ Rslib 支持使用 Storybook 开发 Rslib 模块联邦项目。
 
 2. 然后创建 Storybook 配置文件 `.storybook/main.ts`，指定 stories 和 addons，并设置 framework 和相应的 framework 集成。
 
-```ts title=".storybook/main.ts"
+```ts filename=".storybook/main.ts"
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { StorybookConfig } from 'storybook-react-rsbuild';
@@ -239,7 +239,7 @@ export default config;
 
 从远程模块引入组件
 
-```ts title="stories/index.stories.tsx"
+```ts filename="stories/index.stories.tsx"
 import React from 'react';
 // [!code highlight:2]
 // 在这里加载远程模块，Storybook 相当于宿主应用.
@@ -257,7 +257,7 @@ export const Primary = {};
 
 #### 4. 在 `tsconfig.json` 中添加模块联邦类型和 stories 文件
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     // ...
@@ -335,7 +335,7 @@ pluginModuleFederation({
 
 如果你希望 Rslib 生产者的模块联邦产物生成 ES Modules 的导出，可以额外配置如下：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   lib: [
     {

@@ -23,7 +23,7 @@ https://rslib.rs/zh/guide/upgrade/v0-to-v1.md`}
 
 将 `@rslib/core` 升级到 1.0 版本：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "devDependencies": {
     "@rslib/core": "^1.0.0"
@@ -51,7 +51,7 @@ npx taze major --include "/rsbuild/" -w -r
 
 例如，以下 `engines.node`：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
@@ -61,7 +61,7 @@ npx taze major --include "/rsbuild/" -w -r
 
 Rslib 会将其解析为以下语法目标：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -89,7 +89,7 @@ export default {
 
 - 项目原来使用 `es2023`，并且需要保留之前较保守的兼容范围：
 
-  ```diff title="rslib.config.ts"
+  ```diff filename="rslib.config.ts"
   export default {
     lib: [
       {
@@ -102,7 +102,7 @@ export default {
 
 - 项目原来使用 `es2024`，并且需要继续使用动态的 Browserslist 目标：
 
-  ```diff title="rslib.config.ts"
+  ```diff filename="rslib.config.ts"
   export default {
     lib: [
       {
@@ -130,7 +130,7 @@ export default {
 
 如果只需要让某个依赖保留 Rslib v0.x 的行为，并且确认该依赖适用 ESM import 的加载语义，可以在 [output.externals](/config/rsbuild/output#outputexternals) 中使用 `${externalsType} ${libraryName}` 语法，将该依赖指定为 `module-import`：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -146,7 +146,7 @@ export default {
 
 如果需要保留所有依赖在 Rslib v0.x 中的行为，可以通过 [tools.rspack](/config/rsbuild/tools#toolsrspack) 将 `externalsType` 设置为 `module-import`：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -184,7 +184,7 @@ Rslib v1 更改了这些变量在 [format](/config/lib/format) 为 `'esm'` 和 `
 
 如果项目依赖 Rslib v0.x 的构建时替换行为，可以通过 [source.define](/config/rsbuild/source#sourcedefine) 显式定义实际使用的变量，以恢复原有行为。如果需要在 CJS 产物中使用 `import.meta.env.*`，也需要显式定义对应的变量：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   source: {
     define: {
@@ -204,13 +204,13 @@ Rslib v1 调整了 ESM 产物（[`format: 'esm'`](/config/lib/format)）中通�
 
 Rslib v1 会在构建 ESM 产物时将可静态分析的 `new URL()` 引用作为静态资源处理。以引用 `logo.svg` 为例：
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 const logo = new URL('./assets/logo.svg', import.meta.url);
 ```
 
 对于项目源码，Rslib v0.x 会原样保留该表达式，且不会输出 `logo.svg`。Rslib v1 则会输出该文件，并将 `new URL()` 中的路径改写为指向该资源文件的相对路径。
 
-```js title="dist/index.js"
+```js filename="dist/index.js"
 const logo = new URL('./static/svg/logo.svg', import.meta.url);
 ```
 
@@ -222,7 +222,7 @@ const logo = new URL('./static/svg/logo.svg', import.meta.url);
 
 - **跳过单个引用**：在 `new URL()` 的第一个参数前添加 [rspackIgnore](https://rspack.rs/zh/api/runtime-api/module-methods#rspackignore) 注释。
 
-  ```ts title="src/index.ts"
+  ```ts filename="src/index.ts"
   const logo = new URL(
     /* rspackIgnore: true */ './assets/logo.svg',
     import.meta.url,
@@ -231,7 +231,7 @@ const logo = new URL('./static/svg/logo.svg', import.meta.url);
 
 - **跳过所有引用**：通过 [tools.bundlerChain](/config/rsbuild/tools#toolsbundlerchain) 将 `rslib:new-url` 规则中的 `url` parser 选项设置为 `false`。
 
-  ```ts title="rslib.config.ts"
+  ```ts filename="rslib.config.ts"
   import { defineConfig } from '@rslib/core';
 
   export default defineConfig({
@@ -247,14 +247,14 @@ const logo = new URL('./static/svg/logo.svg', import.meta.url);
 
 此外，Rslib 的默认处理要求 `new URL()` 的引用目标在构建时能够解析为现有源文件，目录或仅在构建产物中存在的文件无法作为静态资源处理。例如：
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 const currentDirectory = new URL('.', import.meta.url);
 const generatedFile = new URL('./generated.js', import.meta.url);
 ```
 
 对于这类引用，可以使用上述方式跳过 `new URL()` 处理。如果这些引用只是为了在 Node.js 中获取文件系统路径，也可以通过修改源码，改用 Node.js 的 `path` 和 `url` API：
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -268,13 +268,13 @@ const generatedFile = path.join(currentDirectory, 'generated.js');
 
 构建 ESM 产物时，Rslib v1 会解析 `new Worker(new URL(...))`，并将其中引用的本地脚本作为 Worker 入口处理。以 `worker.ts` 为例：
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 new Worker(new URL('./worker.ts', import.meta.url));
 ```
 
 Rslib v0.x 会原样保留该表达式，不会根据这条引用构建 `worker.ts`。Rslib v1 则会构建 Worker 及其依赖，将 URL 重写为对应的产物路径，并自动添加 `type: 'module'`：
 
-```js title="dist/index.js"
+```js filename="dist/index.js"
 new Worker(new URL('./worker.js', import.meta.url), {
   type: 'module',
 });
@@ -282,7 +282,7 @@ new Worker(new URL('./worker.js', import.meta.url), {
 
 如果项目此前将 Worker 源文件配置为独立入口，并在源码中引用预期生成的 `.js` 文件，升级后可以移除相应入口，改为直接引用 Worker 源文件：
 
-```diff title="rslib.config.ts"
+```diff filename="rslib.config.ts"
  export default {
    source: {
      entry: {
@@ -293,7 +293,7 @@ new Worker(new URL('./worker.js', import.meta.url), {
  };
 ```
 
-```diff title="src/index.ts"
+```diff filename="src/index.ts"
 -new Worker(new URL('./worker.js', import.meta.url));
 +new Worker(new URL('./worker.ts', import.meta.url));
 ```
@@ -309,7 +309,7 @@ Rslib v1 为 ESM 产物中的 Wasm 模块提供了两种输出模式：
 
 在 [bundleless 模式](/config/lib/bundle) 下，Rslib v0.x 会生成加载和实例化 Wasm 模块所需的 JavaScript 代码，Rslib v1 则默认使用 `preserve` 模式，在 JavaScript 中保留 `.wasm` import。如需改用 `compile` 模式，可以配置 [`wasm.mode`](/config/lib/wasm#wasmmode)：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -335,7 +335,7 @@ Rslib v1 默认不会加载 `@typescript/native-preview`，而是从项目根目
 
 如果需要继续使用 `@typescript/native-preview`，可以通过 [dts.typescriptPath](/config/lib/dts#dtstypescriptpath) 显式指定它的模块入口：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { fileURLToPath } from 'node:url';
 
 export default {
@@ -397,14 +397,14 @@ Rslib v1 默认开启了 [redirect.dts.extension](/config/lib/redirect#redirectd
 
 例如，当导入路径对应 `foo.d.ts` 时，生成结果如下：
 
-```diff title="dist/index.d.ts"
+```diff filename="dist/index.d.ts"
 -export type { Foo } from './foo';
 +export type { Foo } from './foo.js';
 ```
 
 如果你的消费工具依赖不带扩展名的类型导入路径，或由其他工具负责重写扩展名，可以恢复 Rslib 0.x 的行为：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -426,7 +426,7 @@ export default {
 
 我们推荐使用 Rsbuild 的 [output.autoExternal](/config/rsbuild/output#outputautoexternal) 配置替代它：
 
-```diff title="rslib.config.ts"
+```diff filename="rslib.config.ts"
  export default {
    lib: [
      {
@@ -445,7 +445,7 @@ export default {
 
 该选项原本用于生成对静态分析更友好并支持代码分割的 ESM 产物。但在 Rslib v1 中，这种 ESM 输出已成为默认行为，因此该选项不再需要。
 
-```diff title="rslib.config.ts"
+```diff filename="rslib.config.ts"
  export default {
    lib: [
      {

@@ -34,7 +34,7 @@ Rslib 会根据 [format](/config/lib/format) 配置指定的 [产物格式](/gui
 
 如果需要覆盖产物中的默认处理方式，例如关闭替换或自定义替换值，可以通过 [tools.rspack](/config/rsbuild/tools#toolsrspack) 配置 Rspack 的 [optimization.nodeEnv](https://rspack.rs/zh/config/optimization#optimizationnodeenv)：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({
@@ -64,7 +64,7 @@ Rslib CLI 默认加载项目根目录下的 `.env` 文件。你可以使用以�
 
 如果需要在构建时将代码中的全局标识符替换为其他值或表达式，可以通过 [source.define](/config/rsbuild/source#sourcedefine) 显式定义。例如：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({

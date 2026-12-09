@@ -23,7 +23,7 @@ https://rslib.rs/guide/upgrade/v0-to-v1.md`}
 
 Upgrade `@rslib/core` to version 1.0:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "devDependencies": {
     "@rslib/core": "^1.0.0"
@@ -51,7 +51,7 @@ When [output.target](/config/rsbuild/output#outputtarget) is `'node'` and [synta
 
 For example, the following `engines.node`:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
@@ -61,7 +61,7 @@ For example, the following `engines.node`:
 
 Rslib resolves it to the following syntax target:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -89,7 +89,7 @@ No changes are needed if the new baselines are suitable. To preserve the syntax 
 
 - If the project previously used `es2023` and needs to retain the more conservative compatibility range:
 
-  ```diff title="rslib.config.ts"
+  ```diff filename="rslib.config.ts"
   export default {
     lib: [
       {
@@ -102,7 +102,7 @@ No changes are needed if the new baselines are suitable. To preserve the syntax 
 
 - If the project previously used `es2024` and needs to continue using a dynamic Browserslist target:
 
-  ```diff title="rslib.config.ts"
+  ```diff filename="rslib.config.ts"
   export default {
     lib: [
       {
@@ -130,7 +130,7 @@ Note that if the output contains an external loaded through `createRequire()` an
 
 If only one dependency needs to retain the Rslib v0.x behavior, and its loading semantics are compatible with ESM imports, use the `${externalsType} ${libraryName}` syntax in [output.externals](/config/rsbuild/output#outputexternals) to use `module-import` for that dependency:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -146,7 +146,7 @@ export default {
 
 To preserve the Rslib v0.x behavior for all dependencies, set `externalsType` to `module-import` through [tools.rspack](/config/rsbuild/tools#toolsrspack):
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -184,7 +184,7 @@ For complete details on how Rslib v1 handles environment variables, see [Environ
 
 If your project relies on Rslib v0.x replacing these variables at build time, explicitly define the variables it uses with [source.define](/config/rsbuild/source#sourcedefine) to restore the previous behavior. To use `import.meta.env.*` in CJS output, you must also explicitly define the corresponding variables:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   source: {
     define: {
@@ -204,13 +204,13 @@ Rslib v1 changes how ESM output ([`format: 'esm'`](/config/lib/format)) handles 
 
 Rslib v1 treats statically analyzable `new URL()` references as static assets when building ESM output. Consider a source file that references `logo.svg`:
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 const logo = new URL('./assets/logo.svg', import.meta.url);
 ```
 
 For project source, Rslib v0.x preserved the expression and did not emit `logo.svg`. Rslib v1 emits the file and rewrites the path in `new URL()` to a relative path that points to the emitted asset.
 
-```js title="dist/index.js"
+```js filename="dist/index.js"
 const logo = new URL('./static/svg/logo.svg', import.meta.url);
 ```
 
@@ -222,7 +222,7 @@ To skip Rslib's static asset processing for `new URL()` references, choose an ap
 
 - **Skip one reference:** Add the [rspackIgnore](https://rspack.rs/api/runtime-api/module-methods#rspackignore) magic comment before the first argument of `new URL()`.
 
-  ```ts title="src/index.ts"
+  ```ts filename="src/index.ts"
   const logo = new URL(
     /* rspackIgnore: true */ './assets/logo.svg',
     import.meta.url,
@@ -231,7 +231,7 @@ To skip Rslib's static asset processing for `new URL()` references, choose an ap
 
 - **Skip all references:** Use [tools.bundlerChain](/config/rsbuild/tools#toolsbundlerchain) to set the `url` parser option of the `rslib:new-url` rule to `false`.
 
-  ```ts title="rslib.config.ts"
+  ```ts filename="rslib.config.ts"
   import { defineConfig } from '@rslib/core';
 
   export default defineConfig({
@@ -247,14 +247,14 @@ To skip Rslib's static asset processing for `new URL()` references, choose an ap
 
 Additionally, Rslib's default handling requires the target of a `new URL()` reference to resolve to an existing source file at build time, while directories and files that exist only in the build output cannot be processed as static assets. For example:
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 const currentDirectory = new URL('.', import.meta.url);
 const generatedFile = new URL('./generated.js', import.meta.url);
 ```
 
 For these references, use one of the approaches above to skip `new URL()` processing. If these references are only used to obtain file system paths in Node.js, you can also modify the source to use Node.js `path` and `url` APIs:
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -268,13 +268,13 @@ For more details, see [Static assets - `new URL` imports](/guide/advanced/static
 
 When building ESM output, Rslib v1 parses `new Worker(new URL(...))` and treats the referenced local script as a Worker entry. Consider a Worker defined in `worker.ts`:
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 new Worker(new URL('./worker.ts', import.meta.url));
 ```
 
 Rslib v0.x preserved this expression and did not build `worker.ts` from the reference. Rslib v1 builds the Worker and its dependencies, rewrites the URL to the corresponding output path, and adds `type: 'module'`:
 
-```js title="dist/index.js"
+```js filename="dist/index.js"
 new Worker(new URL('./worker.js', import.meta.url), {
   type: 'module',
 });
@@ -282,7 +282,7 @@ new Worker(new URL('./worker.js', import.meta.url), {
 
 If the project previously configured the Worker source as a separate entry and referenced the expected `.js` output in the source code, remove the entry after upgrading and reference the Worker source file directly:
 
-```diff title="rslib.config.ts"
+```diff filename="rslib.config.ts"
  export default {
    source: {
      entry: {
@@ -293,7 +293,7 @@ If the project previously configured the Worker source as a separate entry and r
  };
 ```
 
-```diff title="src/index.ts"
+```diff filename="src/index.ts"
 -new Worker(new URL('./worker.js', import.meta.url));
 +new Worker(new URL('./worker.ts', import.meta.url));
 ```
@@ -309,7 +309,7 @@ Rslib v1 provides two output modes for Wasm modules in ESM output:
 
 In [bundleless mode](/config/lib/bundle), Rslib v0.x generated the JavaScript code required to load and instantiate Wasm modules. Rslib v1 uses `preserve` mode by default and keeps `.wasm` imports in JavaScript. To use `compile` mode instead, configure [`wasm.mode`](/config/lib/wasm#wasmmode):
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -335,7 +335,7 @@ Rslib v1 does not load `@typescript/native-preview` by default. Instead, it reso
 
 To continue using `@typescript/native-preview`, explicitly specify its module entry through [dts.typescriptPath](/config/lib/dts#dtstypescriptpath):
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { fileURLToPath } from 'node:url';
 
 export default {
@@ -397,14 +397,14 @@ Rslib v1 enables [redirect.dts.extension](/config/lib/redirect#redirectdtsextens
 
 For example, when an import path corresponds to `foo.d.ts`, the generated output changes as follows:
 
-```diff title="dist/index.d.ts"
+```diff filename="dist/index.d.ts"
 -export type { Foo } from './foo';
 +export type { Foo } from './foo.js';
 ```
 
 If your consuming tools depend on type imports without extensions, or another tool handles extension rewriting, restore the Rslib 0.x behavior:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -426,7 +426,7 @@ If you also configure `compilerOptions.paths` or [dts.alias](/config/lib/dts#dts
 
 We recommend replacing it with Rsbuild's [output.autoExternal](/config/rsbuild/output#outputautoexternal) option:
 
-```diff title="rslib.config.ts"
+```diff filename="rslib.config.ts"
  export default {
    lib: [
      {
@@ -445,7 +445,7 @@ The `experiments.advancedEsm` option has been removed.
 
 This option was originally used to generate ESM output that was more suitable for static analysis and supported code splitting. In Rslib v1, this behavior is enabled by default for ESM output, so the option is no longer needed.
 
-```diff title="rslib.config.ts"
+```diff filename="rslib.config.ts"
  export default {
    lib: [
      {

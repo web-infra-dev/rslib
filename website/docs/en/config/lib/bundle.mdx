@@ -23,7 +23,7 @@ When `bundle` is set to `true`, the entry should be set to the entry file. The d
 
 **Example:**
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -45,7 +45,7 @@ When `bundle` is set to `false`, the entry should be set to a [glob pattern](htt
 
 **Example:**
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -63,7 +63,7 @@ export default {
 
 You can also use with an exclamation mark to exclude some files. For example, exclude test files within the `src` folder:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -110,7 +110,7 @@ For below file structure of source code:
 
 ### bundle: true
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   lib: [
     {
@@ -136,7 +136,7 @@ When `bundle` is set to `true`, as known as bundle mode, Rslib will bundle the l
 
 ### bundle: false
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   lib: [
     {

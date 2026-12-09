@@ -27,7 +27,7 @@ type Exports =
 
 在构建完成后根据产物生成 `package.json` 中的 `exports` 字段。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   dts: true,
   exports: true,
@@ -50,7 +50,7 @@ export default defineConfig({
 
 以下示例展示了一个库同时构建出 ESM 和 CJS 产物的生成结果：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "exports": {
     ".": {
@@ -70,7 +70,7 @@ export default defineConfig({
 
 例如，在 bundleless 模式下导出根目录和各组件目录下的 `index`：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   bundle: false,
   exports: {
@@ -88,7 +88,7 @@ export default defineConfig({
 
 例如，在 bundleless 模式下导出各目录下的 `index`，但排除 `internal` 目录：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   bundle: false,
   exports: {
@@ -107,7 +107,7 @@ export default defineConfig({
 
 当 `source` 设置为 `true` 时，`exports` 会指向源文件，指向构建产物的导出则写入 `publishConfig.exports`。生成结果如下：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "exports": {
     ".": "./src/index.ts"
@@ -125,7 +125,7 @@ export default defineConfig({
 
 当 `source` 设置为字符串时，会在每个 JS 子路径中添加一个以该字符串命名、指向源文件的条件，可以配合 TypeScript 的 [customConditions](https://www.typescriptlang.org/tsconfig/#customConditions) 或 [@rsbuild/plugin-source-build](https://github.com/rstackjs/rsbuild-plugin-source-build) 使用。例如，设置为 `'@scope/source'` 时，生成结果如下：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "exports": {
     ".": {
@@ -174,7 +174,7 @@ type ExportsCustom = ExportsCustomItem | ExportsCustomItem[];
 
 例如，追加 `./package.json` 子路径：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   exports: {
     custom: {
@@ -186,7 +186,7 @@ export default defineConfig({
 
 也可以通过函数修改生成的子路径，例如为 `.` 添加 `browser` 条件：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   exports: {
     custom: (exports) => ({

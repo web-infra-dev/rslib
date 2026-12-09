@@ -24,7 +24,7 @@ description: '配置 externalHelpers，从 @swc/helpers 引入 SWC 辅助函数�
 
 以下面的代码为例：
 
-```ts title="index.ts"
+```ts filename="index.ts"
 export default class FOO {
   get bar() {
     return;
@@ -34,7 +34,7 @@ export default class FOO {
 
 当 `externalHelpers` 禁用时，输出的 JavaScript 将内联辅助函数。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -47,7 +47,7 @@ export default {
 
 以下是输出的 JavaScript 文件，高亮部分是内联的辅助函数：
 
-```js title="index.js"
+```js filename="index.js"
 // [!code highlight:18]
 function _class_call_check(instance, Constructor) {
   if (!(instance instanceof Constructor))
@@ -85,7 +85,7 @@ export { src_FOO as default };
 
 当启用 `externalHelpers` 时，输出的 JavaScript 将从外部模块 `@swc/helpers` 导入辅助函数。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -98,7 +98,7 @@ export default {
 
 以下是输出的 JavaScript 文件，高亮部分是导入的辅助函数：
 
-```js title="index.js"
+```js filename="index.js"
 // [!code highlight:2]
 import { _ } from '@swc/helpers/_/_class_call_check';
 import { _ as _create_class_ } from '@swc/helpers/_/_create_class';

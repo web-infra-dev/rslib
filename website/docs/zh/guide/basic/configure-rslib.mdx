@@ -23,7 +23,7 @@ lib 配置可以写在 `lib` 项中，用于单独配置对应产物。部分 li
 
 例如，将 CJS 产物的 [`syntax`](/config/lib/syntax) 设置为 `es2020`，并通过顶层配置将其余产物的 `syntax` 设置为 `es2021`：
 
-```js title="rslib.config.mjs"
+```js filename="rslib.config.mjs"
 export default {
   lib: [
     {
@@ -48,7 +48,7 @@ Rsbuild 配置可以写在 `lib` 字段外作为顶层配置，在各个 `lib` �
 
 例如，将 ESM 产物的 [output.target](/config/rsbuild/output#outputtarget) 设置为 `'web'`，并通过顶层配置将其余产物的 `output.target` 设置为 `'node'`：
 
-```js title="rslib.config.mjs"
+```js filename="rslib.config.mjs"
 export default {
   lib: [
     {
@@ -92,7 +92,7 @@ export default {
 
 比如在 `rslib.config.ts` 中，你可以定义 Rslib 的 [syntax](/config/lib/syntax) 配置和 Rsbuild 的 [output.target](https://rsbuild.rs/zh/config/output/target#outputtarget) 配置：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({
@@ -122,7 +122,7 @@ Rslib CLI 通过 `--config` 选项来指定配置文件，可以设置为相对�
 
 例如，你需要在执行 `build` 命令时使用 `rslib.prod.config.mjs` 文件，可以在 `package.json` 中添加如下配置：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "build": "rslib --config rslib.prod.config.mjs"
@@ -181,7 +181,7 @@ Rslib 提供了三种配置文件加载方式：
 
 在配置文件中，你可以使用 Node.js 环境变量，来动态写入不同的配置：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({

@@ -14,13 +14,13 @@ Rslib 也提供了多个配置项，允许自定义 CSS 文件的处理规则。
 
 在 JavaScript 文件中，可以直接通过 `import` 引用 CSS 文件。
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import './index.css';
 ```
 
 需要注意的是，Rslib 的 [output.target](/config/rsbuild/output#outputtarget) 默认值为 `'node'`，如果你需要处理 CSS 样式，需要将其设置为 `'web'`。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   output: {
     target: 'web',
@@ -40,7 +40,7 @@ export default {
 
 1. **使用 banner**：配置 [banner.js](/config/lib/banner#bannerjs) 在输出的 JavaScript 文件头部添加 `import './index.css';`。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -54,7 +54,7 @@ export default {
 
 对于更复杂的场景，例如存在代码拆分产生多个 chunk 文件时，可以使用 Rspack 的 [BannerPlugin](https://rspack.rs/zh/plugins/webpack/banner-plugin) 来精确控制哪些模块需要添加 banner，避免在所有 chunk 中都添加。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -268,7 +268,7 @@ Rslib 通过插件来支持社区流行的 CSS 预处理器，包括 Sass、Less
 
 然后在 `rslib.config.ts` 文件中注册插件：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { pluginSass } from '@rsbuild/plugin-sass';
 
 export default {
@@ -286,7 +286,7 @@ Rslib 支持通过 [PostCSS](https://postcss.org/) 来转换 CSS 代码。你可
 
 Rslib 使用 [postcss-load-config](https://github.com/postcss/postcss-load-config) 来加载当前项目根目录下的 PostCSS 配置文件，比如 `postcss.config.cjs`：
 
-```js title="postcss.config.cjs"
+```js filename="postcss.config.cjs"
 module.exports = {
   plugins: {
     'postcss-px-to-viewport': {
@@ -308,7 +308,7 @@ module.exports = {
 
 你也可以通过 [tools.postcss](/config/rsbuild/tools#toolspostcss) 选项来配置 postcss-loader，该选项支持通过函数来修改内置配置，比如：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   tools: {
     postcss: (opts) => {
@@ -340,7 +340,7 @@ export default {
 
 2. 在 `rslib.config.ts` 文件中注册插件：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss';
 
 export default {
@@ -350,7 +350,7 @@ export default {
 
 3. 在 CSS 入口文件中添加 `@import` 指令，引入 Tailwind CSS。
 
-```css title="src/index.css"
+```css filename="src/index.css"
 @import 'tailwindcss';
 ```
 
@@ -376,7 +376,7 @@ Rslib 内置支持 PostCSS，已有 PostCSS 配置的项目也可以安装 `tail
 
 你可以通过 [PostCSS 配置文件](https://npmjs.com/package/postcss-loader#config) 或 [tools.postcss](/config/rsbuild/tools#toolspostcss) 来注册 Tailwind CSS 的 PostCSS 插件。
 
-```js title="postcss.config.mjs"
+```js filename="postcss.config.mjs"
 export default {
   plugins: {
     '@tailwindcss/postcss': {},
@@ -394,7 +394,7 @@ export default {
 
 如果你希望将样式内联到 JS 文件中，可以将 [output.injectStyles](/config/rsbuild/output#outputinjectstyles) 设置为 `true` 来禁用 CSS 提取逻辑。当浏览器请求到 JS 文件后，JS 将动态地向 HTML 插入 `<style>` 标签，以此加载 CSS 样式。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   output: {
     injectStyles: true,
@@ -410,7 +410,7 @@ Rslib 支持引用 node_modules 里的 CSS 文件。
 
 - 在 JS 文件中引用：
 
-```ts title="src/index.js"
+```ts filename="src/index.js"
 /* 引用 normalize.css */
 /* https://github.com/necolas/normalize.css */
 import 'normalize.css';
@@ -418,7 +418,7 @@ import 'normalize.css';
 
 - 在 CSS 文件中引用：
 
-```css title="src/index.css"
+```css filename="src/index.css"
 @import 'normalize.css';
 
 body {
@@ -428,7 +428,7 @@ body {
 
 - 在 Sass 和 Less 文件中，也允许添加 `~` 前缀来解析 node_modules 里的样式文件，但这是一个**废弃的特性**，建议从代码中移除 `~` 前缀。
 
-```scss title="src/index.scss"
+```scss filename="src/index.scss"
 @import '~normalize.css';
 ```
 
@@ -442,7 +442,7 @@ body {
 
 Rslib 支持通过 `type: 'text'` 导入属性引用 CSS 文件的原始内容，并将其作为字符串导入到 JavaScript 中。
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import rawCss from './style.css' with { type: 'text' };
 
 console.log(rawCss); // 输出 CSS 文件的原始内容
@@ -490,7 +490,7 @@ Sass、Less 和 Stylus 插件也支持 `?inline` 查询参数。
 
 Rslib 支持通过 `?raw` 查询参数引用 CSS 文件的原始内容，并将其作为字符串导入到 JavaScript 中。
 
-```ts title="src/index.js"
+```ts filename="src/index.js"
 import rawCss from './style.css?raw';
 
 console.log(rawCss); // 输出 CSS 文件的原始内容

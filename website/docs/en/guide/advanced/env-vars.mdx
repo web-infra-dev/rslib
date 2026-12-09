@@ -34,7 +34,7 @@ These defaults are set in the current Node.js process. You can override them by 
 
 To override the default handling in the build output, such as disabling replacement or specifying a custom replacement value, use [tools.rspack](/config/rsbuild/tools#toolsrspack) to configure Rspack's [optimization.nodeEnv](https://rspack.rs/config/optimization#optimizationnodeenv):
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({
@@ -64,7 +64,7 @@ For supported `.env` file types, loading order, and override rules, see [Rsbuild
 
 To replace a global identifier in your code with another value or expression at build time, use [source.define](/config/rsbuild/source#sourcedefine). For example:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({

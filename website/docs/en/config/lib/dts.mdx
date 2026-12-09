@@ -39,7 +39,7 @@ When multiple `lib` items are present, using top-level `dts` may cause conflicti
 
 Declaration files generation is an optional feature, you can set `dts: true` to enable [bundleless declaration files](/guide/advanced/dts#bundleless-declaration-files) generation.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -52,7 +52,7 @@ export default {
 
 If you want to disable declaration files generation, you can set `dts: false` or do not specify the `dts` option.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -84,7 +84,7 @@ import { PackageManagerTabs } from '@theme';
 
 2. Set `dts.bundle` to `true`.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -118,7 +118,7 @@ When declaration bundling is enabled, TypeScript configuration is used in two st
 
 By default, both stages use `source.tsconfigPath`. If you want API Extractor to use a separate TypeScript configuration, for example to adjust module resolution options such as `paths`, use the following configuration:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -149,7 +149,7 @@ When the default behavior does not meet the requirements, you can explicitly spe
 
 This is typically used for bundling transitive dependencies (dependencies of direct dependencies). For example, if the project directly depends on `foo`, and `foo` depends on `bar`, you can bundle both `foo` and `bar`'s declaration files as follows:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -185,7 +185,7 @@ The default value follows the priority below:
 
 #### Example
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -226,7 +226,7 @@ By default, type errors will cause the build to fail.
 
 When `abortOnError` is set to `false` like below, the build will still succeed even if there are type issues in the code.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -284,7 +284,7 @@ The path aliases configured in `dts.alias` should be resolved relative to the di
 
 In most cases, you don't need to use `dts.alias`, but consider using it when you need to use path alias only in declaration files without wanting to affect JavaScript outputs. For example, map the declaration file of `foo` to `./compiled/foo`.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -301,7 +301,7 @@ export default {
 
 At this time, when [redirect.dts.path](/config/lib/redirect#redirectdtspath) is enabled, the import path of `foo` in the declaration file will be redirected to `./compiled/foo`.
 
-```diff title="index.d.ts"
+```diff filename="index.d.ts"
 - export * from 'foo';
 + export * from './compiled/foo';
 ```
@@ -315,7 +315,7 @@ Specifies a custom absolute path to the TypeScript module entry.
 
 If a project uses TypeScript 6 and you want to try TypeScript 7 for declaration generation, install both versions with [npm aliases](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6.0):
 
-```json title="package.json"
+```json filename="package.json"
 {
   "devDependencies": {
     "@typescript/native": "npm:typescript@^7.0.2",
@@ -326,7 +326,7 @@ If a project uses TypeScript 6 and you want to try TypeScript 7 for declaration 
 
 Then, configure Rslib to use TypeScript 7 through the `@typescript/native` alias:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@rslib/core';
 
@@ -360,7 +360,7 @@ When [dts.typescriptPath](#dtstypescriptpath) is configured, Rslib determines wh
 
 To use native TypeScript in VS Code, install the [TypeScript 7 extension](https://marketplace.visualstudio.com/items?itemName=TypeScriptTeam.native-preview) and enable the following setting:
 
-```json title=".vscode/settings.json"
+```json filename=".vscode/settings.json"
 {
   "js/ts.experimental.useTsgo": true
 }
@@ -381,7 +381,7 @@ This option is currently experimental.
 
 When enabled, Rslib uses Rspack's built-in SWC fast_dts capability to generate declaration files directly during the build.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -395,7 +395,7 @@ export default {
 
 When enabling this option, we recommend also enabling [isolatedDeclarations](https://www.typescriptlang.org/tsconfig/#isolatedDeclarations) in `tsconfig.json` so TypeScript can surface code that does not satisfy the `isolatedDeclarations` constraints earlier.
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "isolatedDeclarations": true

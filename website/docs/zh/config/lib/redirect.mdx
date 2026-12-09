@@ -346,7 +346,7 @@ import { foo } from './foo.mjs'; // './dist/bar.d.mts' 预期生成的代码
 
 - Rslib 会对配置路径进行 `index` 入口探测，但不会根据该目录 `package.json` 中的 `types`、`exports` 的 `types` 条件名称或 `typesVersions` 定位类型入口。若需根据这些包配置定位入口，请将配置路径直接指向具体入口。例如，当 `vendor/foo/package.json` 中配置了 `"types": "./typings/main.d.ts"` 时：
 
-  ```diff title="rslib.config.ts"
+  ```diff filename="rslib.config.ts"
    dts: {
      alias: {
   -    foo: './vendor/foo',
@@ -357,7 +357,7 @@ import { foo } from './foo.mjs'; // './dist/bar.d.mts' 预期生成的代码
 
 - 如果配置路径对应的 CommonJS 类型声明原本使用 `export =`，请保留该导出形式，不要将其转换为 `export default`。否则，从 ESM 类型声明中使用 NodeNext 解析该模块时，CommonJS default interop 可能与显式 default 导出叠加，导致原本的命名空间成员出现在 `default` 下一层。例如：
 
-  ```diff title="foo/index.d.ts"
+  ```diff filename="foo/index.d.ts"
    declare function Foo(): void;
    declare namespace Foo {
      interface Options {}
