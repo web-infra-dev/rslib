@@ -94,7 +94,17 @@ export async function emitDtsWithOldApi(
 
   const createProgram = ts.createSemanticDiagnosticsBuilderProgram;
 
+  let buildWatchHasErrors = false;
   const reportDiagnostic = (diagnostic: Diagnostic) => {
+    // In --build --watch, TypeScript omits errorCount from its status callback.
+    // Track errors for this cycle so the summary can distinguish zero from multiple errors.
+    if (
+      build &&
+      isWatch &&
+      diagnostic.category === ts.DiagnosticCategory.Error
+    ) {
+      buildWatchHasErrors = true;
+    }
     logger.error(
       logPrefixTsc,
       formatDiagnosticWithoutErrorWord(ts, formatHost, diagnostic),
@@ -126,15 +136,18 @@ export async function emitDtsWithOldApi(
       formatHost.getNewLine(),
     )} ${color.dim(`(${name})`)}`;
 
-    // 6031: File change detected. Starting incremental compilation...
-    // 6032: Starting compilation in watch mode...
+    // 6031: Starting compilation in watch mode...
+    // 6032: File change detected. Starting incremental compilation...
     if (diagnostic.code === 6031 || diagnostic.code === 6032) {
+      buildWatchHasErrors = false;
       logger.info(logPrefixTsc, message);
     }
 
     // 6194: 0 errors or 2+ errors!
     if (diagnostic.code === 6194) {
-      if (errorCount === 0 || !errorCount) {
+      const hasErrors =
+        errorCount === undefined ? buildWatchHasErrors : errorCount > 0;
+      if (!hasErrors) {
         logger.info(logPrefixTsc, message);
         onComplete(true);
       } else {
