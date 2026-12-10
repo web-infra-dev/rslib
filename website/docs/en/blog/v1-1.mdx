@@ -84,7 +84,7 @@ See the [exports configuration](/config/lib/exports) for more ways to use this f
 
 ## Support for TypeScript 7.1 \{#typescript-7-1-support}
 
-Rslib supports generating type declarations with TypeScript 7.1 Beta and can use its new [Content Mappers](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-beta/#content-mappers) to extend type generation to more file types.
+Rslib supports generating type declarations with TypeScript 7.1 and can use its new [Content Mappers](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-rc/#content-mappers) to extend type generation to more file types.
 
 Install a mapper and register the file extensions it handles in `tsconfig.json`. This example assumes you have installed a CSS Modules mapper called `example-css-modules-mapper`, which is a placeholder package name.
 
@@ -101,9 +101,9 @@ Install a mapper and register the file extensions it handles in `tsconfig.json`.
 
 When generating declarations, Rslib automatically loads the mapper to derive types from the class names in your CSS Modules.
 
-Install TypeScript 7.1 Beta to try it:
+Install TypeScript 7.1 RC to try it:
 
-<PackageManagerTabs command="add typescript@7.1.0-beta -D" />
+<PackageManagerTabs command="add typescript@7.1.1-rc -D" />
 
 ## New runtime mode \{#new-runtime-mode}
 

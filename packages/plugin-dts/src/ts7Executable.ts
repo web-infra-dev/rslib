@@ -61,11 +61,13 @@ const resolveDtsExecutableCommand = async (
   };
 };
 
+// TypeScript 7.1+ uses the API by default. For 7.0 and build mode, Rslib
+// reruns the CLI on each Rspack rebuild. Omitting --watch lets us use the exit
+// code to start declaration post-processing without parsing watch status messages.
 const generateTsgoArgs = (
   configPath: string,
   declarationDir: string,
   build: boolean,
-  isWatch: boolean,
 ): string[] => {
   const args: string[] = [];
 
@@ -79,12 +81,6 @@ const generateTsgoArgs = (
   args.push('--noEmit', 'false');
   args.push('--declaration');
   args.push('--emitDeclarationOnly');
-
-  if (isWatch) {
-    // TODO: Enable watch mode when tsgo's watch support is ready.
-    // Currently, watch mode is proof-of-concept only.
-    // args.push('--watch');
-  }
 
   return args;
 };
@@ -159,7 +155,7 @@ export async function emitDtsWithTs7Executable(
     typescriptPath,
   } = options;
 
-  const args = generateTsgoArgs(configPath, declarationDir, build, isWatch);
+  const args = generateTsgoArgs(configPath, declarationDir, build);
   const [major = 0, minor = 0] = (readTypescriptVersion(typescriptPath) ?? '')
     .split('.')
     .map(Number);
