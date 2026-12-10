@@ -108,10 +108,6 @@ const validateExeTargets = ({
   sourceEntry?: ComposeExeConfigOptions['sourceEntry'];
   target: ComposeExeConfigOptions['target'];
 }): void => {
-  if (targets.length === 0) {
-    return;
-  }
-
   if (format !== 'esm' && format !== 'cjs') {
     throw new Error(
       `"experiments.exe" only supports "esm" and "cjs" formats, but received ${JSON.stringify(format)}.`,
