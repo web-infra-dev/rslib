@@ -16,7 +16,6 @@ export type NormalizedExeTarget = {
   arch: ExeArch;
   customBinaryPath?: string;
   fileName?: string;
-  index: number;
   nodeVersion: string;
   outputPath?: string;
   platform: ExePlatform;

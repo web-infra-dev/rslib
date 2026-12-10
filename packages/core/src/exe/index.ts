@@ -48,7 +48,7 @@ export const resolveExeTargets = (
           seaOptions: {},
         };
 
-  const normalizedTargets = targets.map((target, index) => {
+  const normalizedTargets = targets.map((target) => {
     const targetConfig = typeof target === 'string' ? {} : target;
     // String targets are a shorthand for "use this exact Node binary as the
     // executable template", while object targets describe a platform/arch pair
@@ -66,7 +66,6 @@ export const resolveExeTargets = (
     const normalizedTarget: NormalizedExeTarget = {
       arch,
       fileName: sharedOptions.fileName,
-      index,
       nodeVersion,
       outputPath: sharedOptions.outputPath,
       platform,
