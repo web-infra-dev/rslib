@@ -22,7 +22,7 @@ import { globContentJSON } from './helper.ts';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-export const rslibBinPath = join(
+const rslibBinPath = join(
   __dirname,
   '../node_modules/@rslib/core/bin/rslib.js',
 );
@@ -141,7 +141,7 @@ export type BuildResult = {
   isSuccess: boolean;
 };
 
-export async function getResults(
+async function getResults(
   rslibConfig: RslibConfig,
   type: 'js' | 'dts' | 'css',
   cwd: string,
