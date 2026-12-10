@@ -53,40 +53,6 @@ const formatDiagnosticWithoutErrorWord = (
     .formatDiagnosticsWithColorAndContext([diagnostic], formatHost)
     .replace(getDiagnosticErrorPrefixRE(), diagnosticCodeReplacement);
 
-async function handleDiagnosticsAndProcessFiles(
-  ts: ReturnType<typeof loadTypescript>,
-  formatHost: FormatDiagnosticsHost,
-  diagnostics: readonly Diagnostic[],
-  processFiles: () => Promise<void>,
-  name?: string,
-): Promise<void> {
-  const diagnosticMessages: string[] = [];
-
-  for (const diagnostic of diagnostics) {
-    const message = formatDiagnosticWithoutErrorWord(
-      ts,
-      formatHost,
-      diagnostic,
-    );
-    diagnosticMessages.push(message);
-  }
-
-  await processFiles();
-
-  if (diagnosticMessages.length) {
-    for (const message of diagnosticMessages) {
-      logger.error(logPrefixTsc, message);
-    }
-
-    const error = new Error(
-      `Failed to generate declaration files. ${color.dim(`(${name})`)}`,
-    );
-    // do not log the stack trace, diagnostic messages are enough
-    error.stack = '';
-    throw error;
-  }
-}
-
 export async function emitDtsWithOldApi(
   options: EmitDtsOptions<OldApiTsconfigResult>,
   onComplete: (isSuccess: boolean) => void,
@@ -184,18 +150,25 @@ export async function emitDtsWithOldApi(
     }
   };
 
+  const getOutputFileName = (fileName: string) =>
+    renameDtsFile(fileName, dtsExtension, bundle);
+  const getOutputContents = (fileName: string, contents: string) =>
+    updateDeclarationMapContent(
+      fileName,
+      contents,
+      dtsExtension,
+      bundle,
+      compilerOptions.declarationMap,
+    );
+
   const system: System = {
     ...ts.sys,
     writeFile: (fileName, contents, writeByteOrderMark) => {
-      const newFileName = renameDtsFile(fileName, dtsExtension, bundle);
-      const newContents = updateDeclarationMapContent(
-        fileName,
-        contents,
-        dtsExtension,
-        bundle,
-        compilerOptions.declarationMap,
+      ts.sys.writeFile(
+        getOutputFileName(fileName),
+        getOutputContents(fileName, contents),
+        writeByteOrderMark,
       );
-      ts.sys.writeFile(newFileName, newContents, writeByteOrderMark);
     },
   };
 
@@ -210,23 +183,38 @@ export async function emitDtsWithOldApi(
         onError,
         sourceFiles,
       ) => {
-        const newFileName = renameDtsFile(fileName, dtsExtension, bundle);
-        const newContents = updateDeclarationMapContent(
-          fileName,
-          contents,
-          dtsExtension,
-          bundle,
-          compilerOptions.declarationMap,
-        );
         originHost.writeFile(
-          newFileName,
-          newContents,
+          getOutputFileName(fileName),
+          getOutputContents(fileName, contents),
           writeByteOrderMark,
           onError,
           sourceFiles,
         );
       },
     });
+
+    async function handleDiagnosticsAndProcessFiles(
+      diagnostics: readonly Diagnostic[],
+    ) {
+      const messages = diagnostics.map((diagnostic) =>
+        formatDiagnosticWithoutErrorWord(ts, formatHost, diagnostic),
+      );
+
+      await processFiles();
+
+      if (messages.length) {
+        for (const message of messages) {
+          logger.error(logPrefixTsc, message);
+        }
+
+        const error = new Error(
+          `Failed to generate declaration files. ${color.dim(`(${name})`)}`,
+        );
+        // do not log the stack trace, diagnostic messages are enough
+        error.stack = '';
+        throw error;
+      }
+    }
 
     // normal build - npx tsc
     if (!build && !compilerOptions.composite) {
@@ -244,15 +232,8 @@ export async function emitDtsWithOldApi(
       const preEmitDiagnostics = ts.getPreEmitDiagnostics(program);
       const emitResult = program.emit();
       const allDiagnostics = preEmitDiagnostics.concat(emitResult.diagnostics);
-      const sortAndDeduplicateDiagnostics =
-        ts.sortAndDeduplicateDiagnostics(allDiagnostics);
-
       await handleDiagnosticsAndProcessFiles(
-        ts,
-        formatHost,
-        sortAndDeduplicateDiagnostics,
-        processFiles,
-        name,
+        ts.sortAndDeduplicateDiagnostics(allDiagnostics),
       );
     } else if (!build && compilerOptions.composite) {
       // incremental build with composite true - npx tsc
@@ -283,15 +264,8 @@ export async function emitDtsWithOldApi(
       const emitResult = program.emit();
       allDiagnostics.push(...emitResult.diagnostics);
 
-      const sortAndDeduplicateDiagnostics =
-        ts.sortAndDeduplicateDiagnostics(allDiagnostics);
-
       await handleDiagnosticsAndProcessFiles(
-        ts,
-        formatHost,
-        sortAndDeduplicateDiagnostics,
-        processFiles,
-        name,
+        ts.sortAndDeduplicateDiagnostics(allDiagnostics),
       );
     } else {
       // incremental build with build project references
