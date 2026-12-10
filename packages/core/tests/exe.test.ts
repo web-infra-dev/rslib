@@ -222,7 +222,6 @@ describe('experiments.exe', () => {
       target: {
         arch: 'arm64',
         fileName: 'my-cli',
-        index: 0,
         nodeVersion: 'v26.13.0',
         outputPath: '/project/bin',
         platform: 'darwin',
@@ -244,7 +243,6 @@ describe('experiments.exe', () => {
         target: {
           arch: 'arm64',
           fileName: 'bin/my-cli',
-          index: 0,
           nodeVersion: 'v26.13.0',
           platform: 'darwin',
           seaOptions: {},
@@ -265,7 +263,6 @@ describe('experiments.exe', () => {
       target: {
         arch: 'x64',
         fileName: 'hello',
-        index: 1,
         nodeVersion: 'v26.13.0',
         platform: 'linux',
         seaOptions: {},
@@ -287,7 +284,6 @@ describe('experiments.exe', () => {
       target: {
         arch: 'x64',
         fileName: 'hello',
-        index: 1,
         nodeVersion: 'v26.13.0',
         platform: 'win32',
         seaOptions: {},
@@ -317,7 +313,6 @@ describe('experiments.exe', () => {
       target: {
         arch: 'x64',
         fileName: 'hello.exe',
-        index: 0,
         nodeVersion: 'v26.13.0',
         platform: 'win32',
         seaOptions: {},
@@ -408,7 +403,6 @@ describe('experiments.exe', () => {
         resolveTargetBinaries({
           arch: process.arch as any,
           customBinaryPath: missingBinaryPath,
-          index: 0,
           nodeVersion: 'v26.13.0',
           platform: process.platform as any,
           seaOptions: {},
