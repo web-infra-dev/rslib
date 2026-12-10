@@ -326,54 +326,28 @@ export async function buildAndGetResults({
   const {
     origin: { bundlerConfigs, rsbuildConfig },
   } = await rslib.inspectConfig({ verbose: true });
-  if (type === 'all') {
-    const jsResults = await getResults(rslibConfig, 'js', fixturePath);
-    const dtsResults = await getResults(rslibConfig, 'dts', fixturePath);
-    const cssResults = await getResults(rslibConfig, 'css', fixturePath);
+  const collect = async (kind: 'js' | 'dts' | 'css'): Promise<BuildResult> => {
+    const { contents, files, entries, entryFiles, mfExposeEntry } =
+      await getResults(rslibConfig, kind, fixturePath);
     return {
-      js: {
-        contents: jsResults.contents,
-        files: jsResults.files,
-        entries: jsResults.entries,
-        entryFiles: jsResults.entryFiles,
-        mfExposeEntry: jsResults.mfExposeEntry,
-        rspackConfig: bundlerConfigs,
-        rsbuildConfig: rsbuildConfig,
-        isSuccess: Boolean(buildResult),
-      },
-      dts: {
-        contents: dtsResults.contents,
-        files: dtsResults.files,
-        entries: dtsResults.entries,
-        entryFiles: dtsResults.entryFiles,
-        mfExposeEntry: dtsResults.mfExposeEntry,
-        rspackConfig: bundlerConfigs,
-        rsbuildConfig: rsbuildConfig,
-        isSuccess: Boolean(buildResult),
-      },
-      css: {
-        contents: cssResults.contents,
-        files: cssResults.files,
-        entries: cssResults.entries,
-        entryFiles: cssResults.entryFiles,
-        mfExposeEntry: cssResults.mfExposeEntry,
-        rspackConfig: bundlerConfigs,
-        rsbuildConfig: rsbuildConfig,
-        isSuccess: Boolean(buildResult),
-      },
+      contents,
+      files,
+      entries,
+      entryFiles,
+      mfExposeEntry,
+      rspackConfig: bundlerConfigs,
+      rsbuildConfig,
+      isSuccess: Boolean(buildResult),
+    };
+  };
+  if (type === 'all') {
+    return {
+      js: await collect('js'),
+      dts: await collect('dts'),
+      css: await collect('css'),
     };
   }
-  const results = await getResults(rslibConfig, type, fixturePath);
-  return {
-    contents: results.contents,
-    files: results.files,
-    entries: results.entries,
-    entryFiles: results.entryFiles,
-    mfExposeEntry: results.mfExposeEntry,
-    rspackConfig: bundlerConfigs,
-    rsbuildConfig: rsbuildConfig,
-    isSuccess: Boolean(buildResult),
-  };
+  return collect(type);
 }
 
 interface FileTree {
