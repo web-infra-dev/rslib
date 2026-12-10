@@ -184,7 +184,7 @@ The priority from highest to lowest of final output directory of declaration fil
 
 ## Content mappers
 
-Rslib supports [Content Mappers](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-beta/#content-mappers), introduced in TypeScript 7.1, for declaration generation.
+Rslib supports [Content Mappers](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-rc/#content-mappers), introduced in TypeScript 7.1, for declaration generation.
 
 Install a content mapper and register the file extensions it handles in `tsconfig.json`. For example, assuming you have installed a CSS Modules mapper named `example-css-modules-mapper` (an illustrative package name):
 
@@ -198,6 +198,8 @@ Install a content mapper and register the file extensions it handles in `tsconfi
   ]
 }
 ```
+
+If the mapper package declares `typescript.contentMapper.extensions` in its `package.json`, you can omit `extensions` from `tsconfig.json`.
 
 During declaration generation, Rslib automatically loads the mapper to generate types from CSS Modules class names.
 

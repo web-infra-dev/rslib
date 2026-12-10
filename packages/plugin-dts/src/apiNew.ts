@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import type { Diagnostic } from 'typescript7-api/sync';
 import type { EmitDtsOptions } from './dts';
 import type {
   DtsGenOptions,
@@ -23,7 +24,9 @@ type NewApiModule = typeof import('typescript7-api/sync');
 type Snapshot = import('typescript7-api/sync').Snapshot;
 type NewApiSession = {
   api: InstanceType<NewApiModule['API']>;
-  formatDiagnostics: NewApiModule['formatDiagnosticsWithColorAndContext'];
+  formatDiagnosticsWithColorAndContext: NewApiModule['formatDiagnosticsWithColorAndContext'];
+  sortAndDeduplicateDiagnostics:
+    NewApiModule['sortAndDeduplicateDiagnostics'] | undefined;
   snapshot?: Snapshot;
   createFileSystemLayer: typeof import('typescript7-api/fs').createFileSystemLayer;
   close(): void;
@@ -69,9 +72,11 @@ export async function emitDtsWithNewApi(
   if (!session) {
     const require = createRequire(typescriptPath!);
     const apiPath = require.resolve('typescript/sync');
-    const { API, formatDiagnosticsWithColorAndContext } = (await import(
-      pathToFileURL(apiPath).href
-    )) as NewApiModule;
+    const {
+      API,
+      formatDiagnosticsWithColorAndContext,
+      sortAndDeduplicateDiagnostics,
+    } = (await import(pathToFileURL(apiPath).href)) as NewApiModule;
     const { createFileSystemLayer } = (await import(
       pathToFileURL(require.resolve('typescript/fs')).href
     )) as typeof import('typescript7-api/fs');
@@ -87,14 +92,19 @@ export async function emitDtsWithNewApi(
           logger.debug('Failed to close the TypeScript API:', error);
         }
       },
-      formatDiagnostics: formatDiagnosticsWithColorAndContext,
+      formatDiagnosticsWithColorAndContext,
+      sortAndDeduplicateDiagnostics,
       hasContentMappers,
     };
   }
   if (isWatch) {
     watchSession = session;
   }
-  const { api, formatDiagnostics } = session;
+  const {
+    api,
+    formatDiagnosticsWithColorAndContext,
+    sortAndDeduplicateDiagnostics,
+  } = session;
   let hasErrors: boolean;
 
   try {
@@ -240,9 +250,12 @@ export async function emitDtsWithNewApi(
       fs.writeFileSync(fileName, contents);
     }
 
-    const messages = new Set(
-      diagnostics.map((diagnostic) => formatDiagnostics([diagnostic], api)),
-    );
+    const format = (diagnostic: Diagnostic) =>
+      formatDiagnosticsWithColorAndContext([diagnostic], api);
+    // TypeScript 7.1 Beta does not export sortAndDeduplicateDiagnostics.
+    const messages = sortAndDeduplicateDiagnostics
+      ? sortAndDeduplicateDiagnostics(diagnostics).map(format)
+      : new Set(diagnostics.map(format));
     for (const message of messages) {
       logger.error(color.dim('[tsgo]'), message);
     }

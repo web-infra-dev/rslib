@@ -84,7 +84,7 @@ export default defineConfig({
 
 ## 支持 TypeScript 7.1 \{#typescript-7-1-support}
 
-Rslib 支持使用 TypeScript 7.1 Beta 生成类型声明，并支持通过其新增的 [Content Mappers](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-beta/#content-mappers) 扩展类型生成能力。
+Rslib 支持使用 TypeScript 7.1 生成类型声明，并支持通过其新增的 [Content Mappers](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-rc/#content-mappers) 扩展类型生成能力。
 
 使用时，只需安装对应的 mapper，并在 `tsconfig.json` 中注册它处理的文件扩展名。假设你已安装用于处理 CSS Modules 的 `example-css-modules-mapper`（示例包名），可以按下面的方式配置。
 
@@ -101,9 +101,9 @@ Rslib 支持使用 TypeScript 7.1 Beta 生成类型声明，并支持通过其�
 
 Rslib 在进行类型生成时会自动加载该 mapper，根据 CSS Modules 中的类名生成类型声明。
 
-你可以安装 TypeScript 7.1 Beta 来体验：
+你可以安装 TypeScript 7.1 RC 来体验：
 
-<PackageManagerTabs command="add typescript@7.1.0-beta -D" />
+<PackageManagerTabs command="add typescript@7.1.1-rc -D" />
 
 ## 新的运行时产物格式 \{#new-runtime-mode}
 

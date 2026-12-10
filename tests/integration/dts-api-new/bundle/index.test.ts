@@ -57,7 +57,8 @@ describe('dts with JavaScript API when bundle: true', () => {
     const { status, stderr } = runCliSync('build', { cwd: fixturePath });
 
     expect(status).toBe(0);
-    expect(stderr).toContain('TS2322');
+    // Diagnostics from declaration checking and emit should appear once, in source order.
+    expect(stderr.match(/TS\d+/g)).toEqual(['TS9007', 'TS2322']);
     expect(await readdir(join(fixturePath, 'dist/esm'))).toEqual(['index.js']);
   });
 
