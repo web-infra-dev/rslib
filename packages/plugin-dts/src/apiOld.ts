@@ -57,16 +57,7 @@ async function handleDiagnosticsAndProcessFiles(
   ts: ReturnType<typeof loadTypescript>,
   formatHost: FormatDiagnosticsHost,
   diagnostics: readonly Diagnostic[],
-  configPath: string,
-  bundle: boolean,
-  cwd: string,
-  declarationDir: string,
-  dtsExtension: string,
-  redirect: EmitDtsOptions<OldApiTsconfigResult>['redirect'],
-  rootDir: string,
-  paths: Record<string, string[]>,
-  banner?: string,
-  footer?: string,
+  processFiles: () => Promise<void>,
   name?: string,
 ): Promise<void> {
   const diagnosticMessages: string[] = [];
@@ -80,18 +71,7 @@ async function handleDiagnosticsAndProcessFiles(
     diagnosticMessages.push(message);
   }
 
-  await processDtsFiles(
-    bundle,
-    cwd,
-    declarationDir,
-    dtsExtension,
-    redirect,
-    configPath,
-    rootDir,
-    paths,
-    banner,
-    footer,
-  );
+  await processFiles();
 
   if (diagnosticMessages.length) {
     for (const message of diagnosticMessages) {
@@ -155,6 +135,20 @@ export async function emitDtsWithOldApi(
     );
   };
 
+  const processFiles = () =>
+    processDtsFiles(
+      bundle,
+      cwd,
+      declarationDir,
+      dtsExtension,
+      redirect,
+      configPath,
+      rootDir,
+      paths,
+      banner,
+      footer,
+    );
+
   const reportWatchStatusChanged: WatchStatusReporter = async (
     diagnostic: Diagnostic,
     _newLine: string,
@@ -180,35 +174,13 @@ export async function emitDtsWithOldApi(
       } else {
         logger.error(logPrefixTsc, message);
       }
-      await processDtsFiles(
-        bundle,
-        cwd,
-        declarationDir,
-        dtsExtension,
-        redirect,
-        configPath,
-        rootDir,
-        paths,
-        banner,
-        footer,
-      );
+      await processFiles();
     }
 
     // 6193: 1 error
     if (diagnostic.code === 6193) {
       logger.error(logPrefixTsc, message);
-      await processDtsFiles(
-        bundle,
-        cwd,
-        declarationDir,
-        dtsExtension,
-        redirect,
-        configPath,
-        rootDir,
-        paths,
-        banner,
-        footer,
-      );
+      await processFiles();
     }
   };
 
@@ -279,16 +251,7 @@ export async function emitDtsWithOldApi(
         ts,
         formatHost,
         sortAndDeduplicateDiagnostics,
-        configPath,
-        bundle,
-        cwd,
-        declarationDir,
-        dtsExtension,
-        redirect,
-        rootDir,
-        paths,
-        banner,
-        footer,
+        processFiles,
         name,
       );
     } else if (!build && compilerOptions.composite) {
@@ -327,16 +290,7 @@ export async function emitDtsWithOldApi(
         ts,
         formatHost,
         sortAndDeduplicateDiagnostics,
-        configPath,
-        bundle,
-        cwd,
-        declarationDir,
-        dtsExtension,
-        redirect,
-        rootDir,
-        paths,
-        banner,
-        footer,
+        processFiles,
         name,
       );
     } else {
@@ -363,18 +317,7 @@ export async function emitDtsWithOldApi(
 
       solutionBuilder.build();
 
-      await processDtsFiles(
-        bundle,
-        cwd,
-        declarationDir,
-        dtsExtension,
-        redirect,
-        configPath,
-        rootDir,
-        paths,
-        banner,
-        footer,
-      );
+      await processFiles();
 
       if (errorNumber > 0) {
         const error = new Error(
