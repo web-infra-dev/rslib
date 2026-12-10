@@ -29,7 +29,7 @@ import { PackageManagerTabs } from '@theme';
 
 要编译 Solid JSX，你需要安装 [`@rsbuild/plugin-solid`](https://github.com/rstackjs/rsbuild-plugin-solid) 插件。
 
-```json title="package.json"
+```json filename="package.json"
 {
   "devDependencies": {
     "@rsbuild/plugin-solid": "^2.1.1",
@@ -43,7 +43,7 @@ import { PackageManagerTabs } from '@theme';
 }
 ```
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { pluginSolid } from '@rsbuild/plugin-solid'; // [!code highlight]
 import { defineConfig } from '@rslib/core';
 
@@ -71,7 +71,7 @@ Solid 组件库通常会同时发布两类产物：
 
 当使用该组件库的应用项目具备 Solid JSX 编译能力时（例如安装了 `@rsbuild/plugin-solid` 的 Rsbuild 项目），模块解析会命中 `"solid"` condition name，从而读取保留 JSX 的源码产物，并根据应用自身的运行目标重新编译：浏览器端应用会编译为客户端 DOM 渲染代码（`generate: 'dom'`），SSR 框架则会编译为服务端渲染代码（`generate: 'ssr'`）。未配置 Solid JSX 编译能力的应用项目会回退到预编译的 `"default"` 入口。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { pluginSolid } from '@rsbuild/plugin-solid';
 import { defineConfig } from '@rslib/core';
 
@@ -122,7 +122,7 @@ export default defineConfig({
 
 然后在 `package.json` 中配置 `"exports"` 字段：
 
-```json title="package.json"
+```json filename="package.json"
 {
   // [!code highlight:7]
   "exports": {
@@ -139,7 +139,7 @@ export default defineConfig({
 
 对于使用 TypeScript 的 Solid 项目，在 `tsconfig.json` 中设置 `"jsx": "preserve"` 和 `"jsxImportSource": "@solidjs/web"`。
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     // [!code highlight:2]
@@ -155,7 +155,7 @@ export default defineConfig({
 
 如果你确实需要预编译的 SSR 产物，可以通过 `pluginSolid` 的 `solid.generate` 选项配置为 `'ssr'`：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   lib: [
     // ... 已有的 compiled 和 source 入口
@@ -187,7 +187,7 @@ export default defineConfig({
 
 <PackageManagerTabs command="add @rsbuild/plugin-solid@1 @rsbuild/plugin-babel -D" />
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { pluginBabel } from '@rsbuild/plugin-babel';
 import { pluginSolid } from '@rsbuild/plugin-solid';
 import { defineConfig } from '@rslib/core';

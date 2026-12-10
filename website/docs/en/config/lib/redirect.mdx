@@ -346,7 +346,7 @@ This option also applies to declaration import paths rewritten through [`paths`]
 
 - Rslib probes for an `index` entry under the configured path, but does not use the `types` field, the `types` condition name in `exports`, or `typesVersions` from the directory's `package.json` to locate a declaration entry. If an entry must be resolved using this package metadata, point the configured path directly to that entry. For example, when `vendor/foo/package.json` contains `"types": "./typings/main.d.ts"`:
 
-  ```diff title="rslib.config.ts"
+  ```diff filename="rslib.config.ts"
    dts: {
      alias: {
   -    foo: './vendor/foo',
@@ -357,7 +357,7 @@ This option also applies to declaration import paths rewritten through [`paths`]
 
 - If the CommonJS declaration referenced by a configured path originally uses `export =`, preserve that export form instead of converting it to `export default`. Otherwise, when the module is resolved with NodeNext from an ESM declaration, CommonJS default interop may combine with the explicit default export and move the original namespace members one level under `default`. For example:
 
-  ```diff title="foo/index.d.ts"
+  ```diff filename="foo/index.d.ts"
    declare function Foo(): void;
    declare namespace Foo {
      interface Options {}

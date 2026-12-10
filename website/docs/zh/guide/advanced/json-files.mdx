@@ -20,14 +20,14 @@ Rslib 支持在代码中引用 JSON 文件，也支持引用 [YAML](https://yaml
 
 ### 默认引用
 
-```json title="example.json"
+```json filename="example.json"
 {
   "name": "foo",
   "items": [1, 2]
 }
 ```
 
-```js title="index.js"
+```js filename="index.js"
 import example from './example.json';
 
 console.log(example.name); // 'foo';
@@ -110,7 +110,7 @@ export { __webpack_exports__items as items, __webpack_exports__name as name };
 
 在 bundle 模式下，Rslib 支持 [import attributes](https://github.com/tc39/proposal-import-attributes)，你可以通过 import attributes 来引入 JSON 文件：
 
-```js title="index.js"
+```js filename="index.js"
 import json from './example.json' with { type: 'json' };
 ```
 
@@ -130,7 +130,7 @@ import { PackageManagerTabs } from '@theme';
 
 你可以在 `rslib.config.ts` 文件中注册插件：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { pluginYaml } from '@rsbuild/plugin-yaml';
 
 export default {
@@ -174,7 +174,7 @@ foo:
 
 你可以在 `rslib.config.ts` 文件中注册插件：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { pluginToml } from '@rsbuild/plugin-toml';
 
 export default {
@@ -213,7 +213,7 @@ bar = "baz"
 
 - 方法一：如果项目里安装了 `@rslib/core` 包，你可以在 `tsconfig.json` 中添加 `@rslib/core` 提供的 [预设类型](/guide/basic/typescript#预设类型)：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["@rslib/core/types"]
@@ -223,7 +223,7 @@ bar = "baz"
 
 - 方法二：手动添加需要的类型声明：
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 declare module '*.yaml' {
   const content: Record<string, any>;
   export default content;
@@ -258,7 +258,7 @@ Rslib 支持在不同的打包模式下，JSON / YAML / TOML 文件以不同的�
 
 例如下面的配置将会将 `src` 目录下的所有 JSON 文件按原样输出：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   lib: [
     {

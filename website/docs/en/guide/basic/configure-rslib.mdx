@@ -23,7 +23,7 @@ Lib configurations can be specified in a `lib` item to configure a specific outp
 
 For example, set [`syntax`](/config/lib/syntax) to `es2020` for the CJS output and use top-level configuration to set `syntax` to `es2021` for the other outputs:
 
-```js title="rslib.config.mjs"
+```js filename="rslib.config.mjs"
 export default {
   lib: [
     {
@@ -48,7 +48,7 @@ Rsbuild configurations can be placed outside the `lib` field as top-level config
 
 For example, set the ESM output's [output.target](/config/rsbuild/output#outputtarget) to `'web'`, and use top-level configuration to set `output.target` to `'node'` for the other outputs:
 
-```js title="rslib.config.mjs"
+```js filename="rslib.config.mjs"
 export default {
   lib: [
     {
@@ -92,7 +92,7 @@ We recommend using the `.mjs` or `.ts` format for the configuration file and imp
 
 For example, in `rslib.config.ts`, you can define the Rslib [syntax](/config/lib/syntax) configuration and the Rsbuild [output.target](https://rsbuild.rs/config/output/target#outputtarget) configuration:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({
@@ -122,7 +122,7 @@ Rslib CLI uses the `--config` option to specify the config file, which can be se
 
 For example, if you need to use the `rslib.prod.config.mjs` file when running `build`, you can add the following scripts to `package.json`:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "build": "rslib --config rslib.prod.config.mjs"
@@ -181,7 +181,7 @@ When using Node.js's native loader, please note the following limitations:
 
 In the configuration file, you can use Node.js environment variables to dynamically set different configurations:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({

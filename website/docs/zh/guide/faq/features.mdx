@@ -16,7 +16,7 @@ bundleless 是指对每个源文件单独进行编译构建，可以理解为仅
 
 下面是一个跳过 `.scss` 文件处理的例子，`src` 里面所有的 `.scss` 文件都会被拷贝到产物目录下并且保留一致的相对路径。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   lib: [
     {
@@ -51,7 +51,7 @@ export default defineConfig({
 
 下面是一个跳过 `.png` 文件处理的例子，`src` 里面所有的 `.png` 文件都会被拷贝到产物目录下并且保留一致的相对路径。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   lib: [
     {
@@ -89,7 +89,7 @@ export default defineConfig({
 
 这将仅保留部分 legal 注释及 annotations。如果你想保留所有注释，可以参考如下配置：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     // ...
@@ -112,7 +112,7 @@ export default {
 
 通过压缩代码可以减小产物体积，并提高加载速度，但是压缩后的代码可读性较差，不利于调试。如果你想保留代码可读性，可以通过如下配置，保留变量名并禁用压缩以方便调试。参考 [web-infra-dev/rsbuild#966](https://github.com/web-infra-dev/rsbuild/pull/3966).
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     // ...
@@ -142,7 +142,7 @@ export default {
 
 例如，源码中导出的 `value` 是一个函数，但使用 CJS 产物时调用 `value()` 却报错：
 
-```js title="consumer.cjs"
+```js filename="consumer.cjs"
 const { value } = require('./dist/index.cjs');
 
 value(); // TypeError: value is not a function
@@ -152,7 +152,7 @@ value(); // TypeError: value is not a function
 
 如果你同时发布 ESM 和 CJS（dual package），并且需要保留 `"type": "module"`，可以在 CJS 的 `lib` 配置中通过 [output.externals](/config/rsbuild/output#outputexternals) 为对应模块设置 `interop: 'esModule'`：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({
@@ -181,7 +181,7 @@ export default defineConfig({
 
 如下所示，Rslib 在构建 JavaScript 产物时忽略了 `src/tests` 目录下的文件，但这些文件仍然会生成对应的类型声明文件。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     source: {
@@ -195,7 +195,7 @@ export default {
 
 [source.entry](/config/lib/bundle#bundle-false) 设置的入口可以排除一些文件不生成对应的 JavaScript 产物，但无法排除生成对应的类型声明文件，这需要通过在 `tsconfig.json` 中设置 [include](https://www.typescriptlang.org/tsconfig/#include) 和 [exclude](https://www.typescriptlang.org/tsconfig/#exclude) 来实现，如下所示：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     // ...
@@ -207,7 +207,7 @@ export default {
 
 如果你想保留对这些文件的类型提示与检查，但不生成对应的类型声明文件，可以通过 [extends](https://www.typescriptlang.org/tsconfig/#extends) 来继承一个基础的 `tsconfig.json`，然后覆盖 `include` 和 `exclude` 选项，如下所示：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     // ...
@@ -216,7 +216,7 @@ export default {
 }
 ```
 
-```json title="tsconfig.build.json"
+```json filename="tsconfig.build.json"
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
@@ -229,7 +229,7 @@ export default {
 
 新增的 `tsconfig.build.json` 需要配置在 `rslib.config.ts` 中的 [source.tsconfigPath](/config/rsbuild/source#sourcetsconfigpath) 选项中：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     source: {
@@ -250,7 +250,7 @@ Rslib 通过 [rsbuild-plugin-dts](https://github.com/web-infra-dev/rslib/blob/ma
 
 举个例子，若 `@types/foo` 仅声明在 `devDependencies` 中，按照 [output.autoExternal](/config/rsbuild/output#outputautoexternal) 处理依赖的逻辑，在打包时 Rslib 会尝试将 `@types/foo` 一同打包进类型声明文件产物中，此时可以通过配置 [output.externals](/config/rsbuild/output#outputexternals) 来排除 `@types/foo`。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     // ...
@@ -281,7 +281,7 @@ export default {
 
 你可以在 `tsconfig.json` 中显式设置 `rootDir` 为 `'./src'`，以确保类型声明文件输出到预期的 `dist/index.d.ts`。
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "rootDir": "./src"
@@ -314,7 +314,7 @@ const isUpdateAvailable = () => lastCompilationHash !== WEBPACK_HASH; // [!code 
 
 2. 在 `source.define` 中添加需要保留的模块变量，传入的配置对象的键名是源码中替换后的变量名称，值是需要在产物中保留的模块变量。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   source: {
     define: {
@@ -332,7 +332,7 @@ Rslib 底层使用的 Rspack 会在构建时将 `__webpack_require__` 及其属�
 
 1. 在源码中将这些引用替换为唯一的占位符：
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 const webpackRequire = __webpack_require__; // [!code --]
 const webpackRequire = RSLIB_WEBPACK_REQUIRE; // [!code ++]
 
@@ -342,7 +342,7 @@ RSLIB_INTERCEPT_MODULE_EXECUTION.push(handler); // [!code ++]
 
 2. 在 Rslib 配置中添加插件，通过 [`processAssets`](https://rsbuild.rs/zh/plugins/dev/core#apiprocessassets) hook 还原占位符：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig, rspack, type RsbuildPlugin } from '@rslib/core';
 
 const preserveWebpackRuntimePlugin: RsbuildPlugin = {

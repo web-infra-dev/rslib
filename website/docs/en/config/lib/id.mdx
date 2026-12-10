@@ -21,7 +21,7 @@ By default, Rslib automatically generates an ID for each library in the format `
 
 For example, the libraries in the `esm` format will start from `esm0`, followed by `esm1`, `esm2`, and so on. In contrast, `cjs` and `umd` formats do not include the `index` part since there is only one library for each format.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     { format: 'esm' }, // id is `esm0`
@@ -40,7 +40,7 @@ You can also specify a readable or meaningful ID of the library by setting the `
 For example, `my-lib-a`, `my-lib-b`, and `my-lib-c` will be the IDs of the specified libraries, while the rest will be used to generate and apply the default ID.
 
 {/* prettier-ignore-start */}
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     { format: 'esm', id: 'my-lib-a' }, // ID is `my-lib-a`

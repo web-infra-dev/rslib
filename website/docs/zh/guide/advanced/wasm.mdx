@@ -324,7 +324,7 @@ Rslib 目前支持以下 target：
 
 TypeScript 未内置 `.wasm` 文件的模块声明。使用 TypeScript 时，你需要在 `.wasm` 文件旁添加一个 `.d.wasm.ts` 声明文件，并在 `tsconfig.json` 中启用 [`allowArbitraryExtensions`](https://www.typescriptlang.org/tsconfig/allowArbitraryExtensions.html)：
 
-```ts title="src/add.d.wasm.ts"
+```ts filename="src/add.d.wasm.ts"
 export function add(a: number, b: number): number;
 ```
 
@@ -332,7 +332,7 @@ export function add(a: number, b: number): number;
 
 使用 TypeScript 时，请先在 `tsconfig.json` 的 `compilerOptions.types` 中添加 `@rslib/core` 提供的 [预设类型](/guide/basic/typescript#预设类型)。如果该配置已有其他类型包，请将它追加到现有数组中：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["@rslib/core/types"]
@@ -342,7 +342,7 @@ export function add(a: number, b: number): number;
 
 然后在 `.wasm` 文件旁创建一个声明文件，并为具体的 `?inline` 导入路径声明命名导出的类型：
 
-```ts title="src/wasm.d.ts"
+```ts filename="src/wasm.d.ts"
 export {};
 
 declare module './add.wasm?inline' {
@@ -352,7 +352,7 @@ declare module './add.wasm?inline' {
 
 文件开头的 `export {}` 用于将声明文件标记为一个模块，让 TypeScript 能够识别下面的相对路径模块声明。声明后即可使用命名导入：
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 import { add } from './add.wasm?inline';
 ```
 

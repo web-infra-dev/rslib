@@ -32,7 +32,7 @@ import { Steps } from '@rspress/core/theme';
 
 运行 `npm run doc` 启动 Rspress 的开发服务器对 Rslib 组件库进行预览：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "dev": "rslib --watch",
@@ -53,7 +53,7 @@ import { Steps } from '@rspress/core/theme';
 
 ### 在 `package.json` 增加脚本
 
-```json title="package.json"
+```json filename="package.json"
 {
   "name": "@your-scope/your-package",
   "version": "0.1.0",
@@ -71,7 +71,7 @@ import { Steps } from '@rspress/core/theme';
 
 增加 Rspress 组件库预览相关的 plugin，比如 [plugin-preview](https://rspress.rs/zh/plugin/official-plugins/preview) 和 [plugin-api-docgen](https://rspress.rs/zh/plugin/official-plugins/api-docgen)。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import * as path from 'node:path';
 import { defineConfig } from '@rspress/core';
 import { pluginApiDocgen } from '@rspress/plugin-api-docgen';
@@ -105,7 +105,7 @@ export default defineConfig({
 
 在 `tsconfig.json` 中用 `paths` 指向当前包，或在 `package.json` 将自身依赖声明为 `"workspace:*"`，让 `plugin-preview` 可以索引到当前项目，文档开发者和用户使用组件方式一致。
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "paths": {
@@ -123,7 +123,7 @@ export default defineConfig({
 
 如果你的项目中使用 `exports` 字段，我们更推荐使用 `"workspace:*"` ：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "name": "@your-scope/your-package",
   "version": "0.1.0",
@@ -142,7 +142,7 @@ export default defineConfig({
 
 在 `docs/` 添加文档示例（可参考模板中的 `docs/Button.mdx`）：
 
-````mdx title="docs/Button.mdx"
+````mdx filename="docs/Button.mdx"
 # Button
 
 ## 大小

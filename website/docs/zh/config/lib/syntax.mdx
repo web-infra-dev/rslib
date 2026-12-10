@@ -40,7 +40,7 @@ type Syntax = EcmaScriptVersion | string[];
 
 当 [output.target](/config/rsbuild/output#outputtarget) 设置为 `'node'` 且未配置 `syntax` 时，Rslib 会尝试根据 `package.json#engines.node` 推断语法目标。如果 `package.json` 声明了可推断出最低版本的 `engines.node` 范围，Rslib 会使用该范围中的最低 Node.js 版本作为语法目标。
 
-```json title="package.json"
+```json filename="package.json"
 {
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
@@ -50,7 +50,7 @@ type Syntax = EcmaScriptVersion | string[];
 
 上述配置等效于：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -68,7 +68,7 @@ export default {
 
 你可以直接设置 ECMAScript 版本，例如 `es2015`、`es2022` 等。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -82,7 +82,7 @@ export default {
 
 你也可以设置 [Browserslist 查询语句](https://browsersl.ist/)，例如 `last 2 versions`、`> 1%`、`node >= 16`、`chrome >= 80` 等。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -96,7 +96,7 @@ export default {
 
 你也可以混合使用 ECMAScript 版本和 Browserslist 查询语句，例如 `es2015` 和 `node 20`。Rslib 会将 ECMAScript 版本转换为 Browserslist 查询语句，然后将它们合并在一起。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {

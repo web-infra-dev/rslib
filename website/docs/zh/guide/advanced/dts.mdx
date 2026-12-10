@@ -72,7 +72,7 @@ TypeScript 7.1 及以上版本使用 native TypeScript 的 JavaScript API，生�
 
 在 `rslib.config.ts` 中开启 `dts` 即可生成类型声明文件：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -89,7 +89,7 @@ export default {
 
 在 VS Code 中使用 native TypeScript，可以安装 [TypeScript 7 扩展](https://marketplace.visualstudio.com/items?itemName=TypeScriptTeam.native-preview)，并启用以下设置：
 
-```json title=".vscode/settings.json"
+```json filename=".vscode/settings.json"
 {
   "js/ts.experimental.useTsgo": true
 }
@@ -103,7 +103,7 @@ export default {
 
 开启 [dts.isolated](/config/lib/dts#dtsisolated) 会使用 Rspack 内置的 SWC fast_dts 能力生成类型声明文件，这种方式速度最快，但不会执行类型检查，并且仅会输出构建依赖图中包含模块的类型声明文件。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -117,7 +117,7 @@ export default {
 
 启用该选项时，建议同时在 `tsconfig.json` 中开启 [isolatedDeclarations](https://www.typescriptlang.org/tsconfig/#isolatedDeclarations)：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "isolatedDeclarations": true
@@ -133,7 +133,7 @@ export default {
 
 2. 在 Rslib 配置文件中将 [dts.bundle](/config/lib/dts#dtsbundle) 设置为 `true`：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -152,7 +152,7 @@ export default {
 
 例如，TypeScript 6.0 不再默认自动加载所有 `@types` 包。如果待打包的声明使用了 `NodeJS` 类型，需要在 `tsconfig.json` 中显式添加 `"node"`：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["node"]
@@ -188,7 +188,7 @@ Rslib 支持使用 TypeScript 7.1 中新增的 [Content Mappers](https://devblog
 
 安装 content mapper 后，在 `tsconfig.json` 中注册它处理的文件扩展名。例如，假设已安装名为 `example-css-modules-mapper` 的 CSS Modules mapper（仅为示例包名）：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "contentMappers": [
     {

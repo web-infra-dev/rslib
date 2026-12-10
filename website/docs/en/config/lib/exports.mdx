@@ -27,7 +27,7 @@ type Exports =
 
 Generates the `exports` field in `package.json` from the build outputs after the build completes.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   dts: true,
   exports: true,
@@ -50,7 +50,7 @@ Rslib does not generate the `exports` field in watch mode, or when only some lib
 
 The following example shows the result for a library that builds both ESM and CJS outputs:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "exports": {
     ".": {
@@ -70,7 +70,7 @@ Selects the outputs to export. The glob patterns are matched against the output 
 
 For example, to export the `index` files in the root directory and in each component directory in bundleless mode:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   bundle: false,
   exports: {
@@ -88,7 +88,7 @@ Excludes some of the outputs matched by `include`. The patterns are written in t
 
 For example, to export the `index` files in each directory except the `internal` directory in bundleless mode:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   bundle: false,
   exports: {
@@ -107,7 +107,7 @@ Exports the source files of the entries, so that the source code can be referenc
 
 When `source` is set to `true`, `exports` points to the source files, and the exports pointing to the build outputs are written to `publishConfig.exports`. The generated result is as follows:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "exports": {
     ".": "./src/index.ts"
@@ -125,7 +125,7 @@ When `source` is set to `true`, `exports` points to the source files, and the ex
 
 When `source` is set to a string, a condition named after the string and pointing to the source file is added to each JavaScript subpath. It can be used with the [customConditions](https://www.typescriptlang.org/tsconfig/#customConditions) option of TypeScript or [@rsbuild/plugin-source-build](https://github.com/rstackjs/rsbuild-plugin-source-build). For example, setting it to `'@scope/source'` generates the following result:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "exports": {
     ".": {
@@ -174,7 +174,7 @@ Customizes the generated exports.
 
 For example, to add the `./package.json` subpath:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   exports: {
     custom: {
@@ -186,7 +186,7 @@ export default defineConfig({
 
 Use a function to modify the generated subpaths, for example, to add a `browser` condition to `.`:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   exports: {
     custom: (exports) => ({

@@ -32,7 +32,7 @@ The template includes [rsbuild-plugin-workspace-dev](https://github.com/rstackjs
 
 Run `npm run doc` to start the Rspress dev server and preview your Rslib components:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "dev": "rslib --watch",
@@ -53,7 +53,7 @@ If you are using Rslib to build a component library, follow these steps to add R
 
 ### Add scripts in `package.json`
 
-```json title="package.json"
+```json filename="package.json"
 {
   "name": "@your-scope/your-package",
   "version": "0.1.0",
@@ -71,7 +71,7 @@ If you are using Rslib to build a component library, follow these steps to add R
 
 Add preview-related plugins like [plugin-preview](https://rspress.rs/plugin/official-plugins/preview) and [plugin-api-docgen](https://rspress.rs/plugin/official-plugins/api-docgen).
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import * as path from 'node:path';
 import { defineConfig } from '@rspress/core';
 import { pluginApiDocgen } from '@rspress/plugin-api-docgen';
@@ -105,7 +105,7 @@ export default defineConfig({
 
 Set `paths` in `tsconfig.json` to point to your package, or declare your package as a dependency via `"workspace:*"` in `package.json`, so `plugin-preview` resolves demos from the built artifact.
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "paths": {
@@ -123,7 +123,7 @@ In [plugin-preview](https://rspress.rs/plugin/official-plugins/preview), we reco
 
 If your project uses the `exports` field, we recommend `"workspace:*"` instead:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "name": "@your-scope/your-package",
   "version": "0.1.0",
@@ -142,7 +142,7 @@ This approach avoids changes to `tsconfig.json` and supports multi-entry exports
 
 Add docs under `docs/` (see the template’s `docs/Button.mdx`):
 
-````mdx title="docs/Button.mdx"
+````mdx filename="docs/Button.mdx"
 # Button
 
 ## Size

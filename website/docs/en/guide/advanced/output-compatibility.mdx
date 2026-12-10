@@ -37,7 +37,7 @@ And install [core-js-pure](https://www.npmjs.com/package/core-js-pure) as the ru
 
 Configure the Babel plugin with polyfill options, set the [targets](https://babeljs.io/docs/options#targets) field to specify the target browser version.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { pluginBabel } from '@rsbuild/plugin-babel'; // [!code highlight]
 import { defineConfig } from '@rslib/core';
 
@@ -87,7 +87,7 @@ Rslib uses [@rsbuild/plugin-node-polyfill](https://github.com/rstackjs/rsbuild-p
 
 Then add the plugin into the plugins field.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 import { pluginNodePolyfill } from '@rsbuild/plugin-node-polyfill';
 

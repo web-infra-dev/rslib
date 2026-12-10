@@ -39,7 +39,7 @@ Rslib 1.1 can automatically generate the `exports` field in `package.json`, keep
 
 Set `exports: true` to enable this feature. The example below builds both ESM and CommonJS for a TypeScript library with two entry points.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 const dts = { autoExtension: true };
@@ -61,7 +61,7 @@ export default defineConfig({
 
 After the build, Rslib writes the following `exports` field to `package.json`.
 
-```json title="package.json"
+```json filename="package.json"
 {
   "name": "@example/lib",
   "type": "module",
@@ -88,7 +88,7 @@ Rslib supports generating type declarations with TypeScript 7.1 Beta and can use
 
 Install a mapper and register the file extensions it handles in `tsconfig.json`. This example assumes you have installed a CSS Modules mapper called `example-css-modules-mapper`, which is a placeholder package name.
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "contentMappers": [
     {

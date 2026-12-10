@@ -31,7 +31,7 @@ import { PackageManagerTabs } from '@theme';
 
 例如，在 `rslib.config.ts` 中注册:
 
-```ts title="rslib.config.ts" twoslash
+```ts filename="rslib.config.ts" twoslash
 import { defineConfig } from '@rslib/core';
 import { pluginReact } from '@rsbuild/plugin-react'; // [!code highlight]
 
@@ -60,7 +60,7 @@ React 引入了一个 [新的 JSX transform](https://legacy.reactjs.org/blog/202
 
 比如要使用 classic runtime 时：
 
-```ts title="rslib.config.ts" twoslash
+```ts filename="rslib.config.ts" twoslash
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rslib/core';
 
@@ -92,7 +92,7 @@ export default defineConfig({
 
 若要输出 `.jsx` 后缀的文件，可通过 [output.filename](/config/rsbuild/output#outputfilename) 配置 JS 文件名模版：
 
-```ts title="rslib.config.ts" twoslash
+```ts filename="rslib.config.ts" twoslash
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rslib/core';
 
@@ -128,7 +128,7 @@ export default defineConfig({
 
 例如，当使用 [Emotion](https://emotion.sh/)，你可以设置 `importSource` 为 `'@emotion/react'`:
 
-```ts title="rslib.config.ts" twoslash
+```ts filename="rslib.config.ts" twoslash
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rslib/core';
 
@@ -163,7 +163,7 @@ React Compiler 是一个构建时工具，它可以自动优化你的 React 应�
 1. 升级 `react` 和 `react-dom` 版本到 19。如果你暂时无法升级，可以在 React 17 或 18 项目中安装 [react-compiler-runtime](https://npmjs.com/package/react-compiler-runtime)，以允许编译后的代码在 19 之前的版本上运行。
 2. 通过 `@rsbuild/plugin-react` 的 `reactCompiler` 选项启用 React Compiler：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rslib/core';
 
@@ -184,7 +184,7 @@ export default defineConfig({
 
 传入配置对象以自定义 React Compiler 的行为。所有可用选项请参考 `@rsbuild/plugin-react` 的 [`reactCompiler`](https://rsbuild.rs/zh/plugins/list/plugin-react#reactcompiler) 选项。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rslib/core';
 
@@ -201,7 +201,7 @@ export default defineConfig({
 
 对于 React 17 和 18 的项目，除了安装 [react-compiler-runtime](https://npmjs.com/package/react-compiler-runtime)，还需要指定 `target`：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rslib/core';
 
@@ -224,7 +224,7 @@ export default defineConfig({
 
 安装 [@rsbuild/plugin-babel](https://rsbuild.rs/zh/plugins/list/plugin-babel) 和 [babel-plugin-react-compiler](https://npmjs.com/package/babel-plugin-react-compiler)，然后在 Rslib 配置文件中注册 Babel 插件：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { pluginBabel } from '@rsbuild/plugin-babel';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rslib/core';

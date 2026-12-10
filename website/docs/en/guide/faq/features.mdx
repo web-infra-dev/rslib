@@ -16,7 +16,7 @@ Bundleless means that each source file is compiled and built separately, which c
 
 Below is an example of skipping the `.scss` file processing. All `.scss` files in `src` will be copied to the output directory and retained with consistent relative paths.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   lib: [
     {
@@ -51,7 +51,7 @@ In bundleless mode, Rslib transforms the source static asset file into a JavaScr
 
 Below is an example of skipping the `.png` file processing. All `.png` files in `src` will be copied to the output directory and retained with consistent relative paths.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   lib: [
     {
@@ -89,7 +89,7 @@ By default, Rslib uses SWC to remove comments. The corresponding SWC [jsc.minify
 
 This will only preserve some legal comments and annotations. If you want to preserve all comments, you can refer to the following configuration:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     // ...
@@ -112,7 +112,7 @@ export default {
 
 Compressing code can reduce the output size and improve loading speed, but the compressed code is less readable and harder to debug. If you want to preserve code readability, you can keep variable names and disable compression to facilitate debugging. Refer to [web-infra-dev/rsbuild#966](https://github.com/web-infra-dev/rsbuild/pull/3966).
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     // ...
@@ -142,7 +142,7 @@ ESM and CJS handle default exports differently, so in this case the re-export re
 
 For example, `value` is a function exported from your source, but calling `value()` from the CJS output throws an error:
 
-```js title="consumer.cjs"
+```js filename="consumer.cjs"
 const { value } = require('./dist/index.cjs');
 
 value(); // TypeError: value is not a function
@@ -152,7 +152,7 @@ You can remove the `type` field from `package.json`, allowing Rspack to use `jav
 
 If you publish both ESM and CJS (a dual package) and need to keep `"type": "module"`, set `interop: 'esModule'` for the affected module through [output.externals](/config/rsbuild/output#outputexternals) in the CJS `lib` configuration:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({
@@ -181,7 +181,7 @@ export default defineConfig({
 
 As shown below, Rslib ignores the files under the `src/tests` directory when emitting JavaScript outputs, but these files still generate corresponding declaration files.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     source: {
@@ -195,7 +195,7 @@ export default {
 
 The entry set by [source.entry](/config/lib/bundle#bundle-false) can exclude some files that do not generate corresponding JavaScript outputs, but cannot exclude the generation of corresponding declaration files. This needs to be achieved by setting [include](https://www.typescriptlang.org/tsconfig/#include) and [exclude](https://www.typescriptlang.org/tsconfig/#exclude) in `tsconfig.json`, as shown below:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     // ...
@@ -207,7 +207,7 @@ The entry set by [source.entry](/config/lib/bundle#bundle-false) can exclude som
 
 If you want to keep type prompts and checking for these files, but do not generate corresponding declaration files, you can inherit a basic `tsconfig.json` by [extends](https://www.typescriptlang.org/tsconfig/#extends) and then override the `include` and `exclude` options as follows:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     // ...
@@ -216,7 +216,7 @@ If you want to keep type prompts and checking for these files, but do not genera
 }
 ```
 
-```json title="tsconfig.build.json"
+```json filename="tsconfig.build.json"
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
@@ -229,7 +229,7 @@ If you want to keep type prompts and checking for these files, but do not genera
 
 The newly added `tsconfig.build.json` needs to be configured in the [source.tsconfigPath](/config/rsbuild/source#sourcetsconfigpath) option in `rslib.config.ts`:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     source: {
@@ -250,7 +250,7 @@ Rslib uses [rsbuild-plugin-dts](https://github.com/web-infra-dev/rslib/blob/main
 
 For example, if `@types/foo` is only declared in `devDependencies`, according to the dependency handling logic of [output.autoExternal](/config/rsbuild/output#outputautoexternal), Rslib will try to bundle `@types/foo` into the declaration output files during the build. In this case, you can exclude `@types/foo` by configuring [output.externals](/config/rsbuild/output#outputexternals).
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     // ...
@@ -281,7 +281,7 @@ For example, assuming your project structure is as follows, when `composite` is 
 
 You can explicitly set `rootDir` to `'./src'` in `tsconfig.json` to ensure that declaration files are output to the expected `dist/index.d.ts`.
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "rootDir": "./src"
@@ -314,7 +314,7 @@ const isUpdateAvailable = () => lastCompilationHash !== WEBPACK_HASH; // [!code 
 
 2. Add the module variables that need to be preserved in `source.define`. The key of the passed configuration object is the replaced variable name in the source code, and the value is the module variable that needs to be preserved in the outputs.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   source: {
     define: {
@@ -332,7 +332,7 @@ Rspack, which Rslib uses under the hood, recognizes `__webpack_require__` and it
 
 1. Replace them with unique placeholders in the source code:
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 const webpackRequire = __webpack_require__; // [!code --]
 const webpackRequire = RSLIB_WEBPACK_REQUIRE; // [!code ++]
 
@@ -342,7 +342,7 @@ RSLIB_INTERCEPT_MODULE_EXECUTION.push(handler); // [!code ++]
 
 2. Add a plugin that restores the placeholders with the [`processAssets`](https://rsbuild.rs/plugins/dev/core#apiprocessassets) hook:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig, rspack, type RsbuildPlugin } from '@rslib/core';
 
 const preserveWebpackRuntimePlugin: RsbuildPlugin = {

@@ -35,7 +35,7 @@ First, you need to replace the npm dependencies of tsup with Rslib's dependencie
 
 Next, you need to update the npm scripts in your `package.json` to use Rslib's CLI commands.
 
-```diff title="package.json"
+```diff filename="package.json"
 {
   "scripts": {
 -   "build": "tsup",
@@ -50,7 +50,7 @@ Next, you need to update the npm scripts in your `package.json` to use Rslib's C
 
 Create a Rslib configuration file `rslib.config.ts` in the same directory as `package.json`, and add the following content:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({});
@@ -83,7 +83,7 @@ Here is the corresponding Rslib configuration for tsup configuration:
 
 Here is an example of migrating a typical `tsup` configuration to Rslib:
 
-```ts title="tsup.config.ts"
+```ts filename="tsup.config.ts"
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
@@ -96,7 +96,7 @@ export default defineConfig({
 
 The corresponding Rslib configuration is as follows:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({

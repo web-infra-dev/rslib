@@ -24,7 +24,7 @@ It is worth noting that in bundle mode, both `resolve.alias` and [output.externa
 
   For example, if you want to replace `lodash` with `lodash-es` when bundling a package, you can configure it as follows:
 
-  ```ts title="rslib.config.ts"
+  ```ts filename="rslib.config.ts"
   export default {
     // ...
     resolve: {
@@ -41,7 +41,7 @@ It is worth noting that in bundle mode, both `resolve.alias` and [output.externa
 
   For example, if you want to replace externalized modules `react` and `react-dom` with `preact/compat` in the bundle, you can configure it as follows:
 
-  ```ts title="rslib.config.ts"
+  ```ts filename="rslib.config.ts"
   export default {
     // ...
     output: {

@@ -103,7 +103,7 @@ As a project grows, declaration generation can become an increasingly time-consu
 - **Use TypeScript 7**: When a project uses TypeScript 7 or later, Rslib automatically uses [native TypeScript (tsgo)](/config/lib/dts#dtstsgo) to generate declaration files, speeding up declaration generation while retaining type checking.
 - **Use isolated declarations**: Projects that want to reduce build times further can use the experimental [isolated declarations](/config/lib/dts#dtsisolated) mode. During the Rspack build, Rslib quickly generates declaration files for modules in the build dependency graph, further reducing declaration generation overhead.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   dts: {
     isolated: true,
@@ -121,7 +121,7 @@ When creating a new project, you can select the corresponding framework template
 
 For example, a React component library can register [@rsbuild/plugin-react](https://rsbuild.rs/plugins/list/plugin-react) to compile JSX and TSX. Through this plugin, you can also enable the Rust implementation of [React Compiler](/guide/solution/react#react-compiler) integrated into SWC to automatically optimize component code during the build, without requiring a separate Babel integration:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rslib/core';
 
@@ -191,7 +191,7 @@ As your build requirements grow, you can use a configuration file to gain more c
 
 Shared settings such as `syntax` and `plugins` can be placed at the top level. Each `lib` entry only needs to specify the settings that differ and can override top-level settings as needed, reducing duplication.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({
@@ -228,7 +228,7 @@ Rslib works with tools and plugins across the Rstack ecosystem to support functi
 
 New projects created with `create-rslib` are preconfigured with Rstest. With [@rstest/adapter-rslib](/guide/advanced/rstest#reusing-rslib-configuration), Rstest can reuse the relevant Rslib configuration, reducing duplicate configuration while making module resolution and source processing during tests more closely match the actual build.
 
-```ts title="rstest.config.ts"
+```ts filename="rstest.config.ts"
 import { withRslibConfig } from '@rstest/adapter-rslib';
 import { defineConfig } from '@rstest/core';
 
@@ -245,7 +245,7 @@ Rslib projects can use Rspress to build documentation sites. Component libraries
 
 Before release, [rsbuild-plugin-publint](https://github.com/rstackjs/rsbuild-plugin-publint) can check for common issues in `package.json`, package structure, and export configuration, while [rsbuild-plugin-arethetypeswrong](https://github.com/rstackjs/rsbuild-plugin-arethetypeswrong) can check whether declarations work correctly under different module resolution modes. You can choose to enable these checks only in CI:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 import { pluginAreTheTypesWrong } from 'rsbuild-plugin-arethetypeswrong';
 import { pluginPublint } from 'rsbuild-plugin-publint';

@@ -78,7 +78,7 @@ import { PackageManagerTabs, Tab, Tabs } from '@theme';
 
 2. 配置 Storybook 配置文件 `.storybook/main.js`，指定 stories 和 addons，并使用相应的框架集成设置框架。
 
-   ```js title=".storybook/main.js"
+   ```js filename=".storybook/main.js"
    export default {
      stories: [
        '../stories/**/*.mdx',
@@ -95,7 +95,7 @@ import { PackageManagerTabs, Tab, Tabs } from '@theme';
 
 3. 向 `stories` 目录添加一个简单的 story。例如，创建一个 `Button.stories.js` 文件，内容如下：
 
-   ```js title="stories/Button.stories.js"
+   ```js filename="stories/Button.stories.js"
    import { Button } from '../src/Button';
 
    const meta = {

@@ -37,7 +37,7 @@ polyfill 依赖于 Babel 注入 polyfill 代码，因此你需要安装 [Rsbuild
 
 配置 Babel 插件，设置 [targets](https://babeljs.io/docs/options#targets) 字段以指定目标浏览器版本。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { pluginBabel } from '@rsbuild/plugin-babel'; // [!code highlight]
 import { defineConfig } from '@rslib/core';
 
@@ -87,7 +87,7 @@ Rslib 使用 [@rsbuild/plugin-node-polyfill](https://github.com/rstackjs/rsbuild
 
 然后将其添加到插件字段中。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 import { pluginNodePolyfill } from '@rsbuild/plugin-node-polyfill';
 

@@ -33,7 +33,7 @@ import { PackageManagerTabs } from '@theme';
 
 Then register the plugin in the `rslib.config.ts` file:
 
-```ts title="rslib.config.ts" twoslash
+```ts filename="rslib.config.ts" twoslash
 import { pluginModuleFederation } from '@module-federation/rsbuild-plugin';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { defineConfig } from '@rslib/core';
@@ -103,7 +103,7 @@ Rslib support developing Module Federation Rslib project with a host application
 
 Adding the `dev` command to the `package.json` file:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "dev": "rslib mf-dev"
@@ -122,7 +122,7 @@ with Hot Module Replacement (HMR).
 Set up the host app to consume the Rslib Module Federation library. Check out the [@module-federation/rsbuild-plugin
 ](https://www.npmjs.com/package/@module-federation/rsbuild-plugin) for more information.
 
-```ts title="rsbuild.config.ts" twoslash
+```ts filename="rsbuild.config.ts" twoslash
 import { pluginModuleFederation } from '@module-federation/rsbuild-plugin';
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
@@ -165,7 +165,7 @@ Rslib support developing Module Federation Rslib project with Storybook.
 
 Adding the `dev` command to the `package.json` file:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "dev": "rslib mf-dev"
@@ -189,7 +189,7 @@ First, set up Storybook with the Rslib project. You can refer to the [Storybook 
 
 2. Then set up the Storybook configuration file `.storybook/main.ts`, specify the stories and addons, and set the framework with corresponding framework integration.
 
-   ```ts title=".storybook/main.ts"
+   ```ts filename=".storybook/main.ts"
    import { resolve } from 'node:path';
    import { fileURLToPath } from 'node:url';
    import type { StorybookConfig } from 'storybook-react-rsbuild';
@@ -240,7 +240,7 @@ First, set up Storybook with the Rslib project. You can refer to the [Storybook 
 
 Import components from remote module.
 
-```ts title="stories/index.stories.tsx"
+```ts filename="stories/index.stories.tsx"
 import React from 'react';
 // [!code highlight:2]
 // Load your remote module here, Storybook will act as the host app.
@@ -258,7 +258,7 @@ export const Primary = {};
 
 #### 4. Add Module Federation types and stories into `tsconfig.json`.
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     // ...
@@ -337,7 +337,7 @@ pluginModuleFederation({
 
 If you want Rslib producers' module federated outputs to generate the export of ES Modules, you can additionally configure as follows:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   lib: [
     {

@@ -324,7 +324,7 @@ Rslib currently supports the following targets:
 
 TypeScript does not provide built-in module declarations for `.wasm` files. If you use TypeScript, add a declaration file next to the `.wasm` file using the `.d.wasm.ts` extension, and enable [`allowArbitraryExtensions`](https://www.typescriptlang.org/tsconfig/allowArbitraryExtensions.html) in `tsconfig.json`:
 
-```ts title="src/add.d.wasm.ts"
+```ts filename="src/add.d.wasm.ts"
 export function add(a: number, b: number): number;
 ```
 
@@ -332,7 +332,7 @@ export function add(a: number, b: number): number;
 
 When using TypeScript, add the [preset types](/guide/basic/typescript#preset-types) provided by `@rslib/core` to `compilerOptions.types` in `tsconfig.json`. If this option already lists other type packages, append it to the existing array:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["@rslib/core/types"]
@@ -342,7 +342,7 @@ When using TypeScript, add the [preset types](/guide/basic/typescript#preset-typ
 
 Then create a declaration file next to the `.wasm` file and declare the named exports for the exact `?inline` import path:
 
-```ts title="src/wasm.d.ts"
+```ts filename="src/wasm.d.ts"
 export {};
 
 declare module './add.wasm?inline' {
@@ -352,7 +352,7 @@ declare module './add.wasm?inline' {
 
 The `export {}` at the top marks the declaration file as a module, allowing TypeScript to recognize the relative module declaration below. You can then use a named import:
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 import { add } from './add.wasm?inline';
 ```
 

@@ -20,13 +20,13 @@ import { Tabs, Tab } from '@theme';
 
 你可以使用标准构造器语法创建 Worker：
 
-```ts title="index.ts"
+```ts filename="index.ts"
 new Worker(new URL('./worker.ts', import.meta.url));
 ```
 
 Rslib 会重写 Worker URL，使其指向生成的 JavaScript 文件，并将 Worker 输出为 ES 模块：
 
-```js title="index.js"
+```js filename="index.js"
 new Worker(new URL('./worker.js', import.meta.url), {
   type: 'module',
 });
@@ -148,7 +148,7 @@ Rslib 支持在 bundle 模式下通过 query 后缀导入 Web Worker，详情请
 
 你可以在导入请求后添加 `?worker` 来导入 Web Worker 脚本，Rslib 会为该 Worker 脚本生成独立的 ESM 文件：
 
-```ts title="index.ts"
+```ts filename="index.ts"
 import MyWorker from './worker.ts?worker';
 
 export const worker = new MyWorker();
@@ -158,7 +158,7 @@ export const worker = new MyWorker();
 
 你可以在导入请求后添加 `?worker&inline` 来导入 Web Worker 脚本，Rslib 会在导入该 Worker 的 JavaScript 文件中内联 Worker 代码，不再生成独立的 Worker 文件：
 
-```ts title="index.ts"
+```ts filename="index.ts"
 import InlineWorker from './worker.ts?worker&inline';
 
 export const worker = new InlineWorker();
@@ -174,7 +174,7 @@ TS2307: Cannot find module './worker.ts?worker' or its corresponding type declar
 
 此时你可以在 `tsconfig.json` 中添加 `@rslib/core` 提供的 [预设类型](/guide/basic/typescript#预设类型)：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["@rslib/core/types"]

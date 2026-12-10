@@ -39,7 +39,7 @@ type Dts =
 
 类型声明文件生成是一个可选功能，你可以设置 `dts: true` 来启用 [bundleless 类型](/guide/advanced/dts#bundleless-类型) 生成。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -52,7 +52,7 @@ export default {
 
 如果你想要禁用类型声明文件生成，可以设置 `dts: false` 或者不指定 `dts` 选项。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -84,7 +84,7 @@ import { PackageManagerTabs } from '@theme';
 
 2. 将 `dts.bundle` 设置为 `true`。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -118,7 +118,7 @@ Rslib 基于 API Extractor 对类型声明文件进行打包，可能会存在�
 
 默认情况下，两个阶段都使用 `source.tsconfigPath`。如果希望 API Extractor 使用独立的 TypeScript 配置，例如单独调整 `paths` 等模块解析选项，可以按如下方式配置：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -149,7 +149,7 @@ export default {
 
 该配置通常用于打包传递依赖项（即直接依赖的依赖）。假设项目直接依赖 `foo`，而 `foo` 又依赖 `bar`，如果需要同时打包 `foo` 和 `bar` 的类型声明文件，可以如下配置：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -185,7 +185,7 @@ export default {
 
 #### 示例
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -226,7 +226,7 @@ export default {
 
 当 `abortOnError` 设置为 `false` 时（如下所示），即使代码中存在类型问题，构建仍然会成功。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -284,7 +284,7 @@ export default {
 
 大部分情况下，你不需要使用 `dts.alias`，但当你需要在类型声明文件中使用路径别名却不希望影响 JavaScript 产物时，可以考虑使用它。比如，将 `foo` 的类型声明文件指向 `./compiled/foo`。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -301,7 +301,7 @@ export default {
 
 此时，当 [redirect.dts.path](/config/lib/redirect#redirectdtspath) 开启时，类型声明文件中对 `foo` 的导入路径将会被重定向为 `./compiled/foo`。
 
-```diff title="index.d.ts"
+```diff filename="index.d.ts"
 - export * from 'foo';
 + export * from './compiled/foo';
 ```
@@ -315,7 +315,7 @@ export default {
 
 如果项目使用 TypeScript 6，并希望尝试用 TypeScript 7 生成类型声明，可以通过 [npm alias](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6.0) 安装这两个版本：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "devDependencies": {
     "@typescript/native": "npm:typescript@^7.0.2",
@@ -326,7 +326,7 @@ export default {
 
 然后在 Rslib 配置中，将 `dts.typescriptPath` 指向 `@typescript/native` 提供的 TypeScript 7：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@rslib/core';
 
@@ -360,7 +360,7 @@ TypeScript 7.0 通过 native 可执行文件生成声明，7.1 及以上版本�
 
 在 VS Code 中使用 native TypeScript，可以安装 [TypeScript 7 扩展](https://marketplace.visualstudio.com/items?itemName=TypeScriptTeam.native-preview)，并启用以下设置：
 
-```json title=".vscode/settings.json"
+```json filename=".vscode/settings.json"
 {
   "js/ts.experimental.useTsgo": true
 }
@@ -381,7 +381,7 @@ TypeScript 7.0 通过 native 可执行文件生成声明，7.1 及以上版本�
 
 开启后，Rslib 会通过 Rspack 内置的 SWC fast_dts 能力，在构建过程中直接生成类型声明文件。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -395,7 +395,7 @@ export default {
 
 启用该选项时，建议同时在 `tsconfig.json` 中开启 [isolatedDeclarations](https://www.typescriptlang.org/tsconfig/#isolatedDeclarations)，让 TypeScript 提前暴露不满足 `isolatedDeclarations` 约束的代码。
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "isolatedDeclarations": true

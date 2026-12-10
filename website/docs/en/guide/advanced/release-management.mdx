@@ -12,7 +12,7 @@ This chapter introduces npm package version management and release practices for
 
 Before publishing an npm package, first complete its basic `package.json` configuration. This includes confirming the package `name` and initial `version`, and configuring its exports, runtime requirements, and publishing scope. For example, an ESM package built with Rslib can use the following configuration:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "name": "@example/lib",
   "version": "0.0.0",
@@ -54,7 +54,7 @@ Also make sure that the package does not set `private: true`. It is also recomme
 
 Rslib supports generating the `exports` field from the build outputs. You can enable [exports](/config/lib/exports) in the configuration file to use this feature:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   exports: true,
 });
@@ -68,7 +68,7 @@ pnpm provides [versioning and publishing features](https://pnpm.io/versioning) f
 
 These versioning features require pnpm v11.13.0 or later. We recommend pinning the pnpm version with `packageManager` and declaring the minimum version with `engines.pnpm`:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "packageManager": "pnpm@12.4.1",
   "engines": {
@@ -92,7 +92,7 @@ The common versioning and publishing commands can be run locally or integrated i
 
 You can configure pnpm versioning behavior in `pnpm-workspace.yaml`. For example, configure a fixed version group to keep multiple packages at the same version:
 
-```yaml title="pnpm-workspace.yaml"
+```yaml filename="pnpm-workspace.yaml"
 versioning:
   fixed:
     - ['@example/*']
@@ -150,7 +150,7 @@ When run in a Git repository, regular `pnpm version` creates a Git commit and an
 
 If you want to wrap single-package version updates in a script, add the following to `package.json`:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "bump": "pnpm version -m \"release: v%s\""
@@ -217,7 +217,7 @@ To provide collaborators with an installable Snapshot package in a PR, use [pkg-
 
 When you run `pnpm version -r`, pnpm generates changelogs from the summaries recorded by `pnpm change`. To maintain a `CHANGELOG.md` for each package in the repository, set [versioning.changelog.storage](https://pnpm.io/settings/versioning#versioningchangelogstorage) to `repository`:
 
-```yaml title="pnpm-workspace.yaml"
+```yaml filename="pnpm-workspace.yaml"
 versioning:
   changelog:
     storage: repository
@@ -257,7 +257,7 @@ import { PackageManagerTabs } from '@theme';
 
 The following configuration enables the checks with the `CI` environment variable set by most CI platforms, avoiding an impact on local build workflows. The checks run automatically when packages are built during the release workflow:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 import { pluginAreTheTypesWrong } from 'rsbuild-plugin-arethetypeswrong';
 import { pluginPublint } from 'rsbuild-plugin-publint';
@@ -311,7 +311,7 @@ You can ship skills with your npm package to help coding agents use your library
 
 First, add `skills` to `files` in `package.json` to include the directory in the published package:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "files": ["dist", "skills"]
 }
@@ -333,7 +333,7 @@ Choose an approach based on where you maintain your skills:
 
 - **From another local directory**: You can use `cp` in the `prepublishOnly` script to copy skills to the target directory before publishing:
 
-  ```json title="package.json"
+  ```json filename="package.json"
   {
     "scripts": {
       "prepublishOnly": "rm -rf skills/my-skill && mkdir -p skills && cp -R .agents/skills/my-skill skills/"
@@ -343,7 +343,7 @@ Choose an approach based on where you maintain your skills:
 
   You can also use [output.copy](/config/rsbuild/output#outputcopy) to copy skills during the build:
 
-  ```ts title="rslib.config.ts"
+  ```ts filename="rslib.config.ts"
   import { defineConfig } from '@rslib/core';
   import path from 'node:path';
 
@@ -369,7 +369,7 @@ You can use GitHub Actions to build and publish the npm package. We recommend us
 
 For a simple single-package repository, after updating the version, push the commit containing the version change to the main branch, then push the corresponding Git tag. The release workflow runs for the `v*` tag and can also be triggered manually:
 
-```yaml title=".github/workflows/release.yml"
+```yaml filename=".github/workflows/release.yml"
 name: Release
 
 on:
@@ -419,7 +419,7 @@ To publish an `alpha`, `beta`, or other prerelease version, replace `latest` wit
 
 For a monorepo that publishes multiple packages together, use the release workflow to select an agreed release branch. After you use **Run workflow** to select the branch and npm dist-tag, the workflow builds that branch and recursively stages the packages for publishing:
 
-```yaml title=".github/workflows/release.yml"
+```yaml filename=".github/workflows/release.yml"
 name: Release
 
 on:

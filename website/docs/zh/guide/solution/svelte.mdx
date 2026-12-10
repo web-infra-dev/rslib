@@ -31,7 +31,7 @@ import { PackageManagerTabs } from '@theme';
 
 例如，在 `rslib.config.ts` 中注册:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 import { pluginSvelte } from '@rsbuild/plugin-svelte'; // [!code highlight]
 
@@ -63,7 +63,7 @@ Rslib 提供了一个用于 Svelte 项目类型生成的插件示例：[svelteDt
 
 在现有项目中，可以这样使用：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { svelteDtsPlugin } from './scripts/rslib-plugin-svelte-dts';
 
 export default {
@@ -80,7 +80,7 @@ export default {
 
 如果需要进行类型检查，可以安装 [svelte-check](https://www.npmjs.com/package/svelte-check) npm 包，并在 `package.json` 中添加 `check` 命令：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "check": "svelte-check"

@@ -40,7 +40,7 @@ See [Output Compatibility - Syntax Downgrade](/guide/advanced/output-compatibili
 
 When [output.target](/config/rsbuild/output#outputtarget) is set to `'node'` and `syntax` is not configured, Rslib tries to infer the syntax target from `package.json#engines.node`. If `package.json` declares an inferable `engines.node` range, Rslib uses the minimum Node.js version from that range as the syntax target.
 
-```json title="package.json"
+```json filename="package.json"
 {
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
@@ -50,7 +50,7 @@ When [output.target](/config/rsbuild/output#outputtarget) is set to `'node'` and
 
 The config above is equivalent to:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -68,7 +68,7 @@ To override this default behavior, set `syntax` explicitly.
 
 You can set the ECMAScript version directly, such as `es2015`, `es2022`, etc.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -82,7 +82,7 @@ export default {
 
 You can also set the [Browserslist query](https://browsersl.ist/), such as `last 2 versions`, `> 1%`, `node >= 16`, `chrome >= 80`, etc.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -96,7 +96,7 @@ export default {
 
 You can also mix ECMAScript version and Browserslist query, such as `es2015` and `node 20`. Rslib will turn ECMAScript Version into Browserslist query, and then merge them together.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {

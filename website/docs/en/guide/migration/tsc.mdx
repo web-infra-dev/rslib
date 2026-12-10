@@ -29,7 +29,7 @@ First, you need to add Rslib's core dependency.
 
 Next, you need to update the npm scripts in your `package.json` to use Rslib's CLI commands instead of `tsc`.
 
-```diff title="package.json"
+```diff filename="package.json"
 {
   "scripts": {
 -   "build": "tsc",
@@ -46,7 +46,7 @@ Create an Rslib configuration file `rslib.config.ts` in the same directory as `p
 
 To match the behavior of `tsc`, set `bundle: false` to enable bundleless mode. You can also configure `format` according to the required output format:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({
@@ -77,7 +77,7 @@ You do not need to migrate the `compilerOptions.paths` configuration. Rslib auto
 
 - `-p`: For projects using a custom tsconfig file (e.g., `tsc -p tsconfig.build.json`), you can configure it via [source.tsconfigPath](/config/rsbuild/source#sourcetsconfigpath).
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({
@@ -95,7 +95,7 @@ export default defineConfig({
 
 - `-b`: If the original project uses TypeScript's Project References (i.e. `tsc -b`), it can be supported in Rslib by configuring `dts: { build: true }`. It should be noted that `build: true` only takes effect on the generation of type declaration files (`.d.ts`) and will not affect the compilation of JS outputs.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({
@@ -123,7 +123,7 @@ First, install the plugin:
 
 Then, register the plugin in `rslib.config.ts` and configure `output.target`:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -143,7 +143,7 @@ export default defineConfig({
 
 If you need to preserve JSX (e.g., using `"jsx": "preserve"` in `tsconfig.json`), you can use the `@rsbuild/plugin-react` plugin and set `runtime: 'preserve'`. In addition, you need to configure `output.filename.js` to set the output file extension to `.jsx` to avoid JSX syntax errors.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 

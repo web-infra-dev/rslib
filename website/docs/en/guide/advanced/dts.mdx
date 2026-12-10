@@ -72,7 +72,7 @@ TypeScript 7.1 and later use the JavaScript API of native TypeScript for faster 
 
 Enable `dts` in `rslib.config.ts` to generate declaration files:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -89,7 +89,7 @@ Install TypeScript 7 or later to use native TypeScript for faster declaration ge
 
 To use native TypeScript in VS Code, install the [TypeScript 7 extension](https://marketplace.visualstudio.com/items?itemName=TypeScriptTeam.native-preview) and enable the following setting:
 
-```json title=".vscode/settings.json"
+```json filename=".vscode/settings.json"
 {
   "js/ts.experimental.useTsgo": true
 }
@@ -103,7 +103,7 @@ With TypeScript 7.0, Rslib uses the native TypeScript executable to generate dec
 
 Enabling [dts.isolated](/config/lib/dts#dtsisolated) uses Rspack's built-in SWC fast_dts capability to generate declaration files. This method is the fastest, but it does not perform type checking and only emits declaration files for modules included in the build dependency graph.
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -117,7 +117,7 @@ export default {
 
 When enabling this option, we recommend also enabling [isolatedDeclarations](https://www.typescriptlang.org/tsconfig/#isolatedDeclarations) in `tsconfig.json`:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "isolatedDeclarations": true
@@ -133,7 +133,7 @@ When enabling this option, we recommend also enabling [isolatedDeclarations](htt
 
 2. Set [dts.bundle](/config/lib/dts#dtsbundle) to `true` in the Rslib config file:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -152,7 +152,7 @@ Starting with `@microsoft/api-extractor` 7.60.0, its bundled TypeScript used to 
 
 For example, TypeScript 6.0 no longer automatically includes all `@types` packages by default. If the declarations being bundled use `NodeJS` types, explicitly add `"node"` in `tsconfig.json`:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["node"]
@@ -188,7 +188,7 @@ Rslib supports [Content Mappers](https://devblogs.microsoft.com/typescript/annou
 
 Install a content mapper and register the file extensions it handles in `tsconfig.json`. For example, assuming you have installed a CSS Modules mapper named `example-css-modules-mapper` (an illustrative package name):
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "contentMappers": [
     {

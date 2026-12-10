@@ -21,7 +21,7 @@ Rslib 在底层使用了 Rsbuild 的 [environments](https://rsbuild.rs/zh/config
 
 例如，`esm` 格式的库将从 `esm0` 开始，依次为 `esm1`、`esm2` 等。相比之下，`cjs` 和 `umd` 格式不包含 `index` 部分，因为每种格式只有一个库。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     { format: 'esm' }, // id is `esm0`
@@ -40,7 +40,7 @@ export default {
 例如，`my-lib-a`、`my-lib-b` 和 `my-lib-c` 将作为指定库的 ID，而其余的库将使用生成的默认 ID。
 
 {/* prettier-ignore-start */}
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     { format: 'esm', id: 'my-lib-a' }, // ID is `my-lib-a`

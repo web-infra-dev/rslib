@@ -31,7 +31,7 @@ To compile Svelte (`.svelte` files), you need to register the [@rsbuild/plugin-s
 
 For example, register in `rslib.config.ts`:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 import { pluginSvelte } from '@rsbuild/plugin-svelte'; // [!code highlight]
 
@@ -63,7 +63,7 @@ If you create a Svelte TypeScript project with `create-rslib`, this plugin is al
 
 For an existing project, you can use it like this:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { svelteDtsPlugin } from './scripts/rslib-plugin-svelte-dts';
 
 export default {
@@ -80,7 +80,7 @@ export default {
 
 If you need type checking, install the [svelte-check](https://www.npmjs.com/package/svelte-check) npm package and add a `check` command to `package.json`:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "check": "svelte-check"

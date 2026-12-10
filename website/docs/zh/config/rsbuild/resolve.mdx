@@ -24,7 +24,7 @@ import { RsbuildDocBadge } from '@components/RsbuildDocBadge';
 
   例如，如果你想在打包一个 package 时将 `lodash` 替换为 `lodash-es`，可以这样配置：
 
-  ```ts title="rslib.config.ts"
+  ```ts filename="rslib.config.ts"
   export default {
     // ...
     resolve: {
@@ -41,7 +41,7 @@ import { RsbuildDocBadge } from '@components/RsbuildDocBadge';
 
   例如，如果你想将产物中的外部化模块 `react` 和 `react-dom` 替换为 `preact/compat`，可以这样配置：
 
-  ```ts title="rslib.config.ts"
+  ```ts filename="rslib.config.ts"
   export default {
     // ...
     output: {

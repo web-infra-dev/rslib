@@ -78,7 +78,7 @@ Use `rslib --watch` or `rslib -w` to enable watch mode. Rslib watches for source
 
 If you need to adjust the configuration based on whether watch mode is enabled, check `process.argv`:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 const isWatch = process.argv.some((arg) => arg === '--watch' || arg === '-w');

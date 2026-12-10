@@ -26,7 +26,7 @@ npx create-rslib --dir my-project --template react-ts
 
 <PackageManagerTabs command="add -D @rstest/core" />
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "test": "rstest"
@@ -38,7 +38,7 @@ npx create-rslib --dir my-project --template react-ts
 
 例如，创建一个 `sum.test.ts` 文件，内容如下：
 
-```ts title="test/sum.test.ts"
+```ts filename="test/sum.test.ts"
 import { test, expect } from '@rstest/core';
 import { sum } from '../src/sum';
 
@@ -61,7 +61,7 @@ test('sum', () => {
 
 Rstest 提供了多种配置选项，可以通过在项目根目录创建 `rstest.config.ts` 文件来进行配置。以下是一个示例配置文件：
 
-```ts title="rstest.config.ts"
+```ts filename="rstest.config.ts"
 import { defineConfig } from '@rstest/core';
 
 export default defineConfig({
@@ -76,7 +76,7 @@ export default defineConfig({
 
 `@rstest/adapter-rslib` 是 Rstest 官方提供的适配器，允许 Rstest 自动继承现有 Rslib 配置文件中的配置。这样可以确保测试环境与构建配置一致，避免重复配置。
 
-```ts title="rstest.config.ts"
+```ts filename="rstest.config.ts"
 import { defineConfig } from '@rstest/core';
 import { withRslibConfig } from '@rstest/adapter-rslib';
 

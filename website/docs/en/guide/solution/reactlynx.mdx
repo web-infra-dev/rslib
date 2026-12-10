@@ -42,7 +42,7 @@ Additionally, ReactLynx component libraries typically need to preserve JSX synta
 
 For example, configure `rslib.config.ts` as follows:
 
-```ts title="rslib.config.ts" twoslash
+```ts filename="rslib.config.ts" twoslash
 import { defineConfig } from '@rslib/core';
 import { pluginReact } from '@rsbuild/plugin-react'; // [!code highlight]
 
@@ -70,7 +70,7 @@ export default defineConfig({
 
 For ReactLynx projects using TypeScript, set `"jsx": "preserve"` and `"jsxImportSource": "@lynx-js/react"` in your `tsconfig.json`, and add `@lynx-js/types` to `types`:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     // [!code highlight:3]
@@ -87,7 +87,7 @@ Set [dts](/config/lib/dts) to `true` in `rslib.config.ts` to generate the librar
 
 Configure the `.jsx` entry and type declaration entry in `package.json`, and declare ReactLynx and its type dependencies as peer dependencies:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "name": "reactlynx-scroll-list",
   "type": "module",
@@ -117,7 +117,7 @@ Use the `withRslibConfig` function from `@rstest/adapter-rslib` to reuse your Rs
 
 Also, use the `withDefaultConfig` function provided by `@lynx-js/react` to load the [ReactLynx test preset](https://lynxjs.org/api/reactlynx-testing-library/#rstest), and register the `pluginReactLynx` plugin from `@lynx-js/react-rsbuild-plugin` to compile JSX:
 
-```ts title="rstest.config.ts"
+```ts filename="rstest.config.ts"
 import { pluginReactLynx } from '@lynx-js/react-rsbuild-plugin'; // [!code ++]
 import { withDefaultConfig } from '@lynx-js/react/testing-library/rstest-config'; // [!code ++]
 import { withRslibConfig } from '@rstest/adapter-rslib';
@@ -143,7 +143,7 @@ In a Lynx application, you can use a ReactLynx component library by importing it
 
 The component library built and published with the configuration above preserves JSX. After installing it in a Lynx application, you can import and use its components directly, with their JSX processed by the application's ReactLynx compiler. For example, use the `ScrollList` exported by the library:
 
-```tsx title="src/App.tsx"
+```tsx filename="src/App.tsx"
 import { ScrollList } from 'reactlynx-scroll-list';
 
 export function App() {
@@ -199,13 +199,13 @@ Consider a component library that includes a scroll list adapted from `reactlynx
 
 In this example, only `src/scroll-list/index.ts` imports `reactlynx-scroll-list`. Other components reference this entry through local imports:
 
-```ts title="src/scroll-list/index.ts"
+```ts filename="src/scroll-list/index.ts"
 export { ScrollList } from 'reactlynx-scroll-list';
 ```
 
 Adjust [outBase](/config/lib/out-base) and the entry to match the dependency's actual output, including the code, styles, and static assets to process:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pluginReact } from '@rsbuild/plugin-react';
@@ -283,7 +283,7 @@ If the dependency's output is ready to use and its internal imports need no chan
 
 The following configuration builds the library source in bundleless mode to preserve JSX and copies the dependency's output. As above, only `src/scroll-list/index.ts` imports the dependency, and the path in `output.externals` is relative to the generated `dist/scroll-list/index.jsx`:
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pluginReact } from '@rsbuild/plugin-react';

@@ -80,7 +80,7 @@ type ExeOptions =
 - 当前宿主环境的 `arch`（`process.arch`）
 - 当前 Node.js 版本（`process.version`）
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -108,7 +108,7 @@ export default {
 
 当配置了多个 target 时，Rslib 会自动追加 `-<platform>-<arch>-<nodeVersion>` 后缀，避免文件名冲突。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -130,7 +130,7 @@ export default {
 
 默认情况下，Rslib 会把可执行文件输出到当前的 JavaScript 文件的输出目录中。
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -164,7 +164,7 @@ type ExeTarget = {
 
 下面是一个使用自定义 Node.js 二进制路径的示例：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {
@@ -182,7 +182,7 @@ export default {
 
 下面是一个在一次构建中同时生成多个平台可执行文件的示例：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default {
   lib: [
     {

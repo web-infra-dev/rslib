@@ -35,7 +35,7 @@ import { PackageManagerTabs } from '@theme';
 
 接下来，你需要更新 `package.json` 中的 npm 脚本，以使用 Rslib 的 CLI 命令。
 
-```diff title="package.json"
+```diff filename="package.json"
 {
   "scripts": {
 -   "build": "tsup",
@@ -50,7 +50,7 @@ import { PackageManagerTabs } from '@theme';
 
 在 `package.json` 所在的同一目录中创建一个 Rslib 配置文件 `rslib.config.ts`，并添加以下内容：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({});
@@ -83,7 +83,7 @@ export default defineConfig({});
 
 以下是一个典型的 `tsup` 配置文件迁移到 Rslib 的示例：
 
-```ts title="tsup.config.ts"
+```ts filename="tsup.config.ts"
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
@@ -96,7 +96,7 @@ export default defineConfig({
 
 对应的 Rslib 配置文件如下：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 
 export default defineConfig({

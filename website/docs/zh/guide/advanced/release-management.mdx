@@ -12,7 +12,7 @@ import { ApiMeta } from '@components/ApiMeta';
 
 要将一个包发布到 npm，需要先在 `package.json` 中完成基础配置，包括确认 `name` 和初始 `version`，并明确导出配置、运行环境和发布范围等信息。例如，一个使用 Rslib 构建的 ESM 包可以配置为：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "name": "@example/lib",
   "version": "0.0.0",
@@ -54,7 +54,7 @@ import { ApiMeta } from '@components/ApiMeta';
 
 Rslib 支持根据构建产物自动生成 `exports` 字段，你可以在配置文件中开启 [exports](/config/lib/exports) 来使用该功能：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 export default defineConfig({
   exports: true,
 });
@@ -68,7 +68,7 @@ pnpm 提供了 [发布管理功能](https://pnpm.io/versioning)，支持记录�
 
 相关版本管理功能需要 pnpm v11.13.0 或更高版本。建议通过 `packageManager` 固定使用的 pnpm 版本，并通过 `engines.pnpm` 声明最低版本：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "packageManager": "pnpm@12.4.1",
   "engines": {
@@ -92,7 +92,7 @@ pnpm 提供了 [发布管理功能](https://pnpm.io/versioning)，支持记录�
 
 pnpm 的版本管理行为可以通过 `pnpm-workspace.yaml` 进行配置。例如，可以配置固定版本组，让多个包始终保持相同版本：
 
-```yaml title="pnpm-workspace.yaml"
+```yaml filename="pnpm-workspace.yaml"
 versioning:
   fixed:
     - ['@example/*']
@@ -150,7 +150,7 @@ pnpm version -r
 
 如果希望将单包仓库的版本更新封装为脚本，可以在 `package.json` 中添加：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "bump": "pnpm version -m \"release: v%s\""
@@ -217,7 +217,7 @@ pnpm add /path/to/package.tgz
 
 运行 `pnpm version -r` 时，pnpm 会根据 `pnpm change` 记录的变更摘要生成 changelog。如果希望在仓库中维护每个包的 `CHANGELOG.md`，可以将 [versioning.changelog.storage](https://pnpm.io/settings/versioning#versioningchangelogstorage) 设置为 `repository`：
 
-```yaml title="pnpm-workspace.yaml"
+```yaml filename="pnpm-workspace.yaml"
 versioning:
   changelog:
     storage: repository
@@ -257,7 +257,7 @@ import { PackageManagerTabs } from '@theme';
 
 下面的配置通过大多数 CI 平台默认设置的 `CI` 环境变量启用检查，避免影响本地构建流程。在发布流程中构建包时会自动执行这些检查：
 
-```ts title="rslib.config.ts"
+```ts filename="rslib.config.ts"
 import { defineConfig } from '@rslib/core';
 import { pluginAreTheTypesWrong } from 'rsbuild-plugin-arethetypeswrong';
 import { pluginPublint } from 'rsbuild-plugin-publint';
@@ -311,7 +311,7 @@ export default defineConfig({
 
 首先，在 `package.json` 的 `files` 中加入 `skills`，将该目录包含在发布包中：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "files": ["dist", "skills"]
 }
@@ -333,7 +333,7 @@ export default defineConfig({
 
 - **来自本地其他目录**：可以在 `prepublishOnly` 脚本中使用 `cp`，在发布前将 skills 复制到目标目录：
 
-  ```json title="package.json"
+  ```json filename="package.json"
   {
     "scripts": {
       "prepublishOnly": "rm -rf skills/my-skill && mkdir -p skills && cp -R .agents/skills/my-skill skills/"
@@ -343,7 +343,7 @@ export default defineConfig({
 
   也可以通过 [output.copy](/config/rsbuild/output#outputcopy) 在构建时复制：
 
-  ```ts title="rslib.config.ts"
+  ```ts filename="rslib.config.ts"
   import { defineConfig } from '@rslib/core';
   import path from 'node:path';
 
@@ -369,7 +369,7 @@ export default defineConfig({
 
 对于简单的单包仓库，完成版本更新后，将包含版本变更的提交推送到主分支，并推送对应的 Git tag。发布工作流会根据 `v*` tag 触发，也支持手动运行：
 
-```yaml title=".github/workflows/release.yml"
+```yaml filename=".github/workflows/release.yml"
 name: Release
 
 on:
@@ -419,7 +419,7 @@ jobs:
 
 对于需要同时发布多个包的 monorepo，可以通过发布工作流选择约定的发布分支。使用 **Run workflow** 选择要发布的分支和 npm dist-tag 后，工作流会构建该分支的代码，并对需要发布的包递归执行暂存发布：
 
-```yaml title=".github/workflows/release.yml"
+```yaml filename=".github/workflows/release.yml"
 name: Release
 
 on:
