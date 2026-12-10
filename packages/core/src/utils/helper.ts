@@ -131,9 +131,6 @@ export const readPackageJson = (rootPath: string): undefined | PkgJson => {
   }
 };
 
-export const isObject = (obj: unknown): obj is Record<string, any> =>
-  Object.prototype.toString.call(obj) === '[object Object]';
-
 export const isEmptyObject = (obj: object): boolean => {
   return Object.keys(obj).length === 0;
 };
@@ -228,9 +225,6 @@ export async function isDirectory(filePath: string): Promise<boolean> {
     return false;
   }
 }
-
-export const isFunction = (func: unknown): func is (...args: any[]) => any =>
-  typeof func === 'function';
 
 export const getNodeEnv = (): string => process.env.NODE_ENV || '';
 export const setNodeEnv = (env: string): void => {
