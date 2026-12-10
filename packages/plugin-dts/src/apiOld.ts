@@ -229,35 +229,36 @@ export async function emitDtsWithOldApi(
 
   // build mode
   if (!isWatch) {
-    // normal build - npx tsc
-    if (!build && !compilerOptions.composite) {
-      const originHost: CompilerHost = ts.createCompilerHost(compilerOptions);
-      const host: CompilerHost = {
-        ...originHost,
-        writeFile: (
+    const withDtsWriteFile = (originHost: CompilerHost): CompilerHost => ({
+      ...originHost,
+      writeFile: (
+        fileName,
+        contents,
+        writeByteOrderMark,
+        onError,
+        sourceFiles,
+      ) => {
+        const newFileName = renameDtsFile(fileName, dtsExtension, bundle);
+        const newContents = updateDeclarationMapContent(
           fileName,
           contents,
+          dtsExtension,
+          bundle,
+          compilerOptions.declarationMap,
+        );
+        originHost.writeFile(
+          newFileName,
+          newContents,
           writeByteOrderMark,
           onError,
           sourceFiles,
-        ) => {
-          const newFileName = renameDtsFile(fileName, dtsExtension, bundle);
-          const newContents = updateDeclarationMapContent(
-            fileName,
-            contents,
-            dtsExtension,
-            bundle,
-            compilerOptions.declarationMap,
-          );
-          originHost.writeFile(
-            newFileName,
-            newContents,
-            writeByteOrderMark,
-            onError,
-            sourceFiles,
-          );
-        },
-      };
+        );
+      },
+    });
+
+    // normal build - npx tsc
+    if (!build && !compilerOptions.composite) {
+      const host = withDtsWriteFile(ts.createCompilerHost(compilerOptions));
 
       const program: Program = ts.createProgram({
         rootNames: fileNames,
@@ -292,34 +293,9 @@ export async function emitDtsWithOldApi(
       );
     } else if (!build && compilerOptions.composite) {
       // incremental build with composite true - npx tsc
-      const originHost: CompilerHost =
-        ts.createIncrementalCompilerHost(compilerOptions);
-      const host: CompilerHost = {
-        ...originHost,
-        writeFile: (
-          fileName,
-          contents,
-          writeByteOrderMark,
-          onError,
-          sourceFiles,
-        ) => {
-          const newFileName = renameDtsFile(fileName, dtsExtension, bundle);
-          const newContents = updateDeclarationMapContent(
-            fileName,
-            contents,
-            dtsExtension,
-            bundle,
-            compilerOptions.declarationMap,
-          );
-          originHost.writeFile(
-            newFileName,
-            newContents,
-            writeByteOrderMark,
-            onError,
-            sourceFiles,
-          );
-        },
-      };
+      const host = withDtsWriteFile(
+        ts.createIncrementalCompilerHost(compilerOptions),
+      );
 
       const program = ts.createIncrementalProgram({
         rootNames: fileNames,
