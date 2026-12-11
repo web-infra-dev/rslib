@@ -846,7 +846,7 @@ export async function rewriteDtsExtensions(
   bundle: boolean,
   hasDeclarationMap = false,
 ): Promise<void> {
-  if (bundle) {
+  if (bundle || dtsExtension === '.d.ts') {
     return;
   }
 
