@@ -1,4 +1,5 @@
-import { describe, expect, test } from '@rstest/core';
+import { describe, expect, rs, test } from '@rstest/core';
+import callbackFs from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { CompilerOptions } from 'typescript6-api';
@@ -9,6 +10,7 @@ import {
   loadResolvedTsconfig,
   mergeAliasWithTsConfigPaths,
   prettyTime,
+  writeOutputFiles,
 } from '../src/utils';
 
 describe('temporary declaration directory', () => {
@@ -300,5 +302,64 @@ describe('cleanTsBuildInfoFile', () => {
     } finally {
       await fs.rm(tempDir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('writeOutputFiles', () => {
+  const files = new Map<string, string>();
+  for (let i = 0; i < 32; i++) {
+    const dir = i % 2 === 0 ? 'esm' : 'cjs';
+    files.set(`${dir}/file-${i}.d.ts`, String(i));
+  }
+
+  test.each([
+    { name: 'empty input', outputs: new Map<string, string>(), dirs: [] },
+    { name: 'shared directories', outputs: files, dirs: ['esm', 'cjs'] },
+  ])(
+    'writes each file and creates each directory once for $name',
+    async ({ outputs, dirs }) => {
+      const mkdir = rs.spyOn(fs, 'mkdir').mockResolvedValue(undefined);
+      const write = rs
+        .spyOn(callbackFs, 'writeFile')
+        .mockImplementation((_file, _contents, callback) =>
+          setImmediate(callback, null),
+        );
+
+      await writeOutputFiles(outputs);
+
+      expect(mkdir).toHaveBeenCalledTimes(dirs.length);
+      for (const dir of dirs) {
+        expect(mkdir).toHaveBeenCalledWith(dir, { recursive: true });
+      }
+      expect(write).toHaveBeenCalledTimes(outputs.size);
+      for (const [file, contents] of outputs) {
+        expect(write).toHaveBeenCalledWith(
+          file,
+          contents,
+          expect.any(Function),
+        );
+      }
+    },
+  );
+
+  test('drains the 16 active writes on failure', async () => {
+    const error = new Error('write failed');
+    let completed = 0;
+    rs.spyOn(fs, 'mkdir').mockResolvedValue(undefined);
+    const write = rs
+      .spyOn(callbackFs, 'writeFile')
+      .mockImplementationOnce((_file, _contents, callback) => {
+        setImmediate(callback, error);
+      })
+      .mockImplementation((_file, _contents, callback) => {
+        setImmediate(() => {
+          completed++;
+          callback(null);
+        });
+      });
+
+    await expect(writeOutputFiles(files)).rejects.toBe(error);
+    expect(write).toHaveBeenCalledTimes(16);
+    expect(completed).toBe(15);
   });
 });
