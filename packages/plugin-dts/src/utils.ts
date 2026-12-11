@@ -989,3 +989,58 @@ export function updateDeclarationMapContent(
 
   return content;
 }
+
+const MAX_CONCURRENT_WRITES = 16;
+
+export async function writeOutputFiles(
+  files: ReadonlyMap<string, string>,
+): Promise<void> {
+  const entries = files.entries();
+  const directories = new Map<string, Promise<string | undefined>>();
+  const concurrency = Math.min(files.size, MAX_CONCURRENT_WRITES);
+  let stopped = false;
+
+  const workers = Array.from(
+    { length: concurrency },
+    () =>
+      new Promise<void>((resolve, reject) => {
+        function next(error?: NodeJS.ErrnoException | null): void {
+          if (error) {
+            stopped = true;
+            reject(error);
+            return;
+          }
+          if (stopped) return resolve();
+
+          const entry = entries.next();
+          if (entry.done) return resolve();
+
+          const [file, contents] = entry.value;
+          const dir = dirname(file);
+          let ready = directories.get(dir);
+          if (!ready) {
+            ready = fsP.mkdir(dir, { recursive: true });
+            directories.set(dir, ready);
+          }
+
+          ready
+            .then(() => {
+              if (stopped) return resolve();
+              fs.writeFile(file, contents, next);
+            })
+            .catch(next);
+        }
+
+        next();
+      }),
+  );
+
+  try {
+    await Promise.all(workers);
+  } catch (error) {
+    stopped = true;
+    // Finish active writes before the next watch build can start.
+    await Promise.allSettled(workers);
+    throw error;
+  }
+}

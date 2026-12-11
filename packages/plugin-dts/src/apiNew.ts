@@ -1,5 +1,4 @@
 import { logger } from '@rsbuild/core';
-import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -18,6 +17,7 @@ import {
   processDtsFiles,
   renameDtsFile,
   updateDeclarationMapContent,
+  writeOutputFiles,
 } from './utils';
 
 type NewApiModule = typeof import('typescript7-api/sync');
@@ -240,15 +240,7 @@ export async function emitDtsWithNewApi(
           outputDirectories.has(directory) || isDirectory(directory),
       },
     );
-    const createdDirectories = new Set<string>();
-    for (const [fileName, contents] of outputFiles) {
-      const directory = path.dirname(fileName);
-      if (!createdDirectories.has(directory)) {
-        fs.mkdirSync(directory, { recursive: true });
-        createdDirectories.add(directory);
-      }
-      fs.writeFileSync(fileName, contents);
-    }
+    await writeOutputFiles(outputFiles);
 
     const format = (diagnostic: Diagnostic) =>
       formatDiagnosticsWithColorAndContext([diagnostic], api);
