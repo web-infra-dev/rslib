@@ -1282,6 +1282,7 @@ export function isInlineLoaderRequest(request: string): boolean {
 }
 
 const composeBundlelessExternalConfig = (
+  format: Format,
   jsExtension: string,
   redirect: Redirect,
   cssModulesAuto: CssLoaderOptionsAuto,
@@ -1559,10 +1560,11 @@ const composeBundlelessExternalConfig = (
               if (
                 isEsm &&
                 data.dependencyType === 'esm' &&
-                jsExtension === '.cjs' &&
+                format === 'cjs' &&
+                jsExtension &&
                 jsRedirectExtension &&
                 resolvedRequest.startsWith('.') &&
-                resolvedRequest.endsWith('.cjs')
+                resolvedRequest.endsWith(jsExtension)
               ) {
                 callback(undefined, {
                   'commonjs-import': resolvedRequest,
@@ -1845,6 +1847,7 @@ async function composeLibRsbuildConfig(
     });
 
   const { config: bundlelessExternalConfig } = composeBundlelessExternalConfig(
+    format,
     jsExtension,
     redirect,
     cssModulesAuto,
