@@ -45,6 +45,7 @@ import type {
   RsbuildConfigOutputTarget,
   RsbuildConfigWithLibInfo,
   RslibConfig,
+  RspackResolver,
   Shims,
   Syntax,
 } from './types';
@@ -1281,6 +1282,36 @@ export function isInlineLoaderRequest(request: string): boolean {
   return request.includes('!') && !hasScheme(request);
 }
 
+type ResolvedSource = {
+  resolvedPath: string;
+  packageType: unknown;
+};
+
+// Only the callback overload exposes the resolved package metadata.
+const resolveWithMetadata = (
+  resolver: RspackResolver,
+  context: string,
+  request: string,
+): Promise<ResolvedSource> =>
+  new Promise((resolve, reject) => {
+    resolver(context, request, (error, result, resolved) => {
+      if (error || !result) {
+        reject(error ?? new Error(`Failed to resolve ${request}`));
+        return;
+      }
+      resolve({
+        resolvedPath: result,
+        packageType: resolved?.descriptionFileData?.type,
+      });
+    });
+  });
+
+// Follow Rspack's default strict ESM rules. For javascript/auto sources
+// such as .ts and .jsx, the extension alone cannot establish ESM semantics.
+const isEsmSource = ({ resolvedPath, packageType }: ResolvedSource) =>
+  resolvedPath.endsWith('.mjs') ||
+  (resolvedPath.endsWith('.js') && packageType === 'module');
+
 const composeBundlelessExternalConfig = (
   format: Format,
   jsExtension: string,
@@ -1302,13 +1333,15 @@ const composeBundlelessExternalConfig = (
     request.includes('rspack-vue-loader') &&
     (suffix ? request.includes(suffix) : true);
 
-  const isPathInOutBase = (resourcePath: string, outBase: string) => {
-    const normalizedOutBase = normalizeSlash(outBase).replace(/\/+$/, '');
+  const normalizedOutBase = outBase === null ? null : normalizeSlash(outBase);
+  const contextRoot = normalizedOutBase?.replace(/\/+$/, '');
+  const isPathInOutBase = (resourcePath: string) => {
+    if (contextRoot === undefined) return true;
     const normalizedResourcePath = normalizeSlash(resourcePath);
 
     return (
-      normalizedResourcePath === normalizedOutBase ||
-      normalizedResourcePath.startsWith(`${normalizedOutBase}/`)
+      normalizedResourcePath === contextRoot ||
+      normalizedResourcePath.startsWith(`${contextRoot}/`)
     );
   };
 
@@ -1318,6 +1351,116 @@ const composeBundlelessExternalConfig = (
   const jsRedirectExtension = redirect.js?.extension ?? true;
   const assetRedirectPath = redirect.asset?.path ?? true;
   const assetRedirectExtension = redirect.asset?.extension ?? true;
+  const enableCjsInterop =
+    format === 'cjs' && Boolean(jsExtension) && jsRedirectExtension;
+  const inlineIssuerPattern = new RegExp(
+    `[?&]${WASM_INLINE_ISSUER_QUERY}=[^&#]*`,
+  );
+
+  /**
+   * Resolve a request and compute its relative path for bundleless output.
+   *
+   * - Local module: return the redirected path and source metadata.
+   * - Outside outBase: return an empty object to preserve the original request.
+   * - Resolution failure: return the original path for CSS handling.
+   */
+  async function redirectPath(
+    resolver: RspackResolver,
+    context: string,
+    request: string,
+    issuer: string,
+  ): Promise<{ path?: string; source?: ResolvedSource }> {
+    try {
+      const source = await resolveWithMetadata(resolver, context, request);
+      if (normalizedOutBase === null) {
+        throw new Error(
+          `Expected a string outBase in bundleless mode, got ${outBase}`,
+        );
+      }
+
+      // only handle the request that within the root path
+      if (
+        !normalizeSlash(source.resolvedPath).startsWith(`${normalizedOutBase}/`)
+      ) {
+        // NOTE: If request is a phantom dependency, which means it can be resolved but not specified in dependencies or peerDependencies in package.json, the output will be incorrect to use when the package is published
+        // return the original request instead of the resolved request
+        return {};
+      }
+
+      const relativePath = normalizeSlash(
+        path.relative(dirname(issuer), source.resolvedPath),
+      );
+      // Requests that fall through here cannot be matched by any other externals config ahead.
+      // Treat all these requests as relative import of source code. Node.js won't add the
+      // leading './' to the relative path resolved by `path.relative`. So add manually it here.
+      // should include dot files like '.hidden.ts'
+      const redirectedPath =
+        relativePath.startsWith('./') || relativePath.startsWith('../')
+          ? relativePath
+          : `./${relativePath}`;
+      return { path: redirectedPath, source };
+    } catch {
+      // catch error when request can not be resolved by resolver
+      // e.g. A react component library importing and using 'react' but while not defining
+      // it in devDependencies and peerDependencies. Preserve 'react' as-is if so.
+      logger.debug(
+        `Failed to resolve module ${color.green(`"${request}"`)} from ${color.green(issuer)}. If it's an npm package, consider adding it to dependencies or peerDependencies in package.json to make it externalized.`,
+      );
+      // return origin request instead of undefined for cssExternalHandler
+      return { path: request };
+    }
+  }
+
+  // Node.js ECMAScript module loader does no extension searching.
+  // Add a file extension according to autoExtension config
+  // when data.request is a relative path and do not have an extension.
+  // If data.request already have an extension, we replace it with new extension
+  // This may result in a change in semantics,
+  // user should use copy to keep origin file or use another separate entry to deal this
+  async function redirectExtension(
+    request: string,
+    redirectedPath: string,
+    issuer: string,
+  ): Promise<string> {
+    const resolvedRequest = jsRedirectPath ? redirectedPath : request;
+    if (!resolvedRequest.startsWith('.')) return resolvedRequest;
+
+    if (extname(resolvedRequest)) {
+      // 1. js files hit JS_EXTENSIONS_PATTERN, ./foo.ts -> ./foo.mjs
+      if (JS_EXTENSIONS_PATTERN.test(resolvedRequest)) {
+        const originExtension = extname(request);
+        const extension = jsRedirectExtension
+          ? jsExtension
+          : JS_EXTENSIONS_PATTERN.test(originExtension)
+            ? originExtension
+            : '';
+        return resolvedRequest.replace(/\.[^.]+$/, extension);
+      }
+
+      // 2. asset files, does not match jsExtensionsPattern, eg: ./foo.png -> ./foo.mjs
+      // non-js && non-css files
+      const asset = assetRedirectPath ? redirectedPath : request;
+      return assetRedirectExtension
+        ? asset.replace(/\.[^.]+$/, jsExtension)
+        : asset;
+    }
+
+    // 1. js files hit JS_EXTENSIONS_PATTERN,./foo ->./foo.mjs
+    if (!jsRedirectExtension) return resolvedRequest;
+
+    // If the import path refers to a directory,
+    // it most likely actually refers to a `index.*` file due to Node's module resolution.
+    // When redirect.js.path is set to false, index should still be added before adding extension.
+    // When redirect.js.path is set to true, the resolver directly generates correct resolvedRequest with index appended.
+    if (
+      !jsRedirectPath &&
+      (await isDirectory(join(dirname(issuer), resolvedRequest)))
+    ) {
+      // This uses `/` instead of `path.join` here because `join` removes potential "./" prefixes
+      return `${resolvedRequest.replace(/\/+$/, '')}/index${jsExtension}`;
+    }
+    return `${resolvedRequest}${jsExtension}`;
+  }
 
   return {
     resolvedJsRedirect: {
@@ -1346,18 +1489,41 @@ const composeBundlelessExternalConfig = (
               return;
             }
 
-            const inlineIssuer = new URLSearchParams(
-              request.split('?')[1]?.split('#')[0],
-            ).get(WASM_INLINE_ISSUER_QUERY);
-            const issuer =
-              inlineIssuer !== null && typeof outBase === 'string'
-                ? path.resolve(outBase, inlineIssuer)
-                : contextInfo.issuer;
-            request = request.replace(
-              new RegExp(`[?&]${WASM_INLINE_ISSUER_QUERY}=[^&#]*`),
-              '',
-            );
-            const originExtension = extname(request);
+            let issuer = contextInfo.issuer;
+            if (request.includes('?') || request.includes('&')) {
+              const inlineIssuer = new URLSearchParams(
+                request.split('?')[1]?.split('#')[0],
+              ).get(WASM_INLINE_ISSUER_QUERY);
+              if (inlineIssuer !== null && typeof outBase === 'string') {
+                issuer = path.resolve(outBase, inlineIssuer);
+              }
+              request = request.replace(inlineIssuerPattern, '');
+            }
+
+            // Issuer is not empty string when the module is imported by another module.
+            // Prevent from externalizing entry modules here.
+            if (!issuer) {
+              callback();
+              return;
+            }
+
+            // Only rewrite requests emitted from source modules. If a dependency in
+            // node_modules is forced to bundle via `output.externals: { pkg: false }`,
+            // its own internal requests should keep following the normal bundling flow.
+            if (!isPathInOutBase(context)) {
+              callback();
+              return;
+            }
+
+            // Keep loader requests and vue-loader helper modules bundled so
+            // they don't leak loader internals into bundleless output.
+            if (
+              isInlineLoaderRequest(request) ||
+              isRspackVueLoaderRequest(request, 'dist/exportHelper.js')
+            ) {
+              callback();
+              return;
+            }
 
             // Each request carries its own resolve options and dependency type.
             // Reusing this function across requests can make require() use import
@@ -1365,216 +1531,53 @@ const composeBundlelessExternalConfig = (
             // and dependency type.
             const resolver = getResolve();
 
-            async function redirectPath(request: string): Promise<{
-              path?: string;
-              isResolved: boolean;
-              isEsm?: boolean;
-            }> {
-              try {
-                const { resolvedPath, packageType } = await new Promise<{
-                  resolvedPath: string;
-                  packageType: unknown;
-                }>((resolve, reject) => {
-                  resolver(context!, request, (error, result, resolved) => {
-                    if (error || !result) {
-                      reject(
-                        error ?? new Error(`Failed to resolve ${request}`),
-                      );
-                    } else {
-                      resolve({
-                        resolvedPath: result,
-                        packageType: resolved?.descriptionFileData?.type,
-                      });
-                    }
-                  });
-                });
-                if (typeof outBase !== 'string') {
-                  throw new Error(
-                    `outBase expect to be a string in bundleless mode, but got ${outBase}`,
-                  );
-                }
+            const { path: redirectedPath, source } = await redirectPath(
+              resolver,
+              context,
+              request,
+              issuer,
+            );
+            const cssExternal = await cssExternalHandler(
+              request,
+              callback,
+              jsExtension,
+              cssModulesAuto,
+              styleRedirectPath,
+              styleRedirectExtension,
+              redirectedPath,
+              issuer,
+            );
 
-                const isSubpath = normalizeSlash(resolvedPath).startsWith(
-                  `${normalizeSlash(outBase)}/`,
-                );
-
-                // only handle the request that within the root path
-                if (isSubpath) {
-                  let resolvedRequest = normalizeSlash(
-                    path.relative(path.dirname(issuer), resolvedPath),
-                  );
-                  // Requests that fall through here cannot be matched by any other externals config ahead.
-                  // Treat all these requests as relative import of source code. Node.js won't add the
-                  // leading './' to the relative path resolved by `path.relative`. So add manually it here.
-                  // should include dot files like '.hidden.ts'
-                  if (
-                    !resolvedRequest.startsWith('./') &&
-                    !resolvedRequest.startsWith('../')
-                  ) {
-                    resolvedRequest = `./${resolvedRequest}`;
-                  }
-                  return {
-                    path: resolvedRequest,
-                    isResolved: true,
-                    isEsm:
-                      resolvedPath.endsWith('.mjs') ||
-                      (resolvedPath.endsWith('.js') &&
-                        packageType === 'module'),
-                  };
-                }
-                // NOTE: If request is a phantom dependency, which means it can be resolved but not specified in dependencies or peerDependencies in package.json, the output will be incorrect to use when the package is published
-                // return the original request instead of the resolved request
-                return {
-                  path: undefined,
-                  isResolved: true,
-                };
-              } catch {
-                // catch error when request can not be resolved by resolver
-                // e.g. A react component library importing and using 'react' but while not defining
-                // it in devDependencies and peerDependencies. Preserve 'react' as-is if so.
-                logger.debug(
-                  `Failed to resolve module ${color.green(`"${request}"`)} from ${color.green(issuer)}. If it's an npm package, consider adding it to dependencies or peerDependencies in package.json to make it externalized.`,
-                );
-                // return origin request instead of undefined for cssExternalHandler
-                return {
-                  path: request,
-                  isResolved: false,
-                };
-              }
+            if (cssExternal !== false) {
+              return cssExternal;
             }
 
-            // Issuer is not empty string when the module is imported by another module.
-            // Prevent from externalizing entry modules here.
-            if (issuer) {
-              // Only rewrite requests emitted from source modules. If a dependency in
-              // node_modules is forced to bundle via `output.externals: { pkg: false }`,
-              // its own internal requests should keep following the normal bundling flow.
-              if (
-                typeof outBase === 'string' &&
-                !isPathInOutBase(context, outBase)
-              ) {
-                callback();
-                return;
-              }
-
-              // Keep loader requests and vue-loader helper modules bundled so
-              // they don't leak loader internals into bundleless output.
-              if (
-                isInlineLoaderRequest(request) ||
-                isRspackVueLoaderRequest(request, 'dist/exportHelper.js')
-              ) {
-                callback();
-                return;
-              }
-
-              let resolvedRequest: string = request;
-
-              const {
-                path: redirectedPath,
-                isResolved,
-                isEsm,
-              } = await redirectPath(resolvedRequest);
-              const cssExternal = await cssExternalHandler(
-                resolvedRequest,
-                callback,
-                jsExtension,
-                cssModulesAuto,
-                styleRedirectPath,
-                styleRedirectExtension,
-                redirectedPath,
-                issuer,
-              );
-
-              if (cssExternal !== false) {
-                return cssExternal;
-              }
-
-              if (redirectedPath === undefined) {
-                callback(undefined, request);
-                return;
-              }
-
-              if (jsRedirectPath) {
-                resolvedRequest = redirectedPath;
-              }
-
-              // Node.js ECMAScript module loader does no extension searching.
-              // Add a file extension according to autoExtension config
-              // when data.request is a relative path and do not have an extension.
-              // If data.request already have an extension, we replace it with new extension
-              // This may result in a change in semantics,
-              // user should use copy to keep origin file or use another separate entry to deal this
-              if (resolvedRequest.startsWith('.') && isResolved) {
-                const ext = extname(resolvedRequest);
-
-                if (ext) {
-                  // 1. js files hit JS_EXTENSIONS_PATTERN, ./foo.ts -> ./foo.mjs
-                  if (JS_EXTENSIONS_PATTERN.test(resolvedRequest)) {
-                    resolvedRequest = resolvedRequest.replace(
-                      /\.[^.]+$/,
-                      jsRedirectExtension
-                        ? jsExtension
-                        : JS_EXTENSIONS_PATTERN.test(originExtension)
-                          ? originExtension
-                          : '',
-                    );
-                  } else {
-                    // 2. asset files, does not match jsExtensionsPattern, eg: ./foo.png -> ./foo.mjs
-                    // non-js && non-css files
-                    resolvedRequest = assetRedirectPath
-                      ? redirectedPath
-                      : request;
-
-                    if (assetRedirectExtension) {
-                      resolvedRequest = resolvedRequest.replace(
-                        /\.[^.]+$/,
-                        jsExtension,
-                      );
-                    }
-                  }
-                } else {
-                  // 1. js files hit JS_EXTENSIONS_PATTERN,./foo ->./foo.mjs
-                  if (jsRedirectExtension) {
-                    // If the import path refers to a directory,
-                    // it most likely actually refers to a `index.*` file due to Node's module resolution.
-                    // When redirect.js.path is set to false, index should still be added before adding extension.
-                    // When redirect.js.path is set to true, the resolver directly generates correct resolvedRequest with index appended.
-                    if (
-                      !jsRedirectPath &&
-                      (await isDirectory(
-                        join(dirname(issuer), resolvedRequest),
-                      ))
-                    ) {
-                      // This uses `/` instead of `path.join` here because `join` removes potential "./" prefixes
-                      resolvedRequest = `${resolvedRequest.replace(/\/+$/, '')}/index`;
-                    }
-                    resolvedRequest = `${resolvedRequest}${jsExtension}`;
-                  }
-                }
-              }
-
-              // A generated CJS file for an ESM source exposes its default as
-              // exports.default. Native CommonJS externals still use Node interop.
-              if (
-                isEsm &&
-                data.dependencyType === 'esm' &&
-                format === 'cjs' &&
-                jsExtension &&
-                jsRedirectExtension &&
-                resolvedRequest.startsWith('.') &&
-                resolvedRequest.endsWith(jsExtension)
-              ) {
-                callback(undefined, {
-                  'commonjs-import': resolvedRequest,
-                  interop: 'esModule',
-                });
-                return;
-              }
-              callback(undefined, resolvedRequest);
+            if (redirectedPath === undefined) {
+              callback(undefined, request);
               return;
             }
 
-            callback();
+            const resolvedRequest = source
+              ? await redirectExtension(request, redirectedPath, issuer)
+              : request;
+
+            // A generated CJS file for an ESM source exposes its default as
+            // exports.default. Native CommonJS externals still use Node interop.
+            if (
+              enableCjsInterop &&
+              data.dependencyType === 'esm' &&
+              source &&
+              isEsmSource(source) &&
+              resolvedRequest.startsWith('.') &&
+              resolvedRequest.endsWith(jsExtension)
+            ) {
+              callback(undefined, {
+                'commonjs-import': resolvedRequest,
+                interop: 'esModule',
+              });
+              return;
+            }
+            callback(undefined, resolvedRequest);
           },
         ] as Rspack.ExternalItem[],
       },

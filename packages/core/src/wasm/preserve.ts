@@ -81,7 +81,7 @@ export const createWasmPreserveExternal = (
       return;
     }
 
-    resolver ??= getResolve() as RspackResolver;
+    resolver ??= getResolve();
 
     let sourcePath: string | undefined;
     try {

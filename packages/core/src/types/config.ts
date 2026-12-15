@@ -4,7 +4,6 @@ import type {
   RsbuildConfig,
   Rspack,
 } from '@rsbuild/core';
-import type { GetAsyncFunctionFromUnion } from './utils';
 
 export type Format = 'esm' | 'cjs' | 'umd' | 'mf' | 'iife';
 
@@ -37,8 +36,8 @@ export type RsbuildConfigEntry = NonNullable<
   NonNullable<EnvironmentConfig['source']>['entry']
 >;
 export type RsbuildConfigEntryItem = RsbuildConfigEntry[string];
-export type RspackResolver = GetAsyncFunctionFromUnion<
-  ReturnType<NonNullable<Rspack.ExternalItemFunctionData['getResolve']>>
+export type RspackResolver = ReturnType<
+  NonNullable<Rspack.ExternalItemFunctionData['getResolve']>
 >;
 
 export type RsbuildConfigOutputTarget = NonNullable<
