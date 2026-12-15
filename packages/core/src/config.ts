@@ -1360,6 +1360,9 @@ const composeBundlelessExternalConfig = (
             const originExtension = extname(request);
 
             // Each request carries its own resolve options and dependency type.
+            // Reusing this function across requests can make require() use import
+            // conditions. Rspack already caches the underlying resolvers by options
+            // and dependency type.
             const resolver = getResolve();
 
             async function redirectPath(request: string): Promise<{
