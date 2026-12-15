@@ -2,5 +2,11 @@
   "name": "externals-bundleless-cjs-interop-test",
   "version": "1.0.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "imports": {
+    "#legacy.cjs": {
+      "import": "./src/esm.js",
+      "require": "./src/legacy.cjs"
+    }
+  }
 }

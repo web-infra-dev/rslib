@@ -1,28 +1,16 @@
-import { expect, test } from '@rstest/core';
+import {
+  beforeAll,
+  describe,
+  expect,
+  onTestFinished,
+  test,
+} from '@rstest/core';
+import { rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { stripVTControlCharacters as stripAnsi } from 'node:util';
-import {
-  buildAndGetResults,
-  proxyConsole,
-  queryContent,
-  rslibBuild,
-} from 'test-helper';
-
-test('bundleless CommonJS preserves the default exports of local ES modules', async () => {
-  const fixturePath = join(__dirname, 'bundleless-cjs-interop');
-  await rslibBuild({ cwd: fixturePath });
-
-  const require = createRequire(import.meta.url);
-  const { result } = require(join(fixturePath, 'dist/index.cjs'));
-  expect(result).toEqual([
-    'ESM!',
-    'explicit ESM',
-    'CommonJS',
-    'nested CommonJS',
-  ]);
-});
+import { buildAndGetResults, proxyConsole, queryContent } from 'test-helper';
 
 test('should fail to build when `output.target` is not "node"', async () => {
   const fixturePath = join(__dirname, 'browser');
@@ -271,4 +259,72 @@ test('bundleless user externals false should preserve shared dependency behavior
   expect(
     queryContent(contents.cjs1!, 'b.cjs', { basename: true }).content,
   ).toContain('"./node_modules/foo/index.js"');
+});
+
+describe('bundleless CommonJS interop', () => {
+  const require = createRequire(import.meta.url);
+  let contents: Awaited<ReturnType<typeof buildAndGetResults>>['contents'];
+
+  beforeAll(async () => {
+    const fixturePath = join(__dirname, 'bundleless-cjs-interop');
+    contents = (await buildAndGetResults({ fixturePath })).contents;
+  });
+
+  // Load .js as CJS without leaving an extra workspace package behind.
+  async function markCommonJsOutput(entry: string) {
+    const manifest = join(dirname(entry), 'package.json');
+    onTestFinished(() => rm(manifest, { force: true }));
+    await writeFile(manifest, '{"type":"commonjs"}');
+  }
+
+  test('preserves local ESM defaults with .cjs and .js output', async () => {
+    const cjsEntry = queryContent(contents.cjs0!, 'index.cjs', {
+      basename: true,
+    });
+    const jsEntry = queryContent(contents.cjs1!, 'index.js', {
+      basename: true,
+    });
+    await markCommonJsOutput(jsEntry.path);
+
+    for (const entry of [cjsEntry, jsEntry]) {
+      expect(require(entry.path).result).toEqual([
+        'ESM!',
+        'explicit ESM',
+        'CommonJS',
+        'nested CommonJS',
+      ]);
+    }
+  });
+
+  test('uses the require condition when path redirects are disabled', () => {
+    // #legacy.cjs resolves to ESM during the build and native CJS at runtime.
+    const entry = queryContent(contents.cjs2!, 'native.cjs', {
+      basename: true,
+    });
+    expect(require(entry.path).legacy.value).toBe('CommonJS');
+  });
+
+  test('preserves native require and dynamic import semantics', async () => {
+    const cjsEntry = queryContent(contents.cjs0!, 'require.cjs', {
+      basename: true,
+    });
+    const jsEntry = queryContent(contents.cjs0!, 'native.cjs', {
+      basename: true,
+    });
+    const { required } = require(cjsEntry.path);
+    const imported = await require(jsEntry.path).load();
+    expect(imported.default).toBe(required);
+    expect(required.default()).toBe('ESM');
+  });
+
+  test('preserves native CJS defaults when extension redirects are disabled', async () => {
+    const entry = queryContent(contents.cjs3!, 'preserved.js', {
+      basename: true,
+    });
+    const target = queryContent(contents.cjs3!, 'esm.js', { basename: true });
+    await markCommonJsOutput(entry.path);
+    // The preserved request can load a native CJS file at runtime.
+    await writeFile(target.path, 'module.exports = () => "native";');
+    expect(require(entry.path).default()).toBe('native');
+  });
 });
