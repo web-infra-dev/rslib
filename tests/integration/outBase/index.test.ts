@@ -1,11 +1,11 @@
 import { describe, expect, test } from '@rstest/core';
 import { join } from 'node:path';
-import { buildAndGetResults } from 'test-helper';
+import { buildAndGetResults, queryContent } from 'test-helper';
 
 describe('outBase', async () => {
   test('base', async () => {
     const fixturePath = join(__dirname, 'nested-dir');
-    const { files } = await buildAndGetResults({
+    const { files, contents } = await buildAndGetResults({
       fixturePath,
     });
 
@@ -32,6 +32,13 @@ describe('outBase', async () => {
         "<ROOT>/tests/integration/outBase/nested-dir/dist/esm2/utils/index.js",
       ]
     `);
+
+    // A trailing separator on an absolute outBase must not prevent redirects.
+    for (const output of [contents.esm2!, contents.esm3!]) {
+      const { content } = queryContent(output, /utils\/index\.js$/);
+      expect(content).toContain('export { bar } from "./bar/index.js";');
+      expect(content).toContain('export { foo } from "./foo/index.js";');
+    }
   });
 
   test('with custom entry', async () => {
