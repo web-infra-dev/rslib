@@ -1,8 +1,28 @@
 import { expect, test } from '@rstest/core';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { stripVTControlCharacters as stripAnsi } from 'node:util';
-import { buildAndGetResults, proxyConsole, queryContent } from 'test-helper';
+import {
+  buildAndGetResults,
+  proxyConsole,
+  queryContent,
+  rslibBuild,
+} from 'test-helper';
+
+test('bundleless CommonJS preserves the default exports of local ES modules', async () => {
+  const fixturePath = join(__dirname, 'bundleless-cjs-interop');
+  await rslibBuild({ cwd: fixturePath });
+
+  const require = createRequire(import.meta.url);
+  const { result } = require(join(fixturePath, 'dist/index.cjs'));
+  expect(result).toEqual([
+    'ESM!',
+    'explicit ESM',
+    'CommonJS',
+    'nested CommonJS',
+  ]);
+});
 
 test('should fail to build when `output.target` is not "node"', async () => {
   const fixturePath = join(__dirname, 'browser');

@@ -45,7 +45,6 @@ import type {
   RsbuildConfigOutputTarget,
   RsbuildConfigWithLibInfo,
   RslibConfig,
-  RspackResolver,
   Shims,
   Syntax,
 } from './types';
@@ -1319,7 +1318,9 @@ const composeBundlelessExternalConfig = (
   const assetRedirectPath = redirect.asset?.path ?? true;
   const assetRedirectExtension = redirect.asset?.extension ?? true;
 
-  let resolver: RspackResolver | undefined;
+  let resolver:
+    | ReturnType<NonNullable<Rspack.ExternalItemFunctionData['getResolve']>>
+    | undefined;
 
   return {
     resolvedJsRedirect: {
@@ -1362,33 +1363,46 @@ const composeBundlelessExternalConfig = (
             const originExtension = extname(request);
 
             if (!resolver) {
-              resolver = getResolve() as RspackResolver;
+              resolver = getResolve();
             }
 
-            async function redirectPath(
-              request: string,
-            ): Promise<{ path?: string; isResolved: boolean }> {
+            async function redirectPath(request: string): Promise<{
+              path?: string;
+              isResolved: boolean;
+              isEsm?: boolean;
+            }> {
               try {
-                let resolvedRequest: string | undefined = request;
-                // use resolver to resolve the request
-                resolvedRequest = await resolver!(context!, resolvedRequest);
-                if (resolvedRequest === undefined) {
-                  throw new Error(`Failed to resolve ${request}`);
-                }
+                const { resolvedPath, packageType } = await new Promise<{
+                  resolvedPath: string;
+                  packageType: unknown;
+                }>((resolve, reject) => {
+                  resolver!(context!, request, (error, result, resolved) => {
+                    if (error || !result) {
+                      reject(
+                        error ?? new Error(`Failed to resolve ${request}`),
+                      );
+                    } else {
+                      resolve({
+                        resolvedPath: result,
+                        packageType: resolved?.descriptionFileData?.type,
+                      });
+                    }
+                  });
+                });
                 if (typeof outBase !== 'string') {
                   throw new Error(
                     `outBase expect to be a string in bundleless mode, but got ${outBase}`,
                   );
                 }
 
-                const isSubpath = normalizeSlash(resolvedRequest).startsWith(
+                const isSubpath = normalizeSlash(resolvedPath).startsWith(
                   `${normalizeSlash(outBase)}/`,
                 );
 
                 // only handle the request that within the root path
                 if (isSubpath) {
-                  resolvedRequest = normalizeSlash(
-                    path.relative(path.dirname(issuer), resolvedRequest),
+                  let resolvedRequest = normalizeSlash(
+                    path.relative(path.dirname(issuer), resolvedPath),
                   );
                   // Requests that fall through here cannot be matched by any other externals config ahead.
                   // Treat all these requests as relative import of source code. Node.js won't add the
@@ -1403,6 +1417,10 @@ const composeBundlelessExternalConfig = (
                   return {
                     path: resolvedRequest,
                     isResolved: true,
+                    isEsm:
+                      resolvedPath.endsWith('.mjs') ||
+                      (resolvedPath.endsWith('.js') &&
+                        packageType === 'module'),
                   };
                 }
                 // NOTE: If request is a phantom dependency, which means it can be resolved but not specified in dependencies or peerDependencies in package.json, the output will be incorrect to use when the package is published
@@ -1452,8 +1470,11 @@ const composeBundlelessExternalConfig = (
 
               let resolvedRequest: string = request;
 
-              const { path: redirectedPath, isResolved } =
-                await redirectPath(resolvedRequest);
+              const {
+                path: redirectedPath,
+                isResolved,
+                isEsm,
+              } = await redirectPath(resolvedRequest);
               const cssExternal = await cssExternalHandler(
                 resolvedRequest,
                 callback,
@@ -1533,6 +1554,22 @@ const composeBundlelessExternalConfig = (
                 }
               }
 
+              // A generated CJS file for an ESM source exposes its default as
+              // exports.default. Native CommonJS externals still use Node interop.
+              if (
+                isEsm &&
+                data.dependencyType === 'esm' &&
+                jsExtension === '.cjs' &&
+                jsRedirectExtension &&
+                resolvedRequest.startsWith('.') &&
+                resolvedRequest.endsWith('.cjs')
+              ) {
+                callback(undefined, {
+                  'commonjs-import': resolvedRequest,
+                  interop: 'esModule',
+                });
+                return;
+              }
               callback(undefined, resolvedRequest);
               return;
             }
