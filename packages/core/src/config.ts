@@ -1319,10 +1319,6 @@ const composeBundlelessExternalConfig = (
   const assetRedirectPath = redirect.asset?.path ?? true;
   const assetRedirectExtension = redirect.asset?.extension ?? true;
 
-  let resolver:
-    | ReturnType<NonNullable<Rspack.ExternalItemFunctionData['getResolve']>>
-    | undefined;
-
   return {
     resolvedJsRedirect: {
       path: jsRedirectPath,
@@ -1363,9 +1359,11 @@ const composeBundlelessExternalConfig = (
             );
             const originExtension = extname(request);
 
-            if (!resolver) {
-              resolver = getResolve();
-            }
+            // Each request carries its own resolve options and dependency type.
+            // Reusing this function across requests can make require() use import
+            // conditions. Rspack already caches the underlying resolvers by options
+            // and dependency type.
+            const resolver = getResolve();
 
             async function redirectPath(request: string): Promise<{
               path?: string;
@@ -1377,7 +1375,7 @@ const composeBundlelessExternalConfig = (
                   resolvedPath: string;
                   packageType: unknown;
                 }>((resolve, reject) => {
-                  resolver!(context!, request, (error, result, resolved) => {
+                  resolver(context!, request, (error, result, resolved) => {
                     if (error || !result) {
                       reject(
                         error ?? new Error(`Failed to resolve ${request}`),
