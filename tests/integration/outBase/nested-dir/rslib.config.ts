@@ -27,5 +27,13 @@ export default defineConfig({
         distPath: './dist/esm2',
       },
     }),
+    // configured with absolute outBase ending with a separator
+    generateBundleEsmConfig({
+      bundle: false,
+      outBase: path.resolve(__dirname, 'src') + path.sep,
+      output: {
+        distPath: './dist/esm3',
+      },
+    }),
   ],
 });

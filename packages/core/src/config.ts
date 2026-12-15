@@ -1333,15 +1333,15 @@ const composeBundlelessExternalConfig = (
     request.includes('rspack-vue-loader') &&
     (suffix ? request.includes(suffix) : true);
 
-  const normalizedOutBase = outBase === null ? null : normalizeSlash(outBase);
-  const contextRoot = normalizedOutBase?.replace(/\/+$/, '');
+  const normalizedOutBase =
+    outBase === null ? null : normalizeSlash(outBase).replace(/\/+$/, '');
   const isPathInOutBase = (resourcePath: string) => {
-    if (contextRoot === undefined) return true;
+    if (normalizedOutBase === null) return true;
     const normalizedResourcePath = normalizeSlash(resourcePath);
 
     return (
-      normalizedResourcePath === contextRoot ||
-      normalizedResourcePath.startsWith(`${contextRoot}/`)
+      normalizedResourcePath === normalizedOutBase ||
+      normalizedResourcePath.startsWith(`${normalizedOutBase}/`)
     );
   };
 
