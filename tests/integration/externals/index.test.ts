@@ -296,6 +296,17 @@ describe('bundleless CommonJS interop', () => {
     }
   });
 
+  test('resolves the same specifier using separate import and require conditions', () => {
+    const esmEntry = queryContent(contents.cjs0!, 'native.cjs', {
+      basename: true,
+    });
+    const cjsEntry = queryContent(contents.cjs0!, 'require.cjs', {
+      basename: true,
+    });
+    expect(require(esmEntry.path).legacy()).toBe('ESM');
+    expect(require(cjsEntry.path).legacy.value).toBe('CommonJS');
+  });
+
   test('uses the require condition when path redirects are disabled', () => {
     // #legacy.cjs resolves to ESM during the build and native CJS at runtime.
     const entry = queryContent(contents.cjs2!, 'native.cjs', {
