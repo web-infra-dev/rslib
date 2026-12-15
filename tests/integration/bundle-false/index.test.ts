@@ -162,7 +162,7 @@ test('auto add js extension for relative import', async () => {
   for (const requirer of [
     'const external_bar_cjs_namespaceObject = require("./bar.cjs");',
     'const external_baz_js_cjs_namespaceObject = require("./baz.js.cjs");',
-    'const external_foo_cjs_namespaceObject = require("./foo.cjs");',
+    'const external_commonjs_import_foo_cjs_namespaceObject = require("./foo.cjs");',
     'const external_qux_cjs_namespaceObject = require("./qux.cjs");',
   ]) {
     expect(Object.values(contents.cjs0!)[3]).toContain(requirer);
@@ -182,7 +182,7 @@ test('auto add js extension for relative import', async () => {
   for (const requirer of [
     'const external_bar_cjs_namespaceObject = require("./bar.cjs");',
     'const external_baz_js_cjs_namespaceObject = require("./baz.js.cjs");',
-    'const external_foo_cjs_namespaceObject = require("./foo.cjs");',
+    'const external_commonjs_import_foo_cjs_namespaceObject = require("./foo.cjs");',
     'const external_qux_cjs_namespaceObject = require("./qux.cjs");',
   ]) {
     expect(Object.values(contents.cjs1!)[3]).toContain(requirer);
