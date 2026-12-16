@@ -109,7 +109,10 @@ function getFormatSlots(slots: EntrySlots): FormatSlot[] {
  * when TypeScript cannot resolve a declaration file with the matching extension
  * next to every output, and then all formats share one declaration file.
  */
-function buildJsValue(slots: EntrySlots): string | Record<string, string> {
+function buildJsValue(
+  subpath: string,
+  slots: EntrySlots,
+): string | Record<string, string> {
   const formatSlots = getFormatSlots(slots);
   const value = (types?: string): string | Record<string, string> => {
     if (slots.esm && slots.cjs) {
@@ -134,6 +137,11 @@ function buildJsValue(slots: EntrySlots): string | Record<string, string> {
   const declaration =
     declarations.find((declaration) => declaration?.matched) ??
     declarations.find((declaration) => declaration !== undefined);
+  if (declaration && isOutsidePackageRoot(declaration.file)) {
+    throw new Error(
+      `Failed to generate the "exports" field because the declaration file "${declaration.file}" of the "${subpath}" subpath is outside the package root.`,
+    );
+  }
   return value(declaration && `./${declaration.file}`);
 }
 
@@ -360,7 +368,7 @@ export function generateExports({
     );
 
   const { source } = options;
-  const outputExports = buildExports((_, slots) => buildJsValue(slots), true);
+  const outputExports = buildExports(buildJsValue, true);
   if (source === true) {
     // Source files import their own styles, so only JavaScript subpaths point
     // to source files, and the outputs are published instead.
@@ -385,7 +393,7 @@ export function generateExports({
       exports: buildExports(
         (subpath, slots) =>
           addSourceCondition(
-            buildJsValue(slots),
+            buildJsValue(subpath, slots),
             source,
             getSourceFile(subpath, slots),
           ),
