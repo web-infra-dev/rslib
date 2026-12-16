@@ -21,6 +21,7 @@ import {
 } from './constant';
 import {
   RSLIB_CSS_ENTRY_FLAG,
+  type BundlelessCssModules,
   composeCssConfig,
   cssExternalHandler,
   validateBundlelessCss,
@@ -1316,7 +1317,7 @@ const composeBundlelessExternalConfig = (
   format: Format,
   jsExtension: string,
   redirect: Redirect,
-  cssModulesAuto: CssLoaderOptionsAuto,
+  cssModules: BundlelessCssModules,
   bundle: boolean,
   outBase: string | null,
 ): {
@@ -1351,8 +1352,6 @@ const composeBundlelessExternalConfig = (
   const jsRedirectExtension = redirect.js?.extension ?? true;
   const assetRedirectPath = redirect.asset?.path ?? true;
   const assetRedirectExtension = redirect.asset?.extension ?? true;
-  const enableCjsInterop =
-    format === 'cjs' && Boolean(jsExtension) && jsRedirectExtension;
   const inlineIssuerPattern = new RegExp(
     `[?&]${WASM_INLINE_ISSUER_QUERY}=[^&#]*`,
   );
@@ -1537,16 +1536,22 @@ const composeBundlelessExternalConfig = (
               request,
               issuer,
             );
-            const cssExternal = await cssExternalHandler(
+            const useCjsInterop =
+              format === 'cjs' &&
+              Boolean(jsExtension) &&
+              data.dependencyType === 'esm' &&
+              source !== undefined;
+            const cssExternal = await cssExternalHandler({
               request,
               callback,
               jsExtension,
-              cssModulesAuto,
+              auto: cssModules.auto,
               styleRedirectPath,
               styleRedirectExtension,
               redirectedPath,
               issuer,
-            );
+              interop: useCjsInterop ? cssModules.interop : undefined,
+            });
 
             if (cssExternal !== false) {
               return cssExternal;
@@ -1564,9 +1569,8 @@ const composeBundlelessExternalConfig = (
             // A generated CJS file for an ESM source exposes its default as
             // exports.default. Native CommonJS externals still use Node interop.
             if (
-              enableCjsInterop &&
-              data.dependencyType === 'esm' &&
-              source &&
+              useCjsInterop &&
+              jsRedirectExtension &&
               isEsmSource(source) &&
               resolvedRequest.startsWith('.') &&
               resolvedRequest.endsWith(jsExtension)
@@ -1761,7 +1765,9 @@ async function composeLibRsbuildConfig(
     root,
     config.source?.tsconfigPath,
   );
-  const cssModulesAuto = config.output?.cssModules?.auto ?? true;
+  const cssModules: BundlelessCssModules = {
+    auto: config.output?.cssModules?.auto ?? true,
+  };
 
   const {
     format = 'esm',
@@ -1825,7 +1831,7 @@ async function composeLibRsbuildConfig(
     config.source?.entry,
     config.bundle,
     root,
-    cssModulesAuto,
+    cssModules.auto,
     config.outBase,
   );
   const { config: exeConfig } = composeExeConfig({
@@ -1851,7 +1857,7 @@ async function composeLibRsbuildConfig(
     format,
     jsExtension,
     redirect,
-    cssModulesAuto,
+    cssModules,
     bundle,
     outBase,
   );
@@ -1863,7 +1869,7 @@ async function composeLibRsbuildConfig(
 
   const cssConfig = composeCssConfig(
     outBase,
-    cssModulesAuto,
+    cssModules,
     config.bundle,
     banner?.css,
     footer?.css,

@@ -36,7 +36,7 @@ test('0. default', async () => {
     'import index_module from "./index.module.js";',
   );
   expect(cssModuleIndexCjs).toContain(
-    'const external_index_module_cjs_namespaceObject = require("./index.module.cjs");',
+    'const external_commonjs_import_index_module_cjs_namespaceObject = require("./index.module.cjs");',
   );
 });
 

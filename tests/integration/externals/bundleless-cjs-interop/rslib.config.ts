@@ -43,5 +43,17 @@ export default defineConfig({
         },
       },
     }),
+    generateBundleCjsConfig({
+      bundle: false,
+      output: { target: 'node', distPath: './dist/css-locals' },
+      tools: {
+        cssLoader: (options) => ({ ...options, esModule: false }),
+      },
+    }),
+    generateBundleCjsConfig({
+      bundle: false,
+      output: { target: 'web', distPath: './dist/css-extract' },
+      tools: { cssLoader: { esModule: false } },
+    }),
   ],
 });
