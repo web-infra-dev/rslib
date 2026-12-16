@@ -292,8 +292,26 @@ describe('bundleless CommonJS interop', () => {
         'explicit ESM',
         'CommonJS',
         'nested CommonJS',
+        expect.stringMatching(/^button-/),
       ]);
     }
+  });
+
+  test('imports CommonJS CSS Modules directly when only locals are exported', () => {
+    const entry = queryContent(contents.cjs4!, 'index.cjs', { basename: true });
+    const tsEntry = queryContent(contents.cjs4!, 'styles.cjs', {
+      basename: true,
+    });
+    const button = require(entry.path).result.at(-1);
+    expect(button).toMatch(/^button-/);
+    expect(require(tsEntry.path).button).toBe(button);
+  });
+
+  test('reads the default export from extracted CSS Modules even with esModule disabled', () => {
+    const entry = queryContent(contents.cjs5!, 'index.cjs', { basename: true });
+    expect(entry.content).toContain(
+      'external_commonjs_import_style_module_cjs_namespaceObject["default"].button',
+    );
   });
 
   test('resolves the same specifier using separate import and require conditions', () => {

@@ -1,4 +1,9 @@
-import type { EnvironmentConfig, RsbuildPlugin } from '@rsbuild/core';
+import type {
+  CSSLoaderOptions,
+  EnvironmentConfig,
+  RsbuildPlugin,
+  Rspack,
+} from '@rsbuild/core';
 import { createRequire } from 'node:module';
 import { basename } from 'node:path';
 import { getAssetNames } from '../utils/compilation';
@@ -23,18 +28,38 @@ export function validateBundlelessCss(css: EnvironmentConfig['css']): void {
   }
 }
 
-type ExternalCallback = (arg0?: undefined, arg1?: string) => void;
+// Shared by the CSS rules and external handler for a single lib.
+export type BundlelessCssModules = {
+  auto: CssLoaderOptionsAuto;
+  interop?: 'default' | 'esModule';
+};
 
-export async function cssExternalHandler(
-  request: string,
-  callback: ExternalCallback,
-  jsExtension: string,
-  auto: CssLoaderOptionsAuto,
-  styleRedirectPath: boolean,
-  styleRedirectExtension: boolean,
-  redirectedPath: string | undefined,
-  issuer: string,
-): Promise<false | undefined> {
+type ExternalCallback = (
+  err?: undefined,
+  result?: Rspack.ExternalItemValue,
+) => void;
+
+export async function cssExternalHandler({
+  request,
+  callback,
+  jsExtension,
+  auto,
+  styleRedirectPath,
+  styleRedirectExtension,
+  redirectedPath,
+  issuer,
+  interop,
+}: {
+  request: string;
+  callback: ExternalCallback;
+  jsExtension: string;
+  auto: CssLoaderOptionsAuto;
+  styleRedirectPath: boolean;
+  styleRedirectExtension: boolean;
+  redirectedPath: string | undefined;
+  issuer: string;
+  interop?: BundlelessCssModules['interop'];
+}): Promise<false | undefined> {
   // cssExtract: do not external @rsbuild/core/compiled/css-loader/noSourceMaps.js, sourceMaps.js, api.mjs etc.
   // cssExtract would execute the result handled by css-loader with importModule, so we cannot external the "helper import" from css-loader
   if (request.includes('compiled/css-loader/')) {
@@ -75,7 +100,11 @@ export async function cssExternalHandler(
   if (styleRedirectExtension) {
     const isCssModulesRequest = isCssModulesFile(resolvedRequest, auto);
     if (isCssModulesRequest) {
-      callback(undefined, resolvedRequest.replace(/\.[^.]+$/, jsExtension));
+      const target = resolvedRequest.replace(/\.[^.]+$/, jsExtension);
+      callback(
+        undefined,
+        interop ? { 'commonjs-import': target, interop } : target,
+      );
       return;
     }
     callback(undefined, resolvedRequest.replace(/\.[^.]+$/, '.css'));
@@ -109,7 +138,7 @@ const isPreprocessorRule = (
 // 2. replace CssExtractPlugin with LibCssExtractPlugin
 const pluginLibCss = (
   rootDir: string,
-  auto: CssLoaderOptionsAuto,
+  cssModules: BundlelessCssModules,
   banner?: string,
   footer?: string,
 ): RsbuildPlugin => ({
@@ -158,6 +187,23 @@ const pluginLibCss = (
 
           if (!mainRule) continue;
 
+          if (
+            ruleId === CHAIN_ID.RULE.CSS &&
+            mainRule.uses.has(CHAIN_ID.USE.CSS)
+          ) {
+            // Only css-loader's CommonJS locals are exported directly. The
+            // extraction loader still generates a default export.
+            const options = mainRule
+              .use<CSSLoaderOptions>(CHAIN_ID.USE.CSS)
+              .get('options');
+            cssModules.interop =
+              options?.esModule === false &&
+              typeof options.modules === 'object' &&
+              options.modules.exportOnlyLocals === true
+                ? 'default'
+                : 'esModule';
+          }
+
           if (mainRule.uses.has(CHAIN_ID.USE.MINI_CSS_EXTRACT)) {
             isUsingCssExtract = true;
             mainRule
@@ -165,7 +211,7 @@ const pluginLibCss = (
               .loader(require.resolve('./libCssExtractLoader.js'))
               .options({
                 rootDir,
-                auto,
+                auto: cssModules.auto,
                 banner,
                 footer,
               });
@@ -184,7 +230,7 @@ const pluginLibCss = (
 
 export function composeCssConfig(
   rootDir: string | null,
-  auto: CssLoaderOptionsAuto,
+  cssModules: BundlelessCssModules,
   bundle = true,
   banner?: string,
   footer?: string,
@@ -194,7 +240,7 @@ export function composeCssConfig(
   }
 
   return {
-    plugins: [pluginLibCss(rootDir, auto, banner, footer)],
+    plugins: [pluginLibCss(rootDir, cssModules, banner, footer)],
     tools: {
       cssLoader: {
         // Otherwise, external variables will be executed by css-extract and cause an error.
