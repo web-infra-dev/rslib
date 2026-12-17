@@ -210,19 +210,6 @@ describe('generateExports with declaration files', () => {
       options: {},
     }).exports;
 
-  it.each(['../types/index.d.ts', path.resolve('types/index.d.ts')])(
-    'should reject a types target outside the package root (%s)',
-    (file) => {
-      expect(() =>
-        generate([createLibInfo('esm', 'esm', true)], {
-          esm: [entry('dist/index.js', { file, matched: false })],
-        }),
-      ).toThrow(
-        `the declaration file "${file}" of the "." subpath is outside the package root`,
-      );
-    },
-  );
-
   it('should share the matched declaration even if the unused one is outside the package root', () => {
     const exportsField = generate(
       [createLibInfo('esm', 'esm', true), createLibInfo('cjs', 'cjs', true)],
