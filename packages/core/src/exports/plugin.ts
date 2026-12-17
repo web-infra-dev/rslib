@@ -14,7 +14,11 @@ import type {
 import { logger } from '../utils/logger';
 import { normalizeSlash } from '../utils/helper';
 import { findDeclarationFile, resolveDtsDistPath } from './dts';
-import { type CollectedEntry, generateExports } from './generate';
+import {
+  type CollectedEntry,
+  generateExports,
+  validateExportTarget,
+} from './generate';
 import { stringifyPackageJson } from './packageJson';
 
 export type ExportsPluginOptions = {
@@ -128,7 +132,7 @@ export const ExportsPlugin = ({
       collected.set(name, collect(compilation, getTsconfigPath(name)));
     }
 
-    const { exports, publishExports } = generateExports({
+    const generated = generateExports({
       libInfos,
       collected,
       options,
@@ -145,21 +149,19 @@ export const ExportsPlugin = ({
     // Rsbuild parses it when loading the PostCSS config.
     const pkg: PkgJson = JSON.parse(originalText);
 
-    const content: PkgJson = {
-      ...pkg,
-      exports: await customizeExports(exports, options, {
+    const exports = await customizeExports(generated.exports, options, {
+      pkg,
+      isPublishConfig: false,
+    });
+    const publishExports =
+      generated.publishExports &&
+      (await customizeExports(generated.publishExports, options, {
         pkg,
-        isPublishConfig: false,
-      }),
-    };
+        isPublishConfig: true,
+      }));
+    const content: PkgJson = { ...pkg, exports };
     if (publishExports) {
-      content.publishConfig = {
-        ...pkg.publishConfig,
-        exports: await customizeExports(publishExports, options, {
-          pkg,
-          isPublishConfig: true,
-        }),
-      };
+      content.publishConfig = { ...pkg.publishConfig, exports: publishExports };
     } else if (pkg.publishConfig && 'exports' in pkg.publishConfig) {
       // `publishConfig.exports` overrides the generated `exports` when
       // publishing, and may be left over from a previous build in source mode.
@@ -168,6 +170,14 @@ export const ExportsPlugin = ({
         content.publishConfig = publishConfig;
       } else {
         delete content.publishConfig;
+      }
+    }
+
+    // Both customizations may share references. Validate the final values.
+    for (const field of [exports, publishExports]) {
+      if (!field) continue;
+      for (const [subpath, value] of Object.entries(field)) {
+        validateExportTarget(subpath, value);
       }
     }
 

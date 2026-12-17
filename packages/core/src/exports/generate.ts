@@ -89,8 +89,28 @@ function normalizeEntryName(entryName: string): string {
   return normalizeSlash(entryName).replace(/^(\.\/)+/, '');
 }
 
-function isOutsidePackageRoot(filePath: string): boolean {
-  return path.isAbsolute(filePath) || filePath.startsWith('../');
+/** Check the final targets, including nested conditions and fallback arrays. */
+export function validateExportTarget(
+  subpath: string,
+  value: ExportsValue,
+): void {
+  if (typeof value === 'string') {
+    const file = normalizeSlash(value).replace(/^\.\//, '');
+    // path.win32.isAbsolute recognizes both /foo and D:/foo on every platform.
+    // Check before POSIX normalization can discard a drive prefix in D:/../foo.
+    if (
+      path.win32.isAbsolute(file) ||
+      /^\.\.(?:\/|$)/.test(path.posix.normalize(file))
+    ) {
+      throw new Error(
+        `Failed to generate the "exports" field because the target "${value}" of the "${subpath}" subpath is outside the package root.`,
+      );
+    }
+  } else if (value) {
+    for (const target of Object.values(value)) {
+      validateExportTarget(subpath, target);
+    }
+  }
 }
 
 function getJsSubpath(entryName: string): string {
@@ -109,10 +129,7 @@ function getFormatSlots(slots: EntrySlots): FormatSlot[] {
  * when TypeScript cannot resolve a declaration file with the matching extension
  * next to every output, and then all formats share one declaration file.
  */
-function buildJsValue(
-  subpath: string,
-  slots: EntrySlots,
-): string | Record<string, string> {
+function buildJsValue(slots: EntrySlots): string | Record<string, string> {
   const formatSlots = getFormatSlots(slots);
   const value = (types?: string): string | Record<string, string> => {
     if (slots.esm && slots.cjs) {
@@ -137,11 +154,6 @@ function buildJsValue(
   const declaration =
     declarations.find((declaration) => declaration?.matched) ??
     declarations.find((declaration) => declaration !== undefined);
-  if (declaration && isOutsidePackageRoot(declaration.file)) {
-    throw new Error(
-      `Failed to generate the "exports" field because the declaration file "${declaration.file}" of the "${subpath}" subpath is outside the package root.`,
-    );
-  }
   return value(declaration && `./${declaration.file}`);
 }
 
@@ -153,13 +165,7 @@ function getSourceFile(subpath: string, slots: EntrySlots): string {
         `Failed to generate the "exports" field because the "${subpath}" subpath of the "${slot.libId}" lib is built from ${slot.sourceFiles.length} modules, while "exports.source" requires an entry with a single module.`,
       );
     }
-    const sourceFile = slot.sourceFiles[0]!;
-    if (isOutsidePackageRoot(sourceFile)) {
-      throw new Error(
-        `Failed to generate the "exports" field because the source file "${sourceFile}" of the "${subpath}" subpath is outside the package root.`,
-      );
-    }
-    sourceFiles.add(`./${sourceFile}`);
+    sourceFiles.add(`./${slot.sourceFiles[0]}`);
   }
   if (sourceFiles.size > 1) {
     throw new Error(
@@ -275,14 +281,6 @@ export function generateExports({
   for (const lib of preparedLibs) {
     for (const entry of lib.entries) {
       const { entryName } = entry;
-      for (const file of [entry.js?.file, entry.css?.file]) {
-        if (file && isOutsidePackageRoot(file)) {
-          throw new Error(
-            `Failed to generate the "exports" field because the "${entryName}" entry of the "${lib.id}" lib emits "${file}", which is outside the package root.`,
-          );
-        }
-      }
-
       const slots = entrySlotsByName.get(entryName) ?? {};
       if (entry.js) {
         const target = `./${entry.js.file}`;
@@ -368,7 +366,7 @@ export function generateExports({
     );
 
   const { source } = options;
-  const outputExports = buildExports(buildJsValue, true);
+  const outputExports = buildExports((_, slots) => buildJsValue(slots), true);
   if (source === true) {
     // Source files import their own styles, so only JavaScript subpaths point
     // to source files, and the outputs are published instead.
@@ -393,7 +391,7 @@ export function generateExports({
       exports: buildExports(
         (subpath, slots) =>
           addSourceCondition(
-            buildJsValue(subpath, slots),
+            buildJsValue(slots),
             source,
             getSourceFile(subpath, slots),
           ),

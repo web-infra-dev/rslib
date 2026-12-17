@@ -202,31 +202,56 @@ describe('exports', () => {
     });
   });
 
-  test('should apply an object custom to the generated exports', async () => {
-    const fixture = 'esm-only';
-    const fixturePath = join(__dirname, fixture);
-    writeFileSync(
-      join(fixturePath, 'package.json'),
-      packageJsonContents.get(fixture)!,
-    );
+  test.each([false, true])(
+    'should validate export targets after applying custom (source: %s)',
+    async (source) => {
+      const cwd = join(__dirname, 'dts/dist-path');
+      const custom = {
+        '.': './dist/index.js',
+        './package.json': './package.json',
+      };
+      await rslibBuild({
+        cwd,
+        modifyConfig(config) {
+          // Both the shared sources and the declarations are outside the package.
+          config.lib = [{ dts: { distPath: '../dist-types' } }];
+          config.exports = { source, custom };
+        },
+      });
+      const pkg = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8'));
+      expect(pkg.exports).toEqual(custom);
+      expect(pkg.publishConfig?.exports).toEqual(source ? custom : undefined);
+    },
+  );
 
-    await rslibBuild({
-      cwd: fixturePath,
-      modifyConfig: (config) => {
-        config.exports = {
-          custom: {
-            '.': './dist/esm/replaced.mjs',
-            './package.json': './package.json',
+  test.each(['exports', 'publishConfig.exports'])(
+    'should leave package.json unchanged for invalid targets in %s',
+    async (field) => {
+      const cwd = join(__dirname, 'source');
+      const pkg = join(cwd, 'package.json');
+      const original = readFileSync(pkg, 'utf8');
+      const error = await expectBuildToFail(
+        rslibBuild({
+          cwd,
+          modifyConfig(config) {
+            const dev = { '.': './src/index.ts' };
+            config.exports = {
+              source: true,
+              custom(exports, { isPublishConfig }) {
+                if (!isPublishConfig) return dev;
+                // The second call can still mutate the first result.
+                const target = field === 'exports' ? dev : exports;
+                target['.'] = './../dist-js/index.js';
+                return exports;
+              },
+            };
           },
-        };
-      },
-    });
-
-    expect(readFixtureExports(fixture)).toEqual({
-      '.': './dist/esm/replaced.mjs',
-      './package.json': './package.json',
-    });
-  });
+        }),
+      );
+      expect(error.message).toContain('the target "./../dist-js/index.js"');
+      expect(readFileSync(pkg, 'utf8')).toBe(original);
+    },
+  );
 
   test('should apply merged custom items in order', async () => {
     const fixture = 'esm-only';

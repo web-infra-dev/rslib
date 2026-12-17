@@ -1,10 +1,9 @@
-import path from 'node:path';
 import { describe, expect, it, rs } from '@rstest/core';
 import type {
   CollectedEntry,
   GenerateExportsOptions,
 } from '../src/exports/generate';
-import { generateExports } from '../src/exports/generate';
+import { generateExports, validateExportTarget } from '../src/exports/generate';
 import type { RequireKey, RsbuildConfigWithLibInfo } from '../src/types';
 
 rs.mock('rslog');
@@ -129,20 +128,6 @@ describe('generateExports', () => {
     expect(() => generate([createLibInfo('esm', 'esm')], { esm: [] })).toThrow(
       'no entries can be exported',
     );
-  });
-
-  it('should throw when an output is outside the package root', () => {
-    expect(() =>
-      generate([createLibInfo('esm', 'esm')], {
-        esm: [entry('index', '../outside/index.mjs')],
-      }),
-    ).toThrow('which is outside the package root');
-
-    expect(() =>
-      generate([createLibInfo('esm', 'esm')], {
-        esm: [entry('index', path.resolve(__dirname, 'outside/index.mjs'))],
-      }),
-    ).toThrow('which is outside the package root');
   });
 
   it('should throw when an entry has multiple outputs of the same format', () => {
@@ -395,22 +380,6 @@ describe('generateExports with source', () => {
     ).toThrow('is built from 2 modules');
   });
 
-  it('should throw when a source file is outside the package root', () => {
-    expect(() =>
-      generate(
-        [createLibInfo('esm', 'esm')],
-        {
-          esm: [
-            entry('index', 'dist/index.js', {
-              sourceFiles: ['../src/index.ts'],
-            }),
-          ],
-        },
-        { source: true },
-      ),
-    ).toThrow('is outside the package root');
-  });
-
   it('should throw when formats have different source files', () => {
     expect(() =>
       generate(
@@ -430,5 +399,28 @@ describe('generateExports with source', () => {
         { source: true },
       ),
     ).toThrow('has different source files in different formats');
+  });
+});
+
+describe('validateExportTarget', () => {
+  it.each([
+    '../index.js',
+    './../style.css',
+    './dist/../../index.js',
+    './/types/index.d.ts',
+    './D:/index.js',
+    'D:/../index.js',
+  ])('should reject invalid paths (%s)', (target) => {
+    expect(() => validateExportTarget('.', target)).toThrow(
+      `the target "${target}" of the "." subpath is outside the package root`,
+    );
+  });
+
+  it('should check nested conditions and fallbacks but allow null', () => {
+    const value = { import: [null, { types: './types/index.d.ts' }] };
+    expect(() => validateExportTarget('.', value)).not.toThrow();
+    expect(() =>
+      validateExportTarget('.', { import: [null, { types: '../index.d.ts' }] }),
+    ).toThrow();
   });
 });
