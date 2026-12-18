@@ -611,7 +611,10 @@ const modifyRsbuildDefaultPlugin = ({
         .oneOf(CHAIN_ID.ONE_OF.JS_MAIN)
         .delete('type');
 
-      // Part 4: remove Rsbuild's default CommonJS export for Node IIFEs.
+      // Part 4: keep IIFE entry exports private by default.
+      // For Node targets with `output.module: false`, Rsbuild sets the library
+      // type to `commonjs2`, which emits a `module.exports` assignment.
+      // Match the preset exactly to preserve custom options such as `export`.
       if (
         removeNodeLibrary &&
         target === 'node' &&
