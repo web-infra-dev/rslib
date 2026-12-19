@@ -87,6 +87,9 @@ export function isCssModulesFile(
   }
 
   if (auto instanceof RegExp) {
+    // A user supplied pattern may carry the global or sticky flag, which
+    // makes test advance lastIndex and alternate between calls.
+    auto.lastIndex = 0;
     return auto.test(filepath);
   }
 
