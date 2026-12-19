@@ -99,6 +99,12 @@ export async function calcLongestCommonPath(
     lcaFragments = lcaFragments.slice(0, j);
   }
 
+  // A shared root splits to an empty string on POSIX or a drive letter on
+  // Windows. Keep the separator so that the result stays absolute.
+  if (lcaFragments.length === 1) {
+    return `${lcaFragments[0]}${sep}`;
+  }
+
   let lca = lcaFragments.length > 0 ? lcaFragments.join(sep) : sep;
 
   const stats = await fsP.stat(lca);
