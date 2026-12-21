@@ -17,6 +17,17 @@ describe('LCP calculate correctly', () => {
     expect(result).toBe(null);
   });
 
+  it.each(['/', 'D:/'])(
+    'preserves the root %s for separate entry directories',
+    async (root) => {
+      const result = await calcLongestCommonPath([
+        `${root}app/src/index.ts`,
+        `${root}generated/client.ts`,
+      ]);
+      expect(result).toBe(root);
+    },
+  );
+
   it('correct 1', async () => {
     vol.fromJSON({ '/Users/Someone/project-a/src': null });
 
