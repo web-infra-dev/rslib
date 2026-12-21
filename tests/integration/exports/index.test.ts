@@ -376,6 +376,47 @@ describe('exports', () => {
     });
   });
 
+  test.each([
+    {
+      esmDistPath: './dist/types/esm',
+      expectedImport: {
+        types: './dist/types/esm/index.d.ts',
+        default: './dist/esm/index.js',
+      },
+    },
+    {
+      esmDistPath: undefined,
+      expectedImport: './dist/esm/index.js',
+    },
+  ])(
+    'should keep separate declarations when the CJS declarations are relocated ($esmDistPath)',
+    async ({ esmDistPath, expectedImport }) => {
+      const fixture = 'dts/matched';
+      await rslibBuild({
+        cwd: join(__dirname, fixture),
+        modifyConfig: (config) => {
+          config.lib = config.lib!.map((lib) => ({
+            ...lib,
+            dts: {
+              autoExtension: true,
+              distPath: lib.format === 'cjs' ? './dist/types/cjs' : esmDistPath,
+            },
+          }));
+        },
+      });
+
+      expect(readFixtureExports(fixture)).toEqual({
+        '.': {
+          import: expectedImport,
+          require: {
+            types: './dist/types/cjs/index.d.cts',
+            default: './dist/cjs/index.cjs',
+          },
+        },
+      });
+    },
+  );
+
   test('should not add types conditions when the declaration file matches a single format output', async () => {
     const fixturePath = join(__dirname, 'dts/module');
     await buildAndGetResults({ fixturePath });

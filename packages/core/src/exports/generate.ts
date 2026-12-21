@@ -9,7 +9,7 @@ import type {
 } from '../types';
 import { normalizeSlash } from '../utils/helper';
 import { logger } from '../utils/logger';
-import type { DeclarationFile } from './dts';
+import { type DeclarationFile, getDeclarationExtension } from './dts';
 
 /**
  * Paths are relative to the package root, or absolute for different Windows
@@ -124,37 +124,46 @@ function getFormatSlots(slots: EntrySlots): FormatSlot[] {
   );
 }
 
-/**
- * Build the value of a JavaScript subpath. A `types` condition is only added
- * when TypeScript cannot resolve a declaration file with the matching extension
- * next to every output, and then all formats share one declaration file.
- */
-function buildJsValue(slots: EntrySlots): string | Record<string, string> {
-  const formatSlots = getFormatSlots(slots);
-  const value = (types?: string): string | Record<string, string> => {
-    if (slots.esm && slots.cjs) {
-      return {
-        ...(types ? { types } : {}),
-        import: slots.esm.target,
-        require: slots.cjs.target,
-      };
-    }
-    const target = formatSlots[0]!.target;
-    return types ? { types, default: target } : target;
-  };
+function buildFormatValue(slot: FormatSlot): string | Record<string, string> {
+  const { declaration, target } = slot;
+  return declaration && !declaration.matched
+    ? { types: `./${declaration.file}`, default: target }
+    : target;
+}
 
-  // Declaration files are only collected for libs that emit them.
-  const declarations = formatSlots.map((slot) => slot.declaration);
-  if (declarations.every((declaration) => declaration?.matched)) {
-    return value();
+function buildJsValue({
+  esm,
+  cjs,
+}: EntrySlots): string | Record<string, ExportsValue> {
+  if (!esm || !cjs) return buildFormatValue((esm ?? cjs)!);
+
+  // A top-level types condition would take precedence over both formats.
+  // Keep each declaration with its format when both use matching extensions.
+  if (
+    esm.declaration?.file.endsWith(getDeclarationExtension(esm.target)) &&
+    cjs.declaration?.file.endsWith(getDeclarationExtension(cjs.target)) &&
+    esm.declaration.file !== cjs.declaration.file
+  ) {
+    return {
+      import: buildFormatValue(esm),
+      require: buildFormatValue(cjs),
+    };
   }
 
-  // Prefer the declaration file whose module format matches its own output.
-  // Outputs from non-TypeScript sources, such as assets, have no declaration file.
-  const declaration =
-    declarations.find((declaration) => declaration?.matched) ??
-    declarations.find((declaration) => declaration !== undefined);
-  return value(declaration && `./${declaration.file}`);
+  const sharedDeclaration =
+    [esm.declaration, cjs.declaration].find(
+      (declaration) => declaration?.matched,
+    ) ??
+    esm.declaration ??
+    cjs.declaration;
+  return {
+    ...(sharedDeclaration &&
+    !(esm.declaration?.matched && cjs.declaration?.matched)
+      ? { types: `./${sharedDeclaration.file}` }
+      : {}),
+    import: esm.target,
+    require: cjs.target,
+  };
 }
 
 function getSourceFile(subpath: string, slots: EntrySlots): string {
@@ -180,10 +189,10 @@ function getSourceFile(subpath: string, slots: EntrySlots): string {
 }
 
 function addSourceCondition(
-  value: string | Record<string, string>,
+  value: string | Record<string, ExportsValue>,
   condition: string,
   sourceFile: string,
-): Record<string, string> {
+): Record<string, ExportsValue> {
   return typeof value === 'string'
     ? { [condition]: sourceFile, default: value }
     : { [condition]: sourceFile, ...value };
