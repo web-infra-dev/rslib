@@ -251,25 +251,53 @@ export default {
 - **类型：** `boolean`
 - **默认值：** `false`
 
-是否根据 [format](/config/lib/format) 选项自动设置类型声明文件扩展名。
+是否根据 [format](/config/lib/format) 选项和 `package.json` 中的 `type` 字段自动设置类型声明文件的扩展名。
 
 #### 默认扩展名
 
-当 `dts.autoExtension` 为 `false` 时，类型声明文件扩展名默认为 `.d.ts`。
+为兼容不同的模块解析策略，`dts.autoExtension` 默认关闭，Rslib 为 `.ts` 源文件生成 `.d.ts` 声明文件。
 
-当 `dts.autoExtension` 设置为 `true` 时，类型声明文件扩展名将会是：
+当 [autoExtension](/config/lib/auto-extension)（默认开启）和 `dts.autoExtension` 都开启时，Rslib 使用下表中的扩展名。
 
-- 当 `package.json` 中设置 `type: module` 时，`esm` 格式使用 `.d.ts`，`cjs` 格式使用 `.d.cts`。
+| `package.json` 中的 `type` | ESM 产物          | CommonJS 产物     |
+| -------------------------- | ----------------- | ----------------- |
+| `"module"`                 | `.js` + `.d.ts`   | `.cjs` + `.d.cts` |
+| `"commonjs"` 或未设置      | `.mjs` + `.d.mts` | `.js` + `.d.ts`   |
 
-- 当 `package.json` 中设置 `type: commonjs` 或没有 `type` 字段时，`cjs` 格式使用 `.d.ts`，`esm` 格式使用 `.d.mts`。
+#### 何时启用
+
+当默认的 `.d.ts` 声明与 JavaScript 产物的模块格式不一致时，建议开启此选项。
+
+例如，如果最近的 `package.json` 中设置了 `"type": "module"`，[TypeScript 会将 `index.d.ts` 视为 ESM](https://www.typescriptlang.org/docs/handbook/modules/reference.html#module-format-detection)。用它描述 `index.cjs` 时，使用 `module: "node16"` 或 `"node18"` 的 CommonJS 项目可能遇到 `TS1479`。开启 `dts.autoExtension` 后，Rslib 会为 `index.cjs` 生成 `index.d.cts`。
+
+如果两个入口的 API 相同，且使用方的 TypeScript 配置支持 `require(esm)`，也可以考虑共用一份 ESM 声明。支持该行为的模式包括 [TypeScript 5.8 及以上版本的 `nodenext`](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-8.html#support-for-require-of-ecmascript-modules-in---module-nodenext) 和 [TypeScript 5.9 及以上版本的 `node20`](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-9.html#support-for---module-node20)。
+
+要为 ESM 和 CommonJS 分别生成声明文件，建议在各自的 `lib` 配置中设置 `dts` 和不同的输出目录。
+
+```ts filename="rslib.config.ts"
+export default {
+  exports: true,
+  lib: [
+    {
+      format: 'esm',
+      dts: { autoExtension: true },
+      output: { distPath: './dist/esm' },
+    },
+    {
+      format: 'cjs',
+      dts: { autoExtension: true },
+      output: { distPath: './dist/cjs' },
+    },
+  ],
+};
+```
+
+Rslib 支持 [自动生成 `exports`](/config/lib/exports)。当 `package.json` 中的 `type` 为 `"module"` 时，TypeScript 可以根据上例生成的 `import` 和 `require` 条件，分别找到 `dist/esm/index.d.ts` 和 `dist/cjs/index.d.cts`。
 
 ::: note
 
-1. 这遵循与 [autoExtension](/config/lib/auto-extension) 相同的逻辑，但默认值不同，因为类型声明文件扩展名可能会在不同的模块解析策略中造成一些问题。
-
-2. 类型声明文件的导入路径扩展名重写由 [redirect.dts.extension](/config/lib/redirect#redirectdtsextension) 控制。
-
-3. 当开启 [dts.tsgo](/config/lib/dts#dtstsgo) 时，如果项目同时开启了 [dts.build](/config/lib/dts#dtsbuild) 或者将不同后缀的类型声明文件输出到同一目录，`dts.autoExtension` 无法正常生效。
+- 声明文件内部导入路径的扩展名由 [redirect.dts.extension](/config/lib/redirect#redirectdtsextension) 控制。
+- 使用 TypeScript 7.0，或在 TypeScript 7.1 及以上版本开启 [dts.build](#dtsbuild) 时，如果将不同后缀的类型声明文件输出到同一目录，`dts.autoExtension` 可能无法正常生效，建议为每种格式单独设置[声明文件输出目录](#dtsdistpath)。
 
 :::
 
@@ -350,7 +378,7 @@ export default defineConfig({
 
 是否通过 native TypeScript 生成类型声明文件。
 
-TypeScript 7.0 通过 native 可执行文件生成声明，7.1 及以上版本通过 JavaScript API 生成声明。
+使用 TypeScript 7.0 时，Rslib 通过原生可执行文件生成声明。使用 TypeScript 7.1 及以上版本时，Rslib 默认通过 JavaScript API 生成声明，开启 [dts.build](#dtsbuild) 时会回退到使用原生可执行文件。
 
 如果没有显式设置该选项，Rslib 会在检测到 TypeScript 7+ 时自动启用该选项。
 

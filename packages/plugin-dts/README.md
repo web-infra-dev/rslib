@@ -160,7 +160,7 @@ pluginDts({
 });
 ```
 
-> When [tsgo](#tsgo) is enabled, if the project also enables [build](#build) or emits declaration files with different extensions to the same directory, `dtsExtension` may not work correctly.
+> If you use TypeScript 7.0 or enable [build](#build) with TypeScript 7.1 or later, `dtsExtension` may not work as expected when you emit declaration files with different extensions to the same directory. Set a different [distPath](#distpath) for each format.
 
 ### alias
 
@@ -353,7 +353,7 @@ export default {
 
 Whether to generate declaration files using native TypeScript.
 
-TypeScript 7.0 generates declarations through the native executable, while 7.1 and later use the JavaScript API.
+With TypeScript 7.0, the plugin uses the native executable to generate declarations. With TypeScript 7.1 and later, it uses the JavaScript API by default and falls back to the native executable when [build](#build) is enabled.
 
 When unset, Rslib enables this option automatically when TypeScript 7+ is detected.
 
