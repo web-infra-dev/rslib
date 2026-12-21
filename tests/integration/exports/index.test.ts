@@ -417,6 +417,29 @@ describe('exports', () => {
     },
   );
 
+  test('should add import.types when only the ESM declarations are relocated', async () => {
+    const fixture = 'dts/matched';
+    await rslibBuild({
+      cwd: join(__dirname, fixture),
+      modifyConfig(config) {
+        const esm = config.lib!.find(({ format = 'esm' }) => format === 'esm')!;
+        esm.dts = { autoExtension: true, distPath: './dist/types/esm' };
+      },
+    });
+
+    const exports = readFixtureExports(fixture);
+    expect(Object.keys(exports['.'].import)).toEqual(['types', 'default']);
+    expect(exports).toEqual({
+      '.': {
+        import: {
+          types: './dist/types/esm/index.d.ts',
+          default: './dist/esm/index.js',
+        },
+        require: './dist/cjs/index.cjs',
+      },
+    });
+  });
+
   test('should not add types conditions when the declaration file matches a single format output', async () => {
     const fixturePath = join(__dirname, 'dts/module');
     await buildAndGetResults({ fixturePath });
@@ -426,30 +449,49 @@ describe('exports', () => {
     });
   });
 
-  test('should share one declaration file when the extensions do not match', async () => {
+  test('should use the CJS .d.ts file for the .cjs output', async () => {
     const fixturePath = join(__dirname, 'dts/shared');
     await buildAndGetResults({ fixturePath });
 
-    expect(readFixtureExports('dts/shared')).toEqual({
+    const exports = readFixtureExports('dts/shared');
+    expect(Object.keys(exports['.'].require)).toEqual(['types', 'default']);
+    expect(exports).toEqual({
       '.': {
-        types: './dist/esm/index.d.ts',
         import: './dist/esm/index.js',
-        require: './dist/cjs/index.cjs',
+        require: {
+          types: './dist/cjs/index.d.ts',
+          default: './dist/cjs/index.cjs',
+        },
       },
     });
   });
 
-  test('should share one declaration file for the main entry in bundleless mode', async () => {
+  test('should keep separate declarations for the main entry in bundleless mode', async () => {
     const fixturePath = join(__dirname, 'dts/bundleless');
     await buildAndGetResults({ fixturePath });
 
     expect(readFixtureExports('dts/bundleless')).toEqual({
       '.': {
-        types: './dist/esm/index.d.ts',
         import: './dist/esm/index.js',
-        require: './dist/cjs/index.cjs',
+        require: {
+          types: './dist/cjs/index.d.ts',
+          default: './dist/cjs/index.cjs',
+        },
       },
     });
+  });
+
+  test('should reject a require.types target outside the package', async () => {
+    const error = await expectBuildToFail(
+      rslibBuild({
+        cwd: join(__dirname, 'dts/shared'),
+        modifyConfig(config) {
+          const cjs = config.lib!.find((lib) => lib.format === 'cjs')!;
+          cjs.dts = { distPath: '../dist-types' };
+        },
+      }),
+    );
+    expect(error.message).toContain('the target "./../dist-types/index.d.ts"');
   });
 
   test('should add a types condition for declaration files in dts.distPath', async () => {

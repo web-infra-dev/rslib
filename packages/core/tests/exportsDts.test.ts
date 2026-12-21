@@ -210,7 +210,31 @@ describe('generateExports with declaration files', () => {
       options: {},
     }).exports;
 
-  it('should share the matched declaration even if the unused one is outside the package root', () => {
+  it('should keep separate declarations when .mjs has a .d.ts file', () => {
+    const exportsField = generate(
+      [createLibInfo('esm', 'esm', true), createLibInfo('cjs', 'cjs', true)],
+      {
+        esm: [
+          entry('dist/index.mjs', { file: 'types/index.d.ts', matched: false }),
+        ],
+        cjs: [
+          entry('dist/index.cjs', {
+            file: 'types/index.d.cts',
+            matched: false,
+          }),
+        ],
+      },
+    );
+
+    expect(exportsField).toEqual({
+      '.': {
+        import: { types: './types/index.d.ts', default: './dist/index.mjs' },
+        require: { types: './types/index.d.cts', default: './dist/index.cjs' },
+      },
+    });
+  });
+
+  it('should share a declaration when both formats use the same file', () => {
     const exportsField = generate(
       [createLibInfo('esm', 'esm', true), createLibInfo('cjs', 'cjs', true)],
       {
@@ -222,7 +246,7 @@ describe('generateExports with declaration files', () => {
         ],
         cjs: [
           entry('dist/cjs/index.cjs', {
-            file: '../types/index.d.ts',
+            file: 'dist/esm/index.d.ts',
             matched: false,
           }),
         ],
@@ -263,6 +287,24 @@ describe('generateExports with declaration files', () => {
         import: './dist/index.mjs',
         require: './dist/index.js',
       },
+    });
+  });
+
+  it('should share a matching CJS declaration when ESM emits none', () => {
+    const exportsField = generate(
+      [createLibInfo('esm', 'esm'), createLibInfo('cjs', 'cjs', true)],
+      {
+        esm: [entry('dist/index.mjs')],
+        cjs: [
+          entry('dist/index.js', { file: 'dist/index.d.ts', matched: true }),
+        ],
+      },
+    );
+
+    expect(exportsField['.']).toEqual({
+      types: './dist/index.d.ts',
+      import: './dist/index.mjs',
+      require: './dist/index.js',
     });
   });
 
