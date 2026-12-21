@@ -51,11 +51,6 @@ const MATCHED_DECLARATION_EXTENSIONS: Record<string, string> = {
 
 const DECLARATION_EXTENSIONS = ['.d.ts', '.d.mts', '.d.cts'];
 
-export function getDeclarationExtension(jsFile: string): string {
-  // Export generation only processes the JavaScript extensions listed above.
-  return MATCHED_DECLARATION_EXTENSIONS[path.extname(jsFile)]!;
-}
-
 export type DeclarationFile = {
   /** Path relative to the package root, using forward slashes. */
   file: string;
@@ -84,7 +79,8 @@ export function findDeclarationFile({
   dtsDistPath: string;
 }): DeclarationFile | undefined {
   const ext = path.extname(jsFile);
-  const matchedExt = getDeclarationExtension(jsFile);
+  // Callers only pass JavaScript outputs, whose extensions are all listed.
+  const matchedExt = MATCHED_DECLARATION_EXTENSIONS[ext]!;
 
   const jsPath = path.join(root, jsFile);
   const nextToOutput = path.resolve(dtsDistPath) === path.resolve(outputPath);

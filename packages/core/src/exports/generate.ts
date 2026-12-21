@@ -9,7 +9,7 @@ import type {
 } from '../types';
 import { normalizeSlash } from '../utils/helper';
 import { logger } from '../utils/logger';
-import { type DeclarationFile, getDeclarationExtension } from './dts';
+import type { DeclarationFile } from './dts';
 
 /**
  * Paths are relative to the package root, or absolute for different Windows
@@ -124,43 +124,42 @@ function getFormatSlots(slots: EntrySlots): FormatSlot[] {
   );
 }
 
-function buildFormatValue(slot: FormatSlot): string | Record<string, string> {
-  const { declaration, target } = slot;
+function buildFormatValue({
+  declaration,
+  target,
+}: FormatSlot): string | Record<string, string> {
+  // TypeScript checks conditions in order, so `types` must precede `default`.
   return declaration && !declaration.matched
     ? { types: `./${declaration.file}`, default: target }
     : target;
 }
 
+/**
+ * Add `types` only when TypeScript cannot resolve declarations from the
+ * JavaScript outputs. A top-level `types` condition takes precedence over
+ * both `import` and `require`, so only use it for a shared declaration.
+ */
 function buildJsValue({
   esm,
   cjs,
 }: EntrySlots): string | Record<string, ExportsValue> {
   if (!esm || !cjs) return buildFormatValue((esm ?? cjs)!);
 
-  // A top-level types condition would take precedence over both formats.
-  // Keep each declaration with its format when both use matching extensions.
-  if (
-    esm.declaration?.file.endsWith(getDeclarationExtension(esm.target)) &&
-    cjs.declaration?.file.endsWith(getDeclarationExtension(cjs.target)) &&
-    esm.declaration.file !== cjs.declaration.file
-  ) {
+  const esmTypes = esm.declaration?.file;
+  const cjsTypes = cjs.declaration?.file;
+  if (esmTypes && cjsTypes && esmTypes !== cjsTypes) {
     return {
       import: buildFormatValue(esm),
       require: buildFormatValue(cjs),
     };
   }
 
-  const sharedDeclaration =
-    [esm.declaration, cjs.declaration].find(
-      (declaration) => declaration?.matched,
-    ) ??
-    esm.declaration ??
-    cjs.declaration;
+  const sharedTypes =
+    esm.declaration?.matched && cjs.declaration?.matched
+      ? undefined
+      : (esmTypes ?? cjsTypes);
   return {
-    ...(sharedDeclaration &&
-    !(esm.declaration?.matched && cjs.declaration?.matched)
-      ? { types: `./${sharedDeclaration.file}` }
-      : {}),
+    ...(sharedTypes ? { types: `./${sharedTypes}` } : {}),
     import: esm.target,
     require: cjs.target,
   };
@@ -256,6 +255,8 @@ export function generateExports({
     },
   );
 
+  // Individual entries such as assets may have no declaration even when the
+  // lib emits declarations for its TypeScript entries.
   const libsWithoutDeclarations = preparedLibs.filter((lib) => {
     const jsEntries = lib.entries.filter((entry) => entry.js);
     return (
