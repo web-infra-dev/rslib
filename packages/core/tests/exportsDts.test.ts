@@ -179,12 +179,13 @@ describe('resolveDtsDistPath', () => {
 
 describe('generateExports with declaration files', () => {
   const createLibInfo = (
-    format: 'esm' | 'cjs',
-    dts: LibInfo['dts'],
+    id: string,
+    format: LibInfo['format'],
+    dts?: LibInfo['dts'],
   ): LibInfo => ({
-    id: format,
+    id,
     format,
-    dts,
+    dts: dts ?? false,
     bundle: true,
     config: {} as unknown as LibInfo['config'],
   });
@@ -194,7 +195,7 @@ describe('generateExports with declaration files', () => {
     declaration?: DeclarationFile,
   ): CollectedEntry => ({
     entryName: 'index',
-    js: { file: jsFile, name: path.basename(jsFile) },
+    js: { file: jsFile, name: jsFile.replace(/^dist\/(esm\/|cjs\/)?/, '') },
     declaration,
     sourceFiles: [],
   });
@@ -209,42 +210,98 @@ describe('generateExports with declaration files', () => {
       options: {},
     }).exports;
 
-  const generateDual = (esm: CollectedEntry, cjs: CollectedEntry) =>
-    generate(
-      [
-        createLibInfo('esm', Boolean(esm.declaration)),
-        createLibInfo('cjs', Boolean(cjs.declaration)),
-      ],
-      { esm: [esm], cjs: [cjs] },
-    )['.']!;
-
   it('should keep separate declarations when .mjs has a .d.ts file', () => {
-    const result = generateDual(
-      entry('dist/index.mjs', { file: 'types/index.d.ts', matched: false }),
-      entry('dist/index.cjs', { file: 'types/index.d.cts', matched: false }),
+    const exportsField = generate(
+      [createLibInfo('esm', 'esm', true), createLibInfo('cjs', 'cjs', true)],
+      {
+        esm: [
+          entry('dist/index.mjs', { file: 'types/index.d.ts', matched: false }),
+        ],
+        cjs: [
+          entry('dist/index.cjs', {
+            file: 'types/index.d.cts',
+            matched: false,
+          }),
+        ],
+      },
     );
 
-    expect(result).toEqual({
-      import: { types: './types/index.d.ts', default: './dist/index.mjs' },
-      require: { types: './types/index.d.cts', default: './dist/index.cjs' },
+    expect(exportsField).toEqual({
+      '.': {
+        import: { types: './types/index.d.ts', default: './dist/index.mjs' },
+        require: { types: './types/index.d.cts', default: './dist/index.cjs' },
+      },
     });
   });
 
-  const matched = { file: 'dist/index.d.ts', matched: true };
-  const unmatched = { file: 'dist/index.d.ts', matched: false };
-
-  it.each([
-    { source: 'ESM only', esm: unmatched, cjs: undefined },
-    { source: 'CJS only', esm: undefined, cjs: matched },
-    { source: 'both formats', esm: unmatched, cjs: matched },
-  ])('should share a single declaration from $source', ({ esm, cjs }) => {
-    const result = generateDual(
-      entry('dist/index.mjs', esm),
-      entry('dist/index.js', cjs),
+  it('should share a declaration when both formats use the same file', () => {
+    const exportsField = generate(
+      [createLibInfo('esm', 'esm', true), createLibInfo('cjs', 'cjs', true)],
+      {
+        esm: [
+          entry('dist/esm/index.js', {
+            file: 'dist/esm/index.d.ts',
+            matched: true,
+          }),
+        ],
+        cjs: [
+          entry('dist/cjs/index.cjs', {
+            file: 'dist/esm/index.d.ts',
+            matched: false,
+          }),
+        ],
+      },
     );
 
-    expect(Object.keys(result)).toEqual(['types', 'import', 'require']);
-    expect(result).toEqual({
+    expect(Object.keys(exportsField['.']!)).toEqual([
+      'types',
+      'import',
+      'require',
+    ]);
+    expect(exportsField).toEqual({
+      '.': {
+        types: './dist/esm/index.d.ts',
+        import: './dist/esm/index.js',
+        require: './dist/cjs/index.cjs',
+      },
+    });
+  });
+
+  it('should share the declaration file of the only lib that emits declaration files', () => {
+    expect(
+      generate(
+        [createLibInfo('esm', 'esm', true), createLibInfo('cjs', 'cjs')],
+        {
+          esm: [
+            entry('dist/index.mjs', {
+              file: 'dist/index.d.ts',
+              matched: false,
+            }),
+          ],
+          cjs: [entry('dist/index.js')],
+        },
+      ),
+    ).toEqual({
+      '.': {
+        types: './dist/index.d.ts',
+        import: './dist/index.mjs',
+        require: './dist/index.js',
+      },
+    });
+  });
+
+  it('should share a matching CJS declaration when ESM emits none', () => {
+    const exportsField = generate(
+      [createLibInfo('esm', 'esm'), createLibInfo('cjs', 'cjs', true)],
+      {
+        esm: [entry('dist/index.mjs')],
+        cjs: [
+          entry('dist/index.js', { file: 'dist/index.d.ts', matched: true }),
+        ],
+      },
+    );
+
+    expect(exportsField['.']).toEqual({
       types: './dist/index.d.ts',
       import: './dist/index.mjs',
       require: './dist/index.js',
@@ -253,7 +310,7 @@ describe('generateExports with declaration files', () => {
 
   it('should throw when a lib has no declaration file for any output', () => {
     expect(() =>
-      generate([createLibInfo('esm', true)], {
+      generate([createLibInfo('esm', 'esm', true)], {
         esm: [entry('dist/index.js')],
       }),
     ).toThrow(
@@ -261,22 +318,22 @@ describe('generateExports with declaration files', () => {
     );
   });
 
-  it.each([{ dts: false }, { dts: { abortOnError: false } }])(
-    'should allow missing declarations with dts set to $dts',
-    ({ dts }) => {
-      expect(
-        generate([createLibInfo('esm', dts)], {
-          esm: [entry('dist/index.js')],
-        }),
-      ).toEqual({ '.': './dist/index.js' });
-    },
-  );
+  it('should skip the types condition without declaration files when abortOnError is disabled', () => {
+    expect(
+      generate([createLibInfo('esm', 'esm', { abortOnError: false })], {
+        esm: [entry('dist/index.js')],
+      }),
+    ).toEqual({ '.': './dist/index.js' });
+  });
 
   it('should not add a types condition to subpaths without declaration files', () => {
     expect(
-      generate([createLibInfo('esm', true)], {
+      generate([createLibInfo('esm', 'esm', true)], {
         esm: [
-          entry('dist/index.js', matched),
+          entry('dist/index.js', {
+            file: 'dist/index.d.ts',
+            matched: true,
+          }),
           {
             entryName: 'assets/logo',
             js: { file: 'dist/assets/logo.js', name: 'assets/logo.js' },
@@ -288,5 +345,13 @@ describe('generateExports with declaration files', () => {
       '.': './dist/index.js',
       './assets/logo': './dist/assets/logo.js',
     });
+  });
+
+  it('should not check libs without declaration files', () => {
+    expect(
+      generate([createLibInfo('esm', 'esm')], {
+        esm: [entry('dist/index.js')],
+      }),
+    ).toEqual({ '.': './dist/index.js' });
   });
 });
