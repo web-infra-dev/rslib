@@ -210,29 +210,38 @@ describe('generateExports with declaration files', () => {
       options: {},
     }).exports;
 
-  it('should keep separate declarations when .mjs has a .d.ts file', () => {
-    const exportsField = generate(
-      [createLibInfo('esm', 'esm', true), createLibInfo('cjs', 'cjs', true)],
-      {
-        esm: [
-          entry('dist/index.mjs', { file: 'types/index.d.ts', matched: false }),
-        ],
-        cjs: [
-          entry('dist/index.cjs', {
-            file: 'types/index.d.cts',
-            matched: false,
-          }),
-        ],
-      },
-    );
+  it.each([
+    { dir: 'dist', matched: true },
+    { dir: 'types', matched: false },
+  ])(
+    'should emit types for both formats when .mjs has a .d.ts file in $dir',
+    ({ dir, matched }) => {
+      const exportsField = generate(
+        [createLibInfo('esm', 'esm', true), createLibInfo('cjs', 'cjs', true)],
+        {
+          esm: [
+            entry('dist/index.mjs', {
+              file: `${dir}/index.d.ts`,
+              matched: false,
+            }),
+          ],
+          cjs: [
+            entry('dist/index.cjs', { file: `${dir}/index.d.cts`, matched }),
+          ],
+        },
+      );
 
-    expect(exportsField).toEqual({
-      '.': {
-        import: { types: './types/index.d.ts', default: './dist/index.mjs' },
-        require: { types: './types/index.d.cts', default: './dist/index.cjs' },
-      },
-    });
-  });
+      expect(exportsField).toEqual({
+        '.': {
+          import: { types: `./${dir}/index.d.ts`, default: './dist/index.mjs' },
+          require: {
+            types: `./${dir}/index.d.cts`,
+            default: './dist/index.cjs',
+          },
+        },
+      });
+    },
+  );
 
   it('should share a declaration when both formats use the same file', () => {
     const exportsField = generate(

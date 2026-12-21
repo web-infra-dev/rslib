@@ -124,45 +124,41 @@ function getFormatSlots(slots: EntrySlots): FormatSlot[] {
   );
 }
 
-function buildFormatValue({
-  declaration,
-  target,
-}: FormatSlot): string | Record<string, string> {
+function withTypes(target: string, declaration: DeclarationFile) {
   // TypeScript checks conditions in order, so `types` must precede `default`.
-  return declaration && !declaration.matched
-    ? { types: `./${declaration.file}`, default: target }
-    : target;
+  return { types: `./${declaration.file}`, default: target };
 }
 
 /**
- * Add `types` only when TypeScript cannot resolve declarations from the
- * JavaScript outputs. A top-level `types` condition takes precedence over
- * both `import` and `require`, so only use it for a shared declaration.
+ * For separate declarations, omit `types` only when TypeScript can resolve
+ * both from their JavaScript outputs.
  */
 function buildJsValue({
   esm,
   cjs,
 }: EntrySlots): string | Record<string, ExportsValue> {
-  if (!esm || !cjs) return buildFormatValue((esm ?? cjs)!);
+  if (!esm || !cjs) {
+    const { target, declaration } = (esm ?? cjs)!;
+    return declaration && !declaration.matched
+      ? withTypes(target, declaration)
+      : target;
+  }
 
-  const esmTypes = esm.declaration?.file;
-  const cjsTypes = cjs.declaration?.file;
-  if (esmTypes && cjsTypes && esmTypes !== cjsTypes) {
+  const targets = { import: esm.target, require: cjs.target };
+  const esmTypes = esm.declaration;
+  const cjsTypes = cjs.declaration;
+  if (esmTypes?.matched && cjsTypes?.matched) return targets;
+
+  if (esmTypes && cjsTypes && esmTypes.file !== cjsTypes.file) {
     return {
-      import: buildFormatValue(esm),
-      require: buildFormatValue(cjs),
+      import: withTypes(esm.target, esmTypes),
+      require: withTypes(cjs.target, cjsTypes),
     };
   }
 
-  const sharedTypes =
-    esm.declaration?.matched && cjs.declaration?.matched
-      ? undefined
-      : (esmTypes ?? cjsTypes);
-  return {
-    ...(sharedTypes ? { types: `./${sharedTypes}` } : {}),
-    import: esm.target,
-    require: cjs.target,
-  };
+  // A top-level `types` condition takes precedence over both formats.
+  const sharedTypes = esmTypes ?? cjsTypes;
+  return sharedTypes ? { types: `./${sharedTypes.file}`, ...targets } : targets;
 }
 
 function getSourceFile(subpath: string, slots: EntrySlots): string {
