@@ -1,8 +1,13 @@
-import { createRslib, mergeRslibConfig } from '@rslib/core';
+import { createRslib, mergeRslibConfig, type RslibConfig } from '@rslib/core';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, describe, expect, test } from '@rstest/core';
-import { buildAndGetResults, expectBuildToFail, rslibBuild } from 'test-helper';
+import {
+  buildAndGetResults,
+  expectBuildToFail,
+  proxyConsole,
+  rslibBuild,
+} from 'test-helper';
 
 const fixtures = [
   'dual-format',
@@ -478,6 +483,114 @@ describe('exports', () => {
           default: './dist/cjs/index.cjs',
         },
       },
+    });
+  });
+
+  describe('dts.autoExtension warning', () => {
+    const fixture = 'dts/shared';
+    const cwd = join(__dirname, fixture);
+    const pkg = join(cwd, 'package.json');
+    const original = packageJsonContents.get(fixture)!;
+
+    const buildAndGetWarnings = async (
+      modifyConfig: (config: RslibConfig) => void,
+      type = 'module',
+    ) => {
+      const { logs, restore } = proxyConsole('warn');
+      try {
+        if (type !== 'module') {
+          writeFileSync(pkg, JSON.stringify({ ...JSON.parse(original), type }));
+        }
+        await rslibBuild({ cwd, modifyConfig });
+        return logs.filter((log) => log.includes('dts.autoExtension'));
+      } finally {
+        restore();
+        writeFileSync(pkg, original);
+      }
+    };
+
+    test.each([
+      { type: 'module', format: 'cjs', condition: 'default' },
+      { type: 'commonjs', format: 'esm', condition: 'default' },
+      { type: 'module', format: 'cjs', condition: 'require' },
+      { type: 'commonjs', format: 'esm', condition: 'import' },
+    ])(
+      'should warn once for mismatched $format declarations under "$condition"',
+      async ({ type, format, condition }) => {
+        const warnings = await buildAndGetWarnings((config) => {
+          if (condition === 'default') {
+            config.lib = config.lib!.filter(
+              (lib) => (lib.format ?? 'esm') === format,
+            );
+          }
+          config.source!.entry = {
+            index: '../../__fixtures__/src/index.ts',
+            'utils/numbers': '../../__fixtures__/src/utils/numbers.ts',
+          };
+        }, type);
+        const base = `./dist/${format}/index`;
+        expect(warnings).toHaveLength(1);
+        expect(warnings[0]).toContain(`"${condition}"`);
+        expect(warnings[0]).toContain(`${base}.d.ts`);
+        expect(warnings[0]).toContain(
+          `${base}.${format === 'esm' ? 'mjs' : 'cjs'}`,
+        );
+      },
+    );
+
+    test('should check shared declarations in publishConfig.exports', async () => {
+      const warnings = await buildAndGetWarnings((config) => {
+        config.exports = {
+          source: true,
+          // The fixture's shared source lives outside the package.
+          custom: (field, { isPublishConfig }) =>
+            isPublishConfig ? field : { '.': './src/index.ts' },
+        };
+        const [esm, cjs] = config.lib!;
+        esm!.dts = { autoExtension: true };
+        cjs!.dts = false;
+      });
+      expect(warnings).toHaveLength(1);
+      expect(warnings[0]).toContain('"require"');
+      expect(warnings[0]).toContain('./dist/esm/index.d.ts');
+    });
+
+    test('should allow .d.ts for .mjs in a module package', async () => {
+      const warnings = await buildAndGetWarnings((config) => {
+        const [esm, cjs] = config.lib!;
+        esm!.autoExtension = false;
+        esm!.output!.filename = { js: '[name].mjs' };
+        cjs!.dts = { autoExtension: true };
+      });
+      expect(warnings).toEqual([]);
+    });
+
+    test('should respect a nested package.json for .d.ts files', async () => {
+      const warnings = await buildAndGetWarnings((config) => {
+        const [, cjs] = config.lib!;
+        cjs!.output!.copy = [
+          {
+            from: 'package.json',
+            to: 'package.json',
+            transform: () => '{"type":"commonjs"}',
+          },
+        ];
+      });
+      expect(warnings).toEqual([]);
+    });
+
+    test('should skip declarations supplied by exports.custom', async () => {
+      const warnings = await buildAndGetWarnings((config) => {
+        config.exports = {
+          custom: {
+            '.': {
+              types: './types/index.d.ts',
+              default: './dist/cjs/index.cjs',
+            },
+          },
+        };
+      });
+      expect(warnings).toEqual([]);
     });
   });
 

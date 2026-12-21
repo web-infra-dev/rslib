@@ -5,6 +5,7 @@ import { isCssFile } from '../css/utils';
 import { isJavaScriptOutputFile } from '../exe/utils';
 import type {
   ExportsField,
+  ExportsValue,
   ExportsOptions,
   ExportsCustomContext,
   PkgJson,
@@ -12,7 +13,7 @@ import type {
   RsbuildConfigWithLibInfo,
 } from '../types';
 import { logger } from '../utils/logger';
-import { normalizeSlash } from '../utils/helper';
+import { normalizeSlash, readPackageJson } from '../utils/helper';
 import { findDeclarationFile, resolveDtsDistPath } from './dts';
 import {
   type CollectedEntry,
@@ -40,6 +41,26 @@ async function customizeExports(
         : { ...result, ...item };
   }
   return result;
+}
+
+function createFormatResolver(root: string, pkg: PkgJson) {
+  // .js and .d.ts inherit the type of the nearest package.json.
+  const esmDirs = new Map([['.', pkg.type === 'module']]);
+  const isEsmDir = (dir: string): boolean => {
+    const cached = esmDirs.get(dir);
+    if (cached !== undefined) return cached;
+    const absDir = path.join(root, dir);
+    const esm = fs.existsSync(path.join(absDir, 'package.json'))
+      ? readPackageJson(absDir)?.type === 'module'
+      : isEsmDir(path.posix.dirname(dir));
+    esmDirs.set(dir, esm);
+    return esm;
+  };
+  return (file: string) => {
+    if (file.endsWith('.mjs') || file.endsWith('.d.mts')) return 'ESM';
+    if (file.endsWith('.cjs') || file.endsWith('.d.cts')) return 'CommonJS';
+    return isEsmDir(path.posix.dirname(file)) ? 'ESM' : 'CommonJS';
+  };
 }
 
 export const ExportsPlugin = ({
@@ -120,6 +141,69 @@ export const ExportsPlugin = ({
     return entries;
   };
 
+  const warnDeclarationMismatch = (
+    exportEntries: [string, ExportsValue][],
+    pkg: PkgJson,
+    collected: Map<string, CollectedEntry[]>,
+  ) => {
+    const libs = libInfos.filter(
+      ({ format }) => format === 'esm' || format === 'cjs',
+    );
+    if (!libs.some(({ dts }) => dts)) return;
+
+    // A lib without dts can still share another lib's declaration.
+    const libsToCheck = libs.filter(
+      ({ dts }) => typeof dts !== 'object' || !dts.autoExtension,
+    );
+    if (!libsToCheck.length) return;
+
+    // A custom export or a source condition can point outside the build outputs.
+    const collectPaths = (libs: typeof libInfos, key: 'js' | 'declaration') => {
+      const files = new Set<string>();
+      for (const { id } of libs) {
+        for (const entry of collected.get(id)!) {
+          if (entry[key]) files.add(`./${entry[key].file}`);
+        }
+      }
+      return files;
+    };
+    const { custom, source } = options;
+    const mixedAutoExtension = libsToCheck.length !== libs.length;
+    let outputs: Set<string> | undefined;
+    let declarations: Set<string> | undefined;
+
+    const getFormat = createFormatResolver(root, pkg);
+    for (const [subpath, value] of exportEntries) {
+      if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+      for (const condition of ['default', 'import', 'require']) {
+        const target = value[condition];
+        if (!target || Array.isArray(target)) continue;
+        const js = typeof target === 'string' ? target : target.default;
+        const types =
+          value.types ??
+          (typeof target === 'string' ? undefined : target.types);
+        if (typeof types !== 'string' || typeof js !== 'string') continue;
+
+        if (mixedAutoExtension || custom || source === condition) {
+          outputs ??= collectPaths(libsToCheck, 'js');
+          if (!outputs.has(js)) continue;
+        }
+        if (custom || source === 'types') {
+          declarations ??= collectPaths(libs, 'declaration');
+          if (!declarations.has(types)) continue;
+        }
+
+        const jsFormat = getFormat(js);
+        const dtsFormat = getFormat(types);
+        if (jsFormat === dtsFormat) continue;
+        logger.warn(
+          `The "${condition}" condition of "${subpath}" exports "${js}" (${jsFormat}), but TypeScript treats "${types}" as ${dtsFormat}. Enable "dts.autoExtension" to emit matching declarations.`,
+        );
+        return;
+      }
+    }
+  };
+
   const writeExports = async (
     stats: Rspack.Stats | Rspack.MultiStats,
     getTsconfigPath: (environment: string) => string | undefined,
@@ -174,12 +258,21 @@ export const ExportsPlugin = ({
     }
 
     // Both customizations may share references. Validate the final values.
-    for (const field of [exports, publishExports]) {
+    const exportEntries = Object.entries(exports);
+    const publishExportEntries =
+      publishExports && Object.entries(publishExports);
+    for (const field of [exportEntries, publishExportEntries]) {
       if (!field) continue;
-      for (const [subpath, value] of Object.entries(field)) {
+      for (const [subpath, value] of field) {
         validateExportTarget(subpath, value);
       }
     }
+
+    warnDeclarationMismatch(
+      publishExportEntries ?? exportEntries,
+      pkg,
+      collected,
+    );
 
     const text = stringifyPackageJson(content, originalText);
     if (text === originalText) return;
