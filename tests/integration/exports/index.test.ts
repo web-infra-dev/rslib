@@ -640,4 +640,27 @@ describe('exports', () => {
       },
     });
   });
+
+  test.each(['default', 'import', 'require'])(
+    'should reject a source condition conflicting with the build output (%s)',
+    async (source) => {
+      const fixture = 'source';
+      const cwd = join(__dirname, fixture);
+      const pkg = join(cwd, 'package.json');
+      const original = packageJsonContents.get(fixture)!;
+      writeFileSync(pkg, original);
+
+      const error = await expectBuildToFail(
+        rslibBuild({
+          cwd,
+          modifyConfig(config) {
+            config.exports = { source };
+          },
+        }),
+      );
+
+      expect(error.message).toContain(`"exports.source" condition "${source}"`);
+      expect(readFileSync(pkg, 'utf8')).toBe(original);
+    },
+  );
 });

@@ -312,6 +312,37 @@ describe('generateExports with source', () => {
     });
   });
 
+  it('should reject the default source condition for a single output', () => {
+    expect(() =>
+      generate(
+        [createLibInfo('esm', 'esm')],
+        {
+          esm: [
+            entry('index', 'dist/index.js', { sourceFiles: ['src/index.ts'] }),
+          ],
+        },
+        { source: 'default' },
+      ),
+    ).toThrow('"exports.source" condition "default"');
+  });
+
+  it('should reject a source condition conflicting with generated types', () => {
+    expect(() =>
+      generate(
+        [createLibInfo('esm', 'esm', { dts: true })],
+        {
+          esm: [
+            entry('index', 'dist/index.js', {
+              sourceFiles: ['src/index.ts'],
+              declaration: { file: 'dist/types/index.d.ts', matched: false },
+            }),
+          ],
+        },
+        { source: 'types' },
+      ),
+    ).toThrow('"exports.source" condition "types"');
+  });
+
   it.each(['0', '1.5', '4294967294'])(
     'should reject a numeric source condition (%s)',
     (source) => {

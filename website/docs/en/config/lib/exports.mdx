@@ -136,6 +136,8 @@ When `source` is set to a string, a condition named after the string and pointin
 }
 ```
 
+The condition cannot be `default` or conflict with a generated condition for any JavaScript subpath, such as `import`, `require` or `types`.
+
 :::note About `publishConfig.exports`
 
 - When `source` is `true`, Rslib generates `publishConfig.exports` on every build and keeps other fields in `publishConfig`, such as `access`.
