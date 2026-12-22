@@ -1,5 +1,6 @@
-import { describe, expect, test } from '@rstest/core';
-import { join } from 'node:path';
+import { createRslib, type Rspack } from '@rslib/core';
+import { describe, expect, onTestFinished, test } from '@rstest/core';
+import { join, normalize } from 'node:path';
 import { buildAndGetResults, queryContent } from 'test-helper';
 
 describe('outBase', async () => {
@@ -65,4 +66,54 @@ describe('outBase', async () => {
       ]
     `);
   });
+
+  test.each([
+    { root: 'dist', outBase: 'src/utils', watchSrc: false },
+    { root: 'dist', watchSrc: true },
+    { root: 'src/build', watchSrc: false },
+    { root: '.', js: 'dist', watchSrc: true },
+    { root: '.', js: 'src/build', watchSrc: false },
+    {
+      root: 'dist',
+      filename: () => '../src/build/[name].js',
+      watchSrc: false,
+    },
+  ])(
+    'watch src=$watchSrc with outBase=$outBase, root=$root, js=$js',
+    async ({ outBase, root, js, filename, watchSrc }) => {
+      const cwd = join(__dirname, 'nested-dir');
+      let watched: string[] = [];
+      const capture = (compiler: Rspack.Compiler) => {
+        // Inspect watch dependencies without writing into the fixture.
+        compiler.hooks.shouldEmit.tap('test:watch', (compilation) => {
+          watched = [
+            ...compilation.contextDependencies,
+            ...compilation.missingDependencies,
+          ].map(normalize);
+          return false;
+        });
+      };
+      const rslib = await createRslib({
+        cwd,
+        config: {
+          lib: [{ bundle: false, outBase }],
+          source: { entry: { index: ['src/**', 'dist/generated/**/*.js'] } },
+          output: {
+            cleanDistPath: false,
+            distPath: { root, js },
+            filename: { js: filename },
+          },
+          tools: { rspack: { plugins: [capture] } },
+          logLevel: 'silent',
+        },
+      });
+      const result = await rslib.build({ watch: true });
+      onTestFinished(() => result.close());
+      await expect.poll(() => watched).toContain(join(cwd, 'src/utils'));
+      expect(watched.includes(join(cwd, 'src'))).toBe(watchSrc);
+      expect(watched.includes(join(cwd, 'dist/generated'))).toBe(
+        root !== 'dist',
+      );
+    },
+  );
 });

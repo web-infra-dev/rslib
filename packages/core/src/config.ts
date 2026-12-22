@@ -1067,7 +1067,11 @@ const composeEntryConfig = async (
   root: string,
   cssModulesAuto: CssLoaderOptionsAuto,
   userOutBase?: string,
-): Promise<{ entryConfig: EnvironmentConfig; outBase: string | null }> => {
+): Promise<{
+  entryConfig: EnvironmentConfig;
+  outBase: string | null;
+  watchEntries?: RsbuildConfigEntry;
+}> => {
   let entries = rawEntry;
 
   if (!entries) {
@@ -1267,6 +1271,8 @@ const composeEntryConfig = async (
   return {
     entryConfig,
     outBase,
+    // Entries outside an explicit outBase can emit files outside the output directory.
+    watchEntries: userOutBase === undefined ? entries : undefined,
   };
 };
 
@@ -1827,7 +1833,7 @@ async function composeLibRsbuildConfig(
     format,
     wasmConfig: config.wasm,
   });
-  const { entryConfig, outBase } = await composeEntryConfig(
+  const { entryConfig, outBase, watchEntries } = await composeEntryConfig(
     config.source?.entry,
     config.bundle,
     root,
@@ -1879,7 +1885,7 @@ async function composeLibRsbuildConfig(
   const chunkAssetConfig = composeChunkAssetConfig({
     format,
     enabledShims,
-    contextToWatch: outBase,
+    contextToWatch: outBase ? { root, outBase, entries: watchEntries } : null,
   });
   const dtsConfig = await composeDtsConfig(config, format, dtsExtension);
   const minifyConfig = composeMinifyConfig(config);

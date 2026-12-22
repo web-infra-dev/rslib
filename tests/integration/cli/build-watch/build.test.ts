@@ -1,5 +1,6 @@
 import { describe, expect, onTestFinished, test } from '@rstest/core';
 import fse from 'fs-extra';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { stripVTControlCharacters as stripAnsi } from 'node:util';
 import {
@@ -155,5 +156,53 @@ export default defineConfig({
     onTestFinished(() => {
       child.kill();
     });
+  });
+
+  async function watchBundlelessEntries({ symlink = false } = {}) {
+    const cwd = await fse.mkdtemp(path.join(tmpdir(), 'rslib-watch-'));
+    const file = (name: string) => path.join(cwd, name);
+    await fse.outputJson(file('package.json'), { type: 'module' });
+    await fse.outputFile(
+      file(symlink ? 'shared/index.ts' : 'src/utils/index.ts'),
+      'export const initial = 1',
+    );
+    if (symlink) {
+      await fse.ensureSymlink(file('shared'), file('src/utils'), 'junction');
+    }
+    await fse.outputFile(
+      file('rslib.config.mjs'),
+      `export default {
+        lib: [{ bundle: false }],
+        source: { entry: { index: ['src/**/*.ts', 'generated/**/*.ts'] } },
+      };`,
+    );
+
+    const { child } = runCli('build --watch', { cwd });
+    onTestFinished(async () => {
+      child.kill();
+      await fse.remove(cwd);
+    });
+
+    // All initial entries are under src/utils, so it becomes the inferred outBase.
+    await expectFileWithContent(file('dist/index.js'), 'initial');
+    return file;
+  }
+
+  test('keeps watching a symlinked outBase when its parent is watched', async () => {
+    const file = await watchBundlelessEntries({ symlink: true });
+    await fse.outputFile(file('shared/extra.ts'), 'export const extra = 1');
+    await expectFileWithContent(file('dist/extra.js'), 'extra');
+  });
+
+  test('discovers new entries outside the initial outBase', async () => {
+    const file = await watchBundlelessEntries();
+    await fse.outputFile(file('src/ui/button.ts'), 'export const button = 1');
+    await expectFileWithContent(file('dist/ui/button.js'), 'button');
+
+    await fse.outputFile(
+      file('generated/client.ts'),
+      'export const client = 1',
+    );
+    await expectFileWithContent(file('dist/generated/client.js'), 'client');
   });
 });

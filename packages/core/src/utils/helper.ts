@@ -119,6 +119,27 @@ export function ensureAbsolutePath(base: string, filepath: string): string {
   return isAbsolute(filepath) ? filepath : join(base, filepath);
 }
 
+/**
+ * Check whether a path is the directory itself or one of its descendants.
+ *
+ * @param filePath The absolute path to check.
+ * @param directory The absolute path of the directory.
+ * @example
+ * isPathInDirectory('/project/src/index.ts', '/project/src');
+ * // => true
+ */
+export const isPathInDirectory = (
+  filePath: string,
+  directory: string,
+): boolean => {
+  const relativePath = path.relative(directory, filePath);
+  return (
+    relativePath !== '..' &&
+    !relativePath.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(relativePath)
+  );
+};
+
 export const readPackageJson = (rootPath: string): undefined | PkgJson => {
   const pkgJsonPath = path.join(rootPath, './package.json');
 
