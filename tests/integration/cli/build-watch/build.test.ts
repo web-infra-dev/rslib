@@ -1,6 +1,5 @@
 import { describe, expect, onTestFinished, test } from '@rstest/core';
 import fse from 'fs-extra';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { stripVTControlCharacters as stripAnsi } from 'node:util';
 import {
@@ -159,8 +158,8 @@ export default defineConfig({
   });
 
   async function watchBundlelessEntries({ symlink = false } = {}) {
-    const cwd = await fse.mkdtemp(path.join(tmpdir(), 'rslib-watch-'));
-    const file = (name: string) => path.join(cwd, name);
+    const root = await fse.mkdtemp(path.join(__dirname, 'test-temp-watch-'));
+    const file = (name: string) => path.join(root, name);
     await fse.outputJson(file('package.json'), { type: 'module' });
     await fse.outputFile(
       file(symlink ? 'shared/index.ts' : 'src/utils/index.ts'),
@@ -177,10 +176,12 @@ export default defineConfig({
       };`,
     );
 
-    const { child } = runCli('build --watch', { cwd });
+    const { child } = runCli(`build --watch --root ${path.basename(root)}`, {
+      cwd: __dirname,
+    });
     onTestFinished(async () => {
       child.kill();
-      await fse.remove(cwd);
+      await fse.remove(root);
     });
 
     // All initial entries are under src/utils, so it becomes the inferred outBase.
