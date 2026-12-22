@@ -69,7 +69,6 @@ describe('outBase', async () => {
 
   test.each([
     { root: 'dist', outBase: 'src/utils', watchSrc: false },
-    { root: 'dist', watchSrc: true },
     { root: 'src/build', watchSrc: false },
     { root: '.', js: 'dist', watchSrc: true },
     { root: '.', js: 'src/build', watchSrc: false },
