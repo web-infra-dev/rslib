@@ -74,17 +74,18 @@ export default defineConfig({
 
 describe('build --watch should handle add / change / unlink', async () => {
   test('basic', async () => {
-    const tempSrcPath = path.join(__dirname, 'test-temp-src');
+    const tempDir = path.join(__dirname, 'test-temp-entries');
+    const tempSrcPath = path.join(tempDir, 'src/utils');
     const tempConfigFile = path.join(__dirname, 'test-temp-rslib.config.mjs');
-    await fse.remove(tempSrcPath);
+    await fse.remove(tempDir);
     await fse.remove(path.join(__dirname, 'dist'));
     await fse.remove(tempConfigFile);
 
-    await fse.copy(path.join(__dirname, 'src'), path.resolve(tempSrcPath));
+    await fse.copy(path.join(__dirname, 'src'), tempSrcPath);
     fse.outputFileSync(
       tempConfigFile,
       `import { defineConfig } from '@rslib/core';
-import { generateBundleEsmConfig, generateBundleCjsConfig } from 'test-helper';
+import { generateBundleEsmConfig } from 'test-helper';
 
 export default defineConfig({
   lib: [
@@ -94,7 +95,7 @@ export default defineConfig({
   ],
   source: {
     entry: {
-      index: ['./test-temp-src/**'],
+      index: ['./test-temp-entries/src/**', './test-temp-entries/generated/**'],
     },
   },
   performance: {
@@ -107,12 +108,16 @@ export default defineConfig({
     const srcIndexFile = path.join(tempSrcPath, 'index.ts');
     const srcFooFile = path.join(tempSrcPath, 'foo.ts');
     const srcFoo2File = path.join(tempSrcPath, 'foo2.ts');
-    const distIndexFile = path.join(__dirname, 'dist/esm/index.js');
-    const distFooFile = path.join(__dirname, 'dist/esm/foo.js');
-    const distFoo2File = path.join(__dirname, 'dist/esm/foo2.js');
+    const distPath = path.join(__dirname, 'dist/esm');
+    const distIndexFile = path.join(distPath, 'index.js');
+    const distFooFile = path.join(distPath, 'foo.js');
+    const distFoo2File = path.join(distPath, 'foo2.js');
 
     const { child } = runCli(`build --watch -c ${tempConfigFile}`, {
       cwd: __dirname,
+    });
+    onTestFinished(() => {
+      child.kill();
     });
     await expectFileWithContent(distIndexFile, 'index');
 
@@ -152,8 +157,20 @@ export default defineConfig({
       "
     `);
 
-    onTestFinished(() => {
-      child.kill();
-    });
+    // New entries outside the initial outBase (src/utils).
+    await fse.outputFile(
+      path.join(tempDir, 'src/ui/button.ts'),
+      'export const button = 1',
+    );
+    await expectFileWithContent(path.join(distPath, 'ui/button.js'), 'button');
+
+    await fse.outputFile(
+      path.join(tempDir, 'generated/client.ts'),
+      'export const client = 1',
+    );
+    await expectFileWithContent(
+      path.join(distPath, 'generated/client.js'),
+      'client',
+    );
   });
 });

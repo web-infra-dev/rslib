@@ -2,12 +2,12 @@ import { type Rspack, rspack } from '@rsbuild/core';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import type { RspackResolver } from '../types';
+import { isPathInDirectory } from '../utils/helper';
 import { isWasmInlineRequest } from './inline';
 import {
   computeBundlelessJsEmitPath,
   computeWasmEmitPath,
   computeWasmRequest,
-  isPathInDirectory,
 } from './path_utils';
 
 const PLUGIN_NAME = 'RslibWasmPreservePlugin';
