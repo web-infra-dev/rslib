@@ -641,14 +641,18 @@ describe('exports', () => {
     });
   });
 
-  test.each(['default', 'import', 'require'])(
-    'should reject a source condition conflicting with the build output (%s)',
-    async (source) => {
-      const fixture = 'source';
+  test.each([
+    { fixture: 'source', source: 'default' },
+    { fixture: 'source', source: 'import' },
+    { fixture: 'source', source: 'require' },
+    // Both import and require have a nested types condition.
+    { fixture: 'dts/shared', source: 'types' },
+  ])(
+    'should reject a source condition conflicting with the build output ($source)',
+    async ({ fixture, source }) => {
       const cwd = join(__dirname, fixture);
       const pkg = join(cwd, 'package.json');
-      const original = packageJsonContents.get(fixture)!;
-      writeFileSync(pkg, original);
+      const original = readFileSync(pkg, 'utf8');
 
       const error = await expectBuildToFail(
         rslibBuild({

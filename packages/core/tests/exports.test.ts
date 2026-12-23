@@ -296,34 +296,42 @@ describe('generateExports with CSS', () => {
 describe('generateExports with source', () => {
   const libInfos = [createLibInfo('esm', 'esm'), createLibInfo('cjs', 'cjs')];
 
-  it('should wrap a single output with a source condition', () => {
-    expect(
-      generate(
-        [createLibInfo('esm', 'esm')],
-        {
-          esm: [
-            entry('index', 'dist/index.js', { sourceFiles: ['src/index.ts'] }),
-          ],
-        },
-        { source: '@acme/source' },
-      ).exports,
-    ).toEqual({
-      '.': { '@acme/source': './src/index.ts', default: './dist/index.js' },
-    });
-  });
+  const generateSingleOutput = (source: string) =>
+    generate(
+      [createLibInfo('esm', 'esm')],
+      {
+        esm: [
+          entry('index', 'dist/index.js', { sourceFiles: ['src/index.ts'] }),
+        ],
+      },
+      { source },
+    ).exports;
+
+  it.each(['@acme/source', 'import', 'require', 'types', '01', '4294967295'])(
+    'should put the source condition (%s) before default for a single output',
+    (source) => {
+      const target = generateSingleOutput(source)['.']!;
+      expect(Object.keys(target)).toEqual([source, 'default']);
+      expect(target).toEqual({
+        [source]: './src/index.ts',
+        default: './dist/index.js',
+      });
+    },
+  );
+
+  it.each(['0', '1.5', '4294967294'])(
+    'should reject a numeric source condition (%s)',
+    (source) => {
+      expect(() => generateSingleOutput(source)).toThrow(
+        '"exports.source" cannot be a numeric condition',
+      );
+    },
+  );
 
   it('should reject the default source condition for a single output', () => {
-    expect(() =>
-      generate(
-        [createLibInfo('esm', 'esm')],
-        {
-          esm: [
-            entry('index', 'dist/index.js', { sourceFiles: ['src/index.ts'] }),
-          ],
-        },
-        { source: 'default' },
-      ),
-    ).toThrow('"exports.source" condition "default"');
+    expect(() => generateSingleOutput('default')).toThrow(
+      '"exports.source" condition "default"',
+    );
   });
 
   it('should reject a source condition conflicting with generated types', () => {
@@ -342,46 +350,6 @@ describe('generateExports with source', () => {
       ),
     ).toThrow('"exports.source" condition "types"');
   });
-
-  it.each(['0', '1.5', '4294967294'])(
-    'should reject a numeric source condition (%s)',
-    (source) => {
-      expect(() =>
-        generate(
-          [createLibInfo('esm', 'esm')],
-          {
-            esm: [
-              entry('index', 'dist/index.js', {
-                sourceFiles: ['src/index.ts'],
-              }),
-            ],
-          },
-          { source },
-        ),
-      ).toThrow('"exports.source" cannot be a numeric condition');
-    },
-  );
-
-  it.each(['01', '4294967295'])(
-    'should allow a condition accepted by the Node.js resolver (%s)',
-    (source) => {
-      expect(
-        generate(
-          [createLibInfo('esm', 'esm')],
-          {
-            esm: [
-              entry('index', 'dist/index.js', {
-                sourceFiles: ['src/index.ts'],
-              }),
-            ],
-          },
-          { source },
-        ).exports,
-      ).toEqual({
-        '.': { [source]: './src/index.ts', default: './dist/index.js' },
-      });
-    },
-  );
 
   it('should allow a numeric source condition when only CSS is exported', () => {
     expect(
