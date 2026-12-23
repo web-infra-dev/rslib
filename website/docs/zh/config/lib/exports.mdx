@@ -136,7 +136,7 @@ export default defineConfig({
 }
 ```
 
-该条件不能为 `default`，也不能与任何 JS 子路径中生成的条件（如 `import`、`require` 或 `types`）冲突。
+此外，源码条件不能为 `default`，也不能与当前构建产物的导出条件（如 `import`、`require` 或 `types`）冲突。
 
 :::note 关于 `publishConfig.exports`
 

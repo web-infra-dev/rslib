@@ -183,15 +183,20 @@ function getSourceFile(subpath: string, slots: EntrySlots): string {
   return [...sourceFiles][0]!;
 }
 
+// A source condition can also shadow nested conditions such as `import.types`.
+function hasCondition(value: ExportsValue, condition: string): boolean {
+  if (value === null || typeof value === 'string') return false;
+  return Object.entries(value).some(
+    ([key, target]) => key === condition || hasCondition(target, condition),
+  );
+}
+
 function addSourceCondition(
   value: string | Record<string, ExportsValue>,
   condition: string,
   sourceFile: string,
 ): Record<string, ExportsValue> {
-  if (
-    condition === 'default' ||
-    (typeof value !== 'string' && Object.hasOwn(value, condition))
-  ) {
+  if (condition === 'default' || hasCondition(value, condition)) {
     throw new Error(
       `Failed to generate the "exports" field because the "exports.source" condition "${condition}" conflicts with the build output conditions. Use a different condition, such as "source".`,
     );
@@ -380,15 +385,6 @@ export function generateExports({
     );
 
   const { source } = options;
-  const outputExports = buildExports((_, slots) => buildJsValue(slots), true);
-  if (source === true) {
-    // Source files import their own styles, so only JavaScript subpaths point
-    // to source files, and the outputs are published instead.
-    return {
-      exports: buildExports(getSourceFile, false),
-      publishExports: outputExports,
-    };
-  }
   if (typeof source === 'string' && jsSubpaths.length > 0) {
     // Match the Node.js package exports resolver's numeric key check.
     const numericKey = Number(source);
@@ -411,6 +407,16 @@ export function generateExports({
           ),
         true,
       ),
+    };
+  }
+
+  const outputExports = buildExports((_, slots) => buildJsValue(slots), true);
+  if (source === true) {
+    // Source files import their own styles, so only JavaScript subpaths point
+    // to source files, and the outputs are published instead.
+    return {
+      exports: buildExports(getSourceFile, false),
+      publishExports: outputExports,
     };
   }
   return { exports: outputExports };
