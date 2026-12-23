@@ -188,6 +188,14 @@ function addSourceCondition(
   condition: string,
   sourceFile: string,
 ): Record<string, ExportsValue> {
+  if (
+    condition === 'default' ||
+    (typeof value !== 'string' && Object.hasOwn(value, condition))
+  ) {
+    throw new Error(
+      `Failed to generate the "exports" field because the "exports.source" condition "${condition}" conflicts with the build output conditions. Use a different condition, such as "source".`,
+    );
+  }
   return typeof value === 'string'
     ? { [condition]: sourceFile, default: value }
     : { [condition]: sourceFile, ...value };
