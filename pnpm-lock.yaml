@@ -373,9 +373,10 @@ snapshots:
 					"version": "7.8.0",
 				},
 				"@typescript/native": {
-					"specifier": "npm:typescript@^7.0.2",
-					"version": "7.0.2",
+					"specifier": "npm:typescript@^7.1.2",
+					"version": "7.1.2",
 				},
+				"@vue/content-mapper": "4.0.0-alpha.18",
 				"babel-plugin-polyfill-corejs3": {
 					"specifier": "^1.0.0",
 					"version": "1.0.0",
@@ -1094,6 +1095,14 @@ snapshots:
 		"tests/integration/dts-api-new/content-mapper": {},
 
 		"tests/integration/dts-api-new/text-imports": {},
+
+		"tests/integration/dts-api-new/vue": {
+			"devDependencies": {
+				"@vue/content-mapper": "catalog:",
+				"typescript": "catalog:",
+				"vue": "catalog:",
+			},
+		},
 
 		"tests/integration/dts-ts7-executable": {
 			"devDependencies": {
@@ -3139,6 +3148,32 @@ snapshots:
 			"dependencies": {
 				"@jsonjoy.com/buffers": "17.65.0",
 				"@jsonjoy.com/codegen": "17.65.0",
+			},
+		},
+
+		"@mdit-vue/plugin-component@4.0.0": {
+			"integrity": "sha512-AflqdSLBBWtDhgTuJTF9i+/xp2g95NXzOCC1LYmNa24PJn59csZyu1ZJx/QcTYUqF6PmDOHL0BkhFT0bjJPhTw==",
+			"engines": {"node": ">=20.19.0"},
+			"dependencies": {
+				"@mdit-vue/types": "4.0.0",
+				"markdown-it": "15.2.1",
+			},
+		},
+
+		"@mdit-vue/plugin-sfc@4.0.0": {
+			"integrity": "sha512-PolNeZ3zJLcVahGN3j/97kVv6I1M2yKx1HU6O31hPuBAKCEXJTXvE4UDkomv6jPVuOkvAemIDqNIscbN4Gn55Q==",
+			"engines": {"node": ">=20.19.0"},
+			"dependencies": {
+				"@mdit-vue/types": "4.0.0",
+				"markdown-it": "15.2.1",
+			},
+		},
+
+		"@mdit-vue/types@4.0.0": {
+			"integrity": "sha512-c8YYON97dW2WIE5zPwH5noB8a9JYsvktEZLy8G3nLcsDJTlnzVJ0Ux9VRNqkv8yEHN+iTLP53wuB+Vd79ntICw==",
+			"engines": {"node": ">=20.19.0"},
+			"dependencies": {
+				"markdown-it": "15.2.1",
 			},
 		},
 
@@ -7558,6 +7593,31 @@ snapshots:
 			},
 		},
 
+		"@vue/content-mapper@4.0.0-alpha.18": {
+			"integrity": "sha512-gWw9PZj+TMetMDEbVgRKecYbz8s7IuXhwkoSycMJEOVsrGsAeORJdanHBwnvGpnLouAs/JIRY9K3OYKlkPAn+g==",
+			"engines": {"node": "^20.19.0 || >=22.12.0"},
+			"peerDependencies": {
+				"typescript": {
+					"specifier": "*",
+					"version": "7.1.2",
+					"optional": true,
+				},
+			},
+			"dependencies": {
+				"@mdit-vue/plugin-component": "4.0.0",
+				"@mdit-vue/plugin-sfc": "4.0.0",
+				"@vue/compiler-dom": "3.5.47",
+				"@vue/shared": "3.5.47",
+				"alien-signals": "3.2.1",
+				"entities": "7.0.1",
+				"markdown-it": "15.2.1",
+				"markdown-it-container": "4.0.0",
+				"muggle-string": "1.0.6",
+				"path-browserify": "1.0.1",
+				"picomatch": "4.0.7",
+			},
+		},
+
 		"@vue/language-core@3.3.11": {
 			"integrity": "sha512-QJmpliwAVpC/OxubIByPAhNzsQPRc8/gxlN2qnVzVfIMjMDz/9RnXRFoetjz5yEgXVXyp4LqhXq3V53PjmNzFw==",
 			"dependencies": {
@@ -7767,6 +7827,10 @@ snapshots:
 
 		"argparse@2.0.1": {
 			"integrity": "sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==",
+		},
+
+		"argparse@3.0.5": {
+			"integrity": "sha512-U1dXhyJkpza1NJXMyVfCTWtELao3TFxb8BW060AdsHFNCOtfRxPCCB9vQTthvAJJv7WdSX1wFBc6r4/y/zeiyw==",
 		},
 
 		"aria-query@5.3.1": {
@@ -8841,6 +8905,11 @@ snapshots:
 		"entities@7.0.1": {
 			"integrity": "sha512-TWrgLOFUQTH994YUyl1yT4uyavY5nNB5muff+RtWaqNVCAK408b5ZnnbNAUEWLTCpum9w6arT70i1XdQ4UeOPA==",
 			"engines": {"node": ">=0.12"},
+		},
+
+		"entities@8.1.0": {
+			"integrity": "sha512-kxL7msIffSuh9aaFAMD7rxAIuTRMAHMeBtgHW2yUdWw732ZNh4MehkF2gdjvtdmikkaIP9bFDDJOPlsvm7avrA==",
+			"engines": {"node": ">=20.19.0"},
 		},
 
 		"errno@0.1.8": {
@@ -10241,6 +10310,13 @@ snapshots:
 			"integrity": "sha512-7ylylesZQ/PV29jhEDl3Ufjo6ZX7gCqJr5F7PKrqc93v7fzSymt1BpwEU8nAUXs8qzzvqhbjhK5QZg6Mt/HkBg==",
 		},
 
+		"linkify-it@6.1.2": {
+			"integrity": "sha512-cSnsAHdN6l53Dnq8OWZhivjOtShE/c39QDt891RYmA8KLN9Wt8szHE63V8Z7b2tTADnFnp5/i/Y07DHRzEUnTQ==",
+			"dependencies": {
+				"uc.micro": "3.0.0",
+			},
+		},
+
 		"loader-utils@2.0.4": {
 			"integrity": "sha512-xXqpXoINfFhgua9xiqD8fPFHgkoq1mmmpE92WlDbm9rNRd/EbRb+Gqf908T2DMfuHjjJlksiK2RbHVOdD/MqSw==",
 			"engines": {"node": ">=8.9.0"},
@@ -10347,6 +10423,23 @@ snapshots:
 		"markdown-extensions@2.0.0": {
 			"integrity": "sha512-o5vL7aDWatOTX8LzaS1WMoaoxIiLRQJuIKKe2wAw6IeULDHaqbiqiggmx+pKvZDb1Sj+pE46Sn1T7lCqfFtg1Q==",
 			"engines": {"node": ">=16"},
+		},
+
+		"markdown-it-container@4.0.0": {
+			"integrity": "sha512-HaNccxUH0l7BNGYbFbjmGpf5aLHAMTinqRZQAEQbMr2cdD3z91Q6kIo1oUn1CQndkT03jat6ckrdRYuwwqLlQw==",
+		},
+
+		"markdown-it@15.2.1": {
+			"integrity": "sha512-PCYTS+RkUhupN3irJZ6xM2abuE0cBdG+Ppyxf+UTOd6t5m4zCS+iBcy2tkOSPmSxcpYRR7VvdIKP1HIf23GbrQ==",
+			"hasBin": true,
+			"dependencies": {
+				"argparse": "3.0.5",
+				"entities": "8.1.0",
+				"linkify-it": "6.1.2",
+				"mdurl": "2.1.0",
+				"punycode.js": "2.3.1",
+				"uc.micro": "3.0.0",
+			},
 		},
 
 		"markdown-table@3.0.4": {
@@ -10674,6 +10767,10 @@ snapshots:
 
 		"mdn-data@2.0.30": {
 			"integrity": "sha512-GaqWWShW4kv/G9IEucWScBx9G1/vsFZZJUO+tD26M8J8z3Kw5RDQjaoZe03YAClgeS/SWPOcb4nkFBTEi5DUEA==",
+		},
+
+		"mdurl@2.1.0": {
+			"integrity": "sha512-1+HBaOx0zi/dQWht8rNv9MYf9qqpqL/kxI0hXImU6Y547zM6Sni8BQibt7ifgMcYtQg41ao3Ivd6cnSM86inpg==",
 		},
 
 		"media-typer@1.1.0": {
@@ -11257,6 +11354,11 @@ snapshots:
 
 		"muggle-string@0.4.1": {
 			"integrity": "sha512-VNTrAak/KhO2i8dqqnqnAHOa3cYBwXEZe9h+D5h/1ZqFSTEFHdM65lR7RoIqq3tBBYavsOXV84NoHXZ0AkPyqQ==",
+		},
+
+		"muggle-string@1.0.6": {
+			"integrity": "sha512-kB/+YLCZXJP3ippQ1c3NG376og/Qz+pfojyYHKFQYf+2b43HJwGDy9tEY3HQfeAcrwqiuYg/Oe1ICQeNSviDTw==",
+			"engines": {"node": ">=12"},
 		},
 
 		"nanoid@3.3.20": {
@@ -11948,6 +12050,11 @@ snapshots:
 				"pug-runtime": "3.0.1",
 				"pug-strip-comments": "2.0.0",
 			},
+		},
+
+		"punycode.js@2.3.1": {
+			"integrity": "sha512-uxFIHU0YlHYhDQtV4R9J6a52SLx28BCjT+4ieh7IGbgwVJWO+km431c4yRlREUAsAmt/uMjQUyQHNEPf0M39CA==",
+			"engines": {"node": ">=6"},
 		},
 
 		"punycode@1.4.1": {
@@ -14328,6 +14435,10 @@ snapshots:
 				"@typescript/typescript-win32-arm64": "7.1.2",
 				"@typescript/typescript-win32-x64": "7.1.2",
 			},
+		},
+
+		"uc.micro@3.0.0": {
+			"integrity": "sha512-U3PppEkleoTnIfi8BozMx3yju3qc/L6SwqWo2Sw+54PX+PX0q9I+r1Um5HCmqD7n9VDX5/v3vQH/AjA6deDdtw==",
 		},
 
 		"undici-types@8.9.0": {

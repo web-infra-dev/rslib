@@ -69,4 +69,28 @@ describe('TypeScript 7.1 stable JavaScript API', () => {
       );
     }
   });
+
+  test('generates Vue component declarations with the Vue content mapper', async () => {
+    const { contents } = await buildAndGetResults({
+      fixturePath: join(__dirname, 'vue'),
+      type: 'dts',
+    });
+    const { esm0: bundleless, esm1: bundle } = contents;
+    expect(getFileBySuffix(bundleless!, 'index.d.ts')).toContain(
+      "from './Button.vue'",
+    );
+    const component = getFileBySuffix(bundleless!, 'Button.d.vue.ts');
+    expect(component).toContain("from './props.js'");
+    const bundled = getFileBySuffix(bundle!, 'index.d.ts');
+    expect(bundled).toContain('export declare const Button');
+    expect(bundled).toContain('label: string');
+    expect(bundled).not.toContain('./Button.vue');
+
+    for (const declaration of [component, bundled]) {
+      expect(declaration).toContain('DefineComponent');
+      expect(declaration).toContain('item: ButtonProps');
+      expect(declaration.trimStart().startsWith('// vue banner')).toBe(true);
+      expect(declaration.trimEnd().endsWith('// vue footer')).toBe(true);
+    }
+  });
 });
