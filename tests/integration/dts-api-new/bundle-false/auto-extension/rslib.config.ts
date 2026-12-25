@@ -1,4 +1,3 @@
-import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@rslib/core';
 import { generateBundleCjsConfig, generateBundleEsmConfig } from 'test-helper';
 
@@ -11,7 +10,6 @@ export default defineConfig({
         distPath: './dist/types/esm',
         bundle: false,
         tsgo: true,
-        typescriptPath: fileURLToPath(import.meta.resolve('typescript7-api')),
       },
     }),
     generateBundleCjsConfig({
@@ -21,7 +19,6 @@ export default defineConfig({
         distPath: './dist/types/cjs',
         bundle: false,
         tsgo: true,
-        typescriptPath: fileURLToPath(import.meta.resolve('typescript7-api')),
       },
     }),
   ],

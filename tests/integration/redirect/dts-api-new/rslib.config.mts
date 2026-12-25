@@ -1,4 +1,3 @@
-import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@rslib/core';
 import { generateBundleCjsConfig, generateBundleEsmConfig } from 'test-helper';
 
@@ -8,7 +7,6 @@ export default defineConfig({
     generateBundleEsmConfig({
       dts: {
         tsgo: true,
-        typescriptPath: fileURLToPath(import.meta.resolve('typescript7-api')),
       },
       output: {
         distPath: '../dts/dist-api-new/default/esm',
@@ -18,7 +16,6 @@ export default defineConfig({
     generateBundleEsmConfig({
       dts: {
         tsgo: true,
-        typescriptPath: fileURLToPath(import.meta.resolve('typescript7-api')),
       },
       output: {
         distPath: '../dts/dist-api-new/path-false/esm',
@@ -34,7 +31,6 @@ export default defineConfig({
     generateBundleEsmConfig({
       dts: {
         tsgo: true,
-        typescriptPath: fileURLToPath(import.meta.resolve('typescript7-api')),
       },
       output: {
         distPath: '../dts/dist-api-new/extension-false/esm',
@@ -49,7 +45,6 @@ export default defineConfig({
     generateBundleEsmConfig({
       dts: {
         tsgo: true,
-        typescriptPath: fileURLToPath(import.meta.resolve('typescript7-api')),
       },
       output: {
         distPath: '../dts/dist-api-new/path-false-extension-true/esm',
@@ -66,7 +61,6 @@ export default defineConfig({
       dts: {
         autoExtension: true,
         tsgo: true,
-        typescriptPath: fileURLToPath(import.meta.resolve('typescript7-api')),
       },
       output: {
         distPath: '../dts/dist-api-new/auto-extension-true/esm',
@@ -82,7 +76,6 @@ export default defineConfig({
       dts: {
         autoExtension: true,
         tsgo: true,
-        typescriptPath: fileURLToPath(import.meta.resolve('typescript7-api')),
       },
       output: {
         distPath: '../dts/dist-api-new/auto-extension-true/cjs',

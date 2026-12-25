@@ -1,4 +1,3 @@
-import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@rslib/core';
 import { generateBundleEsmConfig } from 'test-helper';
 
@@ -8,7 +7,6 @@ export default defineConfig({
       dts: {
         bundle: true,
         tsgo: true,
-        typescriptPath: fileURLToPath(import.meta.resolve('typescript7-api')),
       },
       output: {
         distPath: './dist/esm/default',
@@ -20,7 +18,6 @@ export default defineConfig({
           bundledPackages: [],
         },
         tsgo: true,
-        typescriptPath: fileURLToPath(import.meta.resolve('typescript7-api')),
       },
       output: {
         distPath: './dist/esm/override-empty-array',
@@ -40,7 +37,6 @@ export default defineConfig({
           ],
         },
         tsgo: true,
-        typescriptPath: fileURLToPath(import.meta.resolve('typescript7-api')),
       },
       output: {
         distPath: './dist/esm/override-array-string',

@@ -2,7 +2,7 @@ import { logger } from '@rsbuild/core';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { Diagnostic } from 'typescript7-api/sync';
+import type { Diagnostic } from 'typescript/sync';
 import type { EmitDtsOptions } from './dts';
 import type {
   DtsGenOptions,
@@ -20,15 +20,15 @@ import {
   writeOutputFiles,
 } from './utils';
 
-type NewApiModule = typeof import('typescript7-api/sync');
-type Snapshot = import('typescript7-api/sync').Snapshot;
+type NewApiModule = typeof import('typescript/sync');
+type Snapshot = import('typescript/sync').Snapshot;
 type NewApiSession = {
   api: InstanceType<NewApiModule['API']>;
   formatDiagnosticsWithColorAndContext: NewApiModule['formatDiagnosticsWithColorAndContext'];
   sortAndDeduplicateDiagnostics:
     NewApiModule['sortAndDeduplicateDiagnostics'] | undefined;
   snapshot?: Snapshot;
-  createFileSystemLayer: typeof import('typescript7-api/fs').createFileSystemLayer;
+  createFileSystemLayer: typeof import('typescript/fs').createFileSystemLayer;
   close(): void;
   configContents?: string;
   hasContentMappers: boolean;
@@ -79,7 +79,7 @@ export async function emitDtsWithNewApi(
     } = (await import(pathToFileURL(apiPath).href)) as NewApiModule;
     const { createFileSystemLayer } = (await import(
       pathToFileURL(require.resolve('typescript/fs')).href
-    )) as typeof import('typescript7-api/fs');
+    )) as typeof import('typescript/fs');
     const api = new API({ cwd, runExternalCode: hasContentMappers });
     session = {
       api,

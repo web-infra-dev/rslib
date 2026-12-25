@@ -1,4 +1,3 @@
-import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@rslib/core';
 import { generateBundleCjsConfig } from 'test-helper';
 
@@ -9,7 +8,6 @@ export default defineConfig({
         bundle: true,
         autoExtension: true,
         tsgo: true,
-        typescriptPath: fileURLToPath(import.meta.resolve('typescript7-api')),
       },
     }),
   ],

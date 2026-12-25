@@ -1,5 +1,4 @@
 import { defineConfig } from '@rslib/core';
-import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
   lib: [
@@ -8,7 +7,6 @@ export default defineConfig({
       dts: {
         build: true,
         tsgo: true,
-        typescriptPath: fileURLToPath(import.meta.resolve('typescript7-api')),
       },
     },
   ],
