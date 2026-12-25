@@ -1,18 +1,10 @@
 ---
-description: '使用 Rslib 构建 Vue 组件库，涵盖 SFC 支持、样式处理、资源导入、产物输出与工程实践。'
+description: '使用 Rslib 构建 Vue 3 组件库，涵盖单文件组件编译与类型声明生成。'
 ---
 
 # Vue
 
 在本文档中，你将学习如何使用 Rslib 构建 Vue 组件库，你可在 [示例](https://github.com/rstackjs/rstack-examples/tree/main/rslib) 中查看 Vue 相关演示项目。
-
-::: note
-
-1. 仅支持 Vue3 版本，Vue2 版本不支持。
-
-2. Vue 的类型声明文件由 [vue-tsc](https://www.npmjs.com/package/vue-tsc) 生成，所以 [dts](/config/lib/dts) / [redirect.dts](/config/lib/redirect#redirectdts) / [banner.dts](/config/lib/banner#bannerdts) / [footer.dts](/config/lib/footer#footerdts) 在 Vue 项目中不生效。
-
-:::
 
 ## 创建 Vue 项目
 
@@ -30,6 +22,12 @@ import { PackageManagerTabs } from '@theme';
 />
 
 然后，当提示 "Select template" 选择 `Vue`。
+
+::: note
+
+Rslib 仅支持 Vue 3，不支持 Vue 2。
+
+:::
 
 ## 在现有 Rslib 项目中使用
 
@@ -56,3 +54,32 @@ export default defineConfig({
 ```
 
 更多配置可以参考 [@rsbuild/plugin-vue](https://rsbuild.rs/zh/plugins/list/plugin-vue) 插件文档。
+
+## 类型声明 \{#type-declarations}
+
+如果你的项目使用 TypeScript 7.1 及以上版本，可以通过 [Content Mappers](/guide/advanced/dts#content-mappers) 为 `.vue` 文件生成类型声明。安装 [@vue/content-mapper](https://www.npmjs.com/package/@vue/content-mapper) 后，将 [dts](/config/lib/dts) 设置为 `true`，并在 `tsconfig.json` 中添加以下配置：
+
+```json filename="tsconfig.json"
+{
+  "contentMappers": [
+    { "package": "@vue/content-mapper", "include": ["src/**/*"] }
+  ],
+  "include": ["src"]
+}
+```
+
+如果你的项目使用 TypeScript 6，可以使用 [vue-tsc](https://www.npmjs.com/package/vue-tsc) 生成类型声明：
+
+```json filename="package.json"
+{
+  "scripts": {
+    "build": "rslib && vue-tsc --declaration --emitDeclarationOnly --outDir dist"
+  }
+}
+```
+
+::: note
+
+使用 `vue-tsc` 生成类型声明时，Rslib 的 [dts](/config/lib/dts) / [redirect.dts](/config/lib/redirect#redirectdts) / [banner.dts](/config/lib/banner#bannerdts) / [footer.dts](/config/lib/footer#footerdts) 配置不生效。
+
+:::
