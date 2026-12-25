@@ -3018,9 +3018,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     filename: function () { /* omitted long function */ },
     chunkFilename: '[name]~3.js',
     publicPath: '/',
-    library: {
-      type: 'module'
-    },
     assetModuleFilename: 'static/assets/[name][ext]',
     webassemblyModuleFilename: 'static/wasm/[contenthash:10].module.wasm',
     iife: true,
@@ -5477,9 +5474,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             "chunkFormat": false,
             "chunkLoading": "import",
             "iife": true,
-            "library": {
-              "type": "module",
-            },
           },
           "plugins": [
             RslibPlugin {

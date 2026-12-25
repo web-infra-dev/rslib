@@ -125,26 +125,23 @@ MF stands for Module Federation. <MF />
 
 ## IIFE
 
-{/* The following documentation is taken from https://esbuild.github.io/api/#format-iife */}
+An IIFE (immediately invoked function expression) wraps code in its own function scope to avoid conflicts with global variables. The entry module runs as soon as the script loads.
 
-The iife format stands for "immediately-invoked function expression" and is intended to be run in the browser. Wrapping your code in a function expression ensures that any variables in your code don't accidentally conflict with variables in the global scope. If your entry point has exports that you want to expose as a global in the browser, you can configure that global's name using the global name setting.
+By default, Rslib keeps the entry module's exports private. You can use [tools.rspack.output.library](https://rspack.rs/config/output#outputlibrary) to expose them as a global variable. For example, setting it to `{ type: 'window', name: 'MyLib' }` makes the exports available through `window.MyLib`.
 
-In IIFE format, [output.globalObject](https://rspack.rs/config/output#outputglobalobject) is set to [globalThis](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/globalThis) by default. The `import` statements that match [externals](/config/rsbuild/output#outputexternals) in the source code will be transformed to access properties through `globalThis`. You can override [output.globalObject](https://rspack.rs/config/output#outputglobalobject) to any value.
+By default, Rslib reads dependencies listed in [output.externals](/config/rsbuild/output#outputexternals) from [globalThis](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/globalThis). You can use Rspack's [output.globalObject](https://rspack.rs/config/output#outputglobalobject) to specify a different global object.
 
-When specifying the `iife` format, the source code and corresponding output are as follows:
+For example, with `output.externals: ['parent-sdk']`, the following code reads `version` from `globalThis['parent-sdk']`. Make sure the dependency is available before the script loads.
 
-```js title="source code"
-// parent-sdk is marked as externals
-// externals: ['parent-sdk']
+```ts filename="src/index.ts"
 import { version } from 'parent-sdk';
 alert(version);
 ```
 
-```js title="IIFE output"
-(
-  () => {
-    const external_parent_sdk_namespaceObject = globalThis['parent-sdk'];
-    alert(external_parent_sdk_namespaceObject.version);
-  },
-)();
+```js filename="dist/index.js"
+(() => {
+  'use strict';
+  const external_parent_sdk_namespaceObject = globalThis['parent-sdk'];
+  alert(external_parent_sdk_namespaceObject.version);
+})();
 ```
