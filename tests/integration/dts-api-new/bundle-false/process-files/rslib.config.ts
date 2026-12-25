@@ -1,9 +1,7 @@
 import { defineConfig } from '@rslib/core';
-import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
 const dts = {
-  typescriptPath: fileURLToPath(import.meta.resolve('typescript7-api')),
   alias: { '@utils': './src/utils.ts' },
 };
 
