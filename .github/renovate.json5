@@ -21,9 +21,12 @@
       matchPackageNames: ['**'],
       matchUpdateTypes: ['patch', 'minor'],
     },
-    // Intentional TypeScript 6 API and integration coverage
+    // Preserve TypeScript 6 and 7.0 test coverage
     {
-      matchPackageNames: ['@typescript/typescript6'],
+      matchDepTypes: [
+        'pnpm.catalog.typescript-6-fixed',
+        'pnpm.catalog.typescript-7.0',
+      ],
       enabled: false,
     },
     // manually update peer dependencies
