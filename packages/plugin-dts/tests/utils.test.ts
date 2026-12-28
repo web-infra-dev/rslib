@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { CompilerOptions } from 'typescript6-api';
 import {
+  calcLongestCommonPath,
   cleanTsBuildInfoFile,
   clearTempDeclarationDir,
   ensureTempDeclarationDir,
@@ -362,4 +363,17 @@ describe('writeOutputFiles', () => {
     expect(write).toHaveBeenCalledTimes(16);
     expect(completed).toBe(15);
   });
+});
+
+describe('calcLongestCommonPath', () => {
+  test.each(['/', 'D:/'])(
+    'preserves the root %s for separate entry directories',
+    async (root) => {
+      const result = await calcLongestCommonPath([
+        `${root}app/src/index.ts`,
+        `${root}generated/client.ts`,
+      ]);
+      expect(result).toBe(root);
+    },
+  );
 });
