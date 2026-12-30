@@ -12,6 +12,7 @@ import {
 } from '@rsbuild/core';
 import fs from 'node:fs';
 import path, { dirname, extname, join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { composeAssetConfig } from './asset/assetConfig';
 import {
   DTS_EXTENSIONS_PATTERN,
@@ -484,7 +485,7 @@ const composeFormatConfig = ({
       }
 
       const config: EnvironmentConfig = {
-        plugins: [modifyRsbuildDefaultPlugin()],
+        plugins: [modifyRsbuildDefaultPlugin({ removeNodeLibrary: true })],
         output: {
           module: false,
           filenameHash: false,
@@ -509,9 +510,6 @@ const composeFormatConfig = ({
               iife: true,
               asyncChunks: false,
               chunkFormat: false,
-              library: {
-                type: 'module',
-              },
               chunkLoading: 'import',
             },
             optimization: {
@@ -571,9 +569,11 @@ const ENV_PRESET_KEYS = [
 const modifyRsbuildDefaultPlugin = ({
   urlParserMode,
   removeEnvPresetDefines,
+  removeNodeLibrary,
 }: {
   urlParserMode?: false | 'new-url-relative';
   removeEnvPresetDefines?: boolean;
+  removeNodeLibrary?: boolean;
 } = {}): RsbuildPlugin => ({
   name: 'rslib:modify-rsbuild-default',
   setup(api) {
@@ -611,7 +611,17 @@ const modifyRsbuildDefaultPlugin = ({
         .oneOf(CHAIN_ID.ONE_OF.JS_MAIN)
         .delete('type');
 
-      // Part 4: reset Rsbuild's const environment override.
+      // Part 4: drop Rsbuild's `commonjs2` preset for Node targets so IIFEs
+      // don't assign entry exports to `module.exports` by default.
+      if (
+        removeNodeLibrary &&
+        target === 'node' &&
+        isDeepStrictEqual(chain.output.get('library'), { type: 'commonjs2' })
+      ) {
+        chain.output.delete('library');
+      }
+
+      // Part 5: reset Rsbuild's const environment override.
       // Rsbuild disables `const` for web-like app runtimes. Rslib should
       // leave this to Rspack's target inference for library output.
       if (target !== 'web' && target !== 'web-worker') {

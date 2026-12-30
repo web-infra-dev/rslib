@@ -16,7 +16,8 @@ description: '配置 format，选择 Rslib 的输出格式，包括 ESM、CJS、
 - `esm`：[modern-module](https://rspack.rs/zh/config/output#type-modern-module)
 - `cjs`：[commonjs-static](https://rspack.rs/zh/config/output#type-commonjs-static)
 - `umd`：[umd](https://rspack.rs/zh/config/output#type-umd)
-- `iife`：开启了 [output.iife](https://rspack.rs/zh/config/output#outputiife) 的 [module](https://rspack.rs/zh/config/output#type-module)
+
+使用 `iife` 格式时，Rslib 会启用 [output.iife](https://rspack.rs/zh/config/output#outputiife)，默认不对外暴露入口模块的导出。
 
 更多详情请参考 [输出格式](/guide/basic/output-format) 和 [模块联邦](/guide/advanced/module-federation)。
 
