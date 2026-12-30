@@ -153,7 +153,7 @@ export async function prepareDtsContext(
 
 export async function bundleDtsIfNeeded(
   data: DtsGenOptions,
-  context: Pick<PreparedDtsContext, 'bundledDtsEntries'>,
+  context: PreparedDtsContext,
 ): Promise<void> {
   const {
     bundle,
@@ -161,7 +161,6 @@ export async function bundleDtsIfNeeded(
     cwd,
     dtsEmitPath,
     tsconfigPath: emitTsconfigPath,
-    bundleTsconfigPath,
     dtsExtension = '.d.ts',
     bundledPackages,
     banner,
@@ -185,13 +184,13 @@ export async function bundleDtsIfNeeded(
     throw error;
   }
 
-  const { bundleDts } = await import('./apiExtractor');
+  const { bundleDts, getBundleCompiler } = await import('./apiExtractor');
   await bundleDts({
     name,
     cwd,
     distPath: dtsEmitPath,
     dtsEntry: bundledDtsEntries,
-    tsconfigPath: bundleTsconfigPath,
+    compiler: getBundleCompiler(data, context),
     dtsExtension,
     banner,
     footer,

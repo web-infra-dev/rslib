@@ -30,7 +30,7 @@ export type DtsGenOptions = Omit<
   dtsEmitPath: string;
   build?: boolean;
   tsconfigPath: string;
-  bundleTsconfigPath: string;
+  bundleTsconfigPath?: string;
   tsConfigResult: DtsTsconfigResult;
   bundledPackages: string[];
   loggerLevel: LogLevel;

@@ -285,4 +285,13 @@ describe('dts when bundle: true', () => {
     expect(entries.esm4).toContain('export declare function configureStore');
     expect(entries.esm4).not.toContain(`export * from "@reduxjs/toolkit";`);
   });
+
+  test('bundles inherited aliases and preserves explicit declaration paths', async () => {
+    const { entries } = await buildAndGetResults({
+      fixturePath: join(__dirname, 'alias'),
+      type: 'dts',
+    });
+    expect(entries.esm).toContain('function label(value: number): string;');
+    expect(entries.esm).toContain("Explicit = 'manual'");
+  });
 });

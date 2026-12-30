@@ -1,0 +1,1 @@
+export type Explicit = 'manual';

@@ -92,6 +92,8 @@ describe('isolated dts', () => {
     expect(esmIndex).toContain('export declare function sum');
     expect(cjsIndex).toContain('export declare interface Foo');
     expect(cjsIndex).toContain('export declare function sum');
+    expect(esmIndex).toContain('function double(value: number): number;');
+    expect(cjsIndex).toContain('function double(value: number): number;');
   });
 
   test('should clean dist files and temporary declaration files', async () => {

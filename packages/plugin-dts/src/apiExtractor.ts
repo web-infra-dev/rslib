@@ -1,7 +1,8 @@
 import type * as ApiExtractor from '@microsoft/api-extractor';
 import { logger } from '@rsbuild/core';
-import { join, normalize, relative, resolve } from 'node:path';
-import type { DtsEntry } from './types/internal';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import type { PreparedDtsContext } from './dts';
+import type { DtsEntry, DtsGenOptions } from './types/internal';
 import { addBannerAndFooter, color, getTimeCost } from './utils';
 
 const logPrefixApiExtractor = color.dim('[api-extractor]');
@@ -14,9 +15,52 @@ export type BundleOptions = {
   banner?: string;
   footer?: string;
   dtsEntry: DtsEntry[];
-  tsconfigPath: string;
+  compiler: ApiExtractor.IConfigCompiler;
   bundledPackages?: string[];
 };
+
+/**
+ * TypeScript preserves aliases in declarations, so API Extractor may follow
+ * them back to source files. Prefer emitted declarations for aliases under
+ * `rootDir` unless `dts.bundle.tsconfigPath` or non-empty `rootDirs` is set.
+ */
+export function getBundleCompiler(
+  { cwd, tsconfigPath, bundleTsconfigPath, tsConfigResult }: DtsGenOptions,
+  { rootDir, declarationDir, paths }: PreparedDtsContext,
+): ApiExtractor.IConfigCompiler {
+  const tsconfigFilePath = resolve(cwd, bundleTsconfigPath ?? tsconfigPath);
+  const { baseUrl, pathsBasePath, rootDirs } = tsConfigResult.options;
+  const entries = Object.entries(paths);
+  if (bundleTsconfigPath !== undefined || rootDirs?.length || !entries.length) {
+    return { tsconfigFilePath };
+  }
+
+  const base = resolve(
+    dirname(tsconfigFilePath),
+    baseUrl ?? (typeof pathsBasePath === 'string' ? pathsBasePath : '.'),
+  );
+  const bundlePaths: Record<string, string[]> = {};
+  for (const [key, targets] of entries) {
+    bundlePaths[key] = targets.flatMap((target) => {
+      const source = resolve(base, target);
+      if (/\.d\.[cm]?ts$/.test(source)) return [source];
+
+      const file = relative(rootDir, source);
+      if (file === '..' || file.startsWith(`..${sep}`) || isAbsolute(file)) {
+        return [source];
+      }
+
+      return [resolve(declarationDir, file), source];
+    });
+  }
+
+  return {
+    overrideTsconfig: {
+      extends: tsconfigFilePath,
+      compilerOptions: { paths: bundlePaths },
+    },
+  };
+}
 
 export async function bundleDts(options: BundleOptions): Promise<void> {
   let apiExtractor: typeof ApiExtractor | undefined;
@@ -40,11 +84,10 @@ export async function bundleDts(options: BundleOptions): Promise<void> {
     banner,
     footer,
     dtsEntry,
-    tsconfigPath,
+    compiler,
     bundledPackages = [],
   } = options;
 
-  const resolvedTsconfigPath = normalize(resolve(cwd, tsconfigPath));
   try {
     await Promise.all(
       dtsEntry.map(async (entry) => {
@@ -64,9 +107,7 @@ export async function bundleDts(options: BundleOptions): Promise<void> {
             enabled: true,
             untrimmedFilePath,
           },
-          compiler: {
-            tsconfigFilePath: resolvedTsconfigPath,
-          },
+          compiler,
           projectFolder: cwd,
         };
 

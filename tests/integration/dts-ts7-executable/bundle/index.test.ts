@@ -216,4 +216,13 @@ describe('dts with TypeScript 7 executable when bundle: true', () => {
     // override with bundledPackages
     expect(entries.esm2).not.toContain(`import { Action } from 'redux';`);
   });
+
+  test('bundles inherited aliases and preserves explicit declaration paths', async () => {
+    const { entries } = await buildAndGetResults({
+      fixturePath: join(__dirname, 'alias'),
+      type: 'dts',
+    });
+    expect(entries.esm).toContain('function label(value: number): string;');
+    expect(entries.esm).toContain("Explicit = 'manual'");
+  });
 });

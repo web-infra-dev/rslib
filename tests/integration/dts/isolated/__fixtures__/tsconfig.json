@@ -1,6 +1,7 @@
 {
   "extends": "@rslib/tsconfig/base",
   "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] },
     "rootDir": "src",
     "declaration": true,
     "isolatedDeclarations": true

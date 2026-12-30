@@ -1,6 +1,6 @@
 import { logger, type RsbuildConfig } from '@rsbuild/core';
 import type { Expression, Node } from '@swc-next/parser';
-import { getTsconfig } from 'get-tsconfig';
+import { getTsconfig, resolvePathAlias } from 'get-tsconfig';
 import MagicString from 'magic-string';
 import fs from 'node:fs';
 import fsP from 'node:fs/promises';
@@ -144,6 +144,7 @@ export function loadTsconfig(
 export function loadResolvedTsconfig(
   cwd: string,
   configName: string,
+  bundle = false,
 ): { path: string; config: TsconfigOptionsResult } | undefined {
   if (isAbsolute(configName) && !fs.existsSync(configName)) {
     return undefined;
@@ -175,6 +176,26 @@ export function loadResolvedTsconfig(
       compilerOptions.tsBuildInfoFile,
     ),
   } as TsconfigOptionsResult['options'];
+
+  if (bundle && compilerOptions.paths && !compilerOptions.baseUrl) {
+    // Resolve inherited paths relative to the config that declared them.
+    // Isolate each pattern so overlapping aliases keep their own targets.
+    options.paths = {};
+    for (const [key, targets] of Object.entries(compilerOptions.paths)) {
+      const alias = {
+        path: tsconfig.path,
+        config: {
+          compilerOptions: { ...compilerOptions, paths: { [key]: targets } },
+        },
+      };
+      try {
+        options.paths[key] = resolvePathAlias(alias, key);
+      } catch {
+        // Let TypeScript diagnose invalid mappings so abortOnError still applies.
+        options.paths[key] = targets;
+      }
+    }
+  }
 
   return {
     path: tsconfig.path,
