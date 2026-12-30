@@ -14,7 +14,7 @@ function Button($$anchor) {
     p.textContent = 'Button!';
     __rspack_external_svelte_internal_client_f8ec82ce.append($$anchor, p);
 }
-export default Button;
+export { Button as default };
 ",
   "<ROOT>/tests/integration/svelte/dist/bundleless/Button/index.js": "export { default } from "./Button.js";
 ",
@@ -29,7 +29,7 @@ function Card($$anchor) {
     p.textContent = 'Card!';
     __rspack_external_svelte_internal_client_f8ec82ce.append($$anchor, p);
 }
-export default Card;
+export { Card as default };
 ",
   "<ROOT>/tests/integration/svelte/dist/bundleless/index.js": "export { default as Button } from "./Button/index.js";
 export { default as Card } from "./Card.js";

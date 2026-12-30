@@ -314,7 +314,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     aggregateTimeout: 0
   },
   experiments: {
-    newCache: true,
     sourceImport: true,
     runtimeMode: 'rspack'
   },
@@ -480,10 +479,20 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     rules: [
       /* config.module.rule('mjs') */
       {
-        test: /\\.m?js/,
+        test: /\\.m?js$/,
         resolve: {
           fullySpecified: false
         }
+      },
+      /* config.module.rule('raw') */
+      {
+        dependency: [
+          'esm',
+          'commonjs'
+        ],
+        resourceQuery: /[?&]raw(?:&|=|$)/,
+        type: 'asset/source',
+        as: '[resource-path].text'
       },
       /* config.module.rule('css') */
       {
@@ -492,13 +501,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
           not: 'url'
         },
         oneOf: [
-          /* config.module.rule('css').oneOf('css-text') */
-          {
-            'with': {
-              type: 'text'
-            },
-            type: 'asset/source'
-          },
           /* config.module.rule('css').oneOf('css-url') */
           {
             resourceQuery: /[?&]url(?:&|=|$)/,
@@ -654,18 +656,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
               }
             ]
           },
-          /* config.module.rule('js').oneOf('js-text') */
-          {
-            'with': {
-              type: 'text'
-            },
-            type: 'asset/source'
-          },
-          /* config.module.rule('js').oneOf('js-raw') */
-          {
-            resourceQuery: /[?&]raw(?:&|=|$)/,
-            type: 'asset/source'
-          },
           /* config.module.rule('js').oneOf('js') */
           {
             use: [
@@ -709,6 +699,14 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
       },
       /* config.module.rule('js-data-uri') */
       {
+        'with': {
+          type: {
+            not: [
+              'text',
+              'bytes'
+            ]
+          }
+        },
         mimetype: {
           or: [
             'text/javascript',
@@ -772,18 +770,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
           },
-          /* config.module.rule('image').oneOf('image-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('image').oneOf('image-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
-          },
           /* config.module.rule('image').oneOf('image-asset') */
           {
             type: 'asset',
@@ -831,18 +817,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
           {
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
-          },
-          /* config.module.rule('svg').oneOf('svg-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('svg').oneOf('svg-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
           },
           /* config.module.rule('svg').oneOf('svg-asset') */
           {
@@ -894,18 +868,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
           },
-          /* config.module.rule('media').oneOf('media-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('media').oneOf('media-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
-          },
           /* config.module.rule('media').oneOf('media-asset') */
           {
             type: 'asset',
@@ -953,18 +915,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
           {
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
-          },
-          /* config.module.rule('font').oneOf('font-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('font').oneOf('font-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
           },
           /* config.module.rule('font').oneOf('font-asset') */
           {
@@ -1014,18 +964,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
           },
-          /* config.module.rule('assets').oneOf('assets-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('assets').oneOf('assets-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
-          },
           /* config.module.rule('assets').oneOf('assets-asset') */
           {
             type: 'asset',
@@ -1037,24 +975,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             generator: {
               filename: 'static/assets/[name][ext]'
             }
-          }
-        ]
-      },
-      /* config.module.rule('json') */
-      {
-        test: /\\.json$/i,
-        oneOf: [
-          /* config.module.rule('json').oneOf('json-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('json').oneOf('json-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
           }
         ]
       },
@@ -1076,7 +996,7 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             loader: '<PNPM_INNER>/@rsbuild/core/dist/transformRawLoader.mjs',
             options: {
               id: 'rsbuild-transform-0',
-              getEnvironment: ()=>environmentContext
+              getEnvironment: ()=>i
             }
           }
         ]
@@ -1129,8 +1049,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     ]
   },
   optimization: {
-    chunkIds: 'compact-hashed',
-    moduleIds: 'named',
     minimize: true,
     splitChunks: {
       chunks: 'async',
@@ -1164,11 +1082,12 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     nodeEnv: false,
     concatenateModules: false,
     sideEffects: true,
-    avoidEntryIife: true
+    avoidEntryIife: true,
+    moduleIds: 'named'
   },
   plugins: [
     /* config.plugin('RsbuildCorePlugin') */
-    {},
+    new RsbuildCorePlugin(),
     /* config.plugin('define') */
     new DefinePlugin(
       {}
@@ -1220,7 +1139,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     aggregateTimeout: 0
   },
   experiments: {
-    newCache: true,
     sourceImport: true,
     runtimeMode: 'rspack'
   },
@@ -1380,10 +1298,20 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     rules: [
       /* config.module.rule('mjs') */
       {
-        test: /\\.m?js/,
+        test: /\\.m?js$/,
         resolve: {
           fullySpecified: false
         }
+      },
+      /* config.module.rule('raw') */
+      {
+        dependency: [
+          'esm',
+          'commonjs'
+        ],
+        resourceQuery: /[?&]raw(?:&|=|$)/,
+        type: 'asset/source',
+        as: '[resource-path].text'
       },
       /* config.module.rule('css') */
       {
@@ -1392,13 +1320,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
           not: 'url'
         },
         oneOf: [
-          /* config.module.rule('css').oneOf('css-text') */
-          {
-            'with': {
-              type: 'text'
-            },
-            type: 'asset/source'
-          },
           /* config.module.rule('css').oneOf('css-url') */
           {
             resourceQuery: /[?&]url(?:&|=|$)/,
@@ -1554,18 +1475,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
               }
             ]
           },
-          /* config.module.rule('js').oneOf('js-text') */
-          {
-            'with': {
-              type: 'text'
-            },
-            type: 'asset/source'
-          },
-          /* config.module.rule('js').oneOf('js-raw') */
-          {
-            resourceQuery: /[?&]raw(?:&|=|$)/,
-            type: 'asset/source'
-          },
           /* config.module.rule('js').oneOf('js') */
           {
             use: [
@@ -1609,6 +1518,14 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
       },
       /* config.module.rule('js-data-uri') */
       {
+        'with': {
+          type: {
+            not: [
+              'text',
+              'bytes'
+            ]
+          }
+        },
         mimetype: {
           or: [
             'text/javascript',
@@ -1672,18 +1589,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
           },
-          /* config.module.rule('image').oneOf('image-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('image').oneOf('image-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
-          },
           /* config.module.rule('image').oneOf('image-asset') */
           {
             type: 'asset',
@@ -1731,18 +1636,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
           {
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
-          },
-          /* config.module.rule('svg').oneOf('svg-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('svg').oneOf('svg-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
           },
           /* config.module.rule('svg').oneOf('svg-asset') */
           {
@@ -1794,18 +1687,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
           },
-          /* config.module.rule('media').oneOf('media-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('media').oneOf('media-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
-          },
           /* config.module.rule('media').oneOf('media-asset') */
           {
             type: 'asset',
@@ -1853,18 +1734,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
           {
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
-          },
-          /* config.module.rule('font').oneOf('font-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('font').oneOf('font-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
           },
           /* config.module.rule('font').oneOf('font-asset') */
           {
@@ -1914,18 +1783,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
           },
-          /* config.module.rule('assets').oneOf('assets-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('assets').oneOf('assets-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
-          },
           /* config.module.rule('assets').oneOf('assets-asset') */
           {
             type: 'asset',
@@ -1937,24 +1794,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             generator: {
               filename: 'static/assets/[name][ext]'
             }
-          }
-        ]
-      },
-      /* config.module.rule('json') */
-      {
-        test: /\\.json$/i,
-        oneOf: [
-          /* config.module.rule('json').oneOf('json-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('json').oneOf('json-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
           }
         ]
       },
@@ -1976,7 +1815,7 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             loader: '<PNPM_INNER>/@rsbuild/core/dist/transformRawLoader.mjs',
             options: {
               id: 'rsbuild-transform-0',
-              getEnvironment: ()=>environmentContext
+              getEnvironment: ()=>i
             }
           }
         ]
@@ -2029,8 +1868,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     ]
   },
   optimization: {
-    chunkIds: 'compact-hashed',
-    moduleIds: 'named',
     minimize: true,
     splitChunks: {
       chunks: 'async',
@@ -2061,11 +1898,12 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
         }
       )
     ],
-    nodeEnv: false
+    nodeEnv: false,
+    moduleIds: 'named'
   },
   plugins: [
     /* config.plugin('RsbuildCorePlugin') */
-    {},
+    new RsbuildCorePlugin(),
     /* config.plugin('define') */
     new DefinePlugin(
       {
@@ -2123,7 +1961,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     aggregateTimeout: 0
   },
   experiments: {
-    newCache: true,
     sourceImport: true,
     runtimeMode: 'rspack'
   },
@@ -2268,10 +2105,20 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     rules: [
       /* config.module.rule('mjs') */
       {
-        test: /\\.m?js/,
+        test: /\\.m?js$/,
         resolve: {
           fullySpecified: false
         }
+      },
+      /* config.module.rule('raw') */
+      {
+        dependency: [
+          'esm',
+          'commonjs'
+        ],
+        resourceQuery: /[?&]raw(?:&|=|$)/,
+        type: 'asset/source',
+        as: '[resource-path].text'
       },
       /* config.module.rule('css') */
       {
@@ -2280,13 +2127,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
           not: 'url'
         },
         oneOf: [
-          /* config.module.rule('css').oneOf('css-text') */
-          {
-            'with': {
-              type: 'text'
-            },
-            type: 'asset/source'
-          },
           /* config.module.rule('css').oneOf('css-url') */
           {
             resourceQuery: /[?&]url(?:&|=|$)/,
@@ -2442,18 +2282,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
               }
             ]
           },
-          /* config.module.rule('js').oneOf('js-text') */
-          {
-            'with': {
-              type: 'text'
-            },
-            type: 'asset/source'
-          },
-          /* config.module.rule('js').oneOf('js-raw') */
-          {
-            resourceQuery: /[?&]raw(?:&|=|$)/,
-            type: 'asset/source'
-          },
           /* config.module.rule('js').oneOf('js') */
           {
             use: [
@@ -2497,6 +2325,14 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
       },
       /* config.module.rule('js-data-uri') */
       {
+        'with': {
+          type: {
+            not: [
+              'text',
+              'bytes'
+            ]
+          }
+        },
         mimetype: {
           or: [
             'text/javascript',
@@ -2560,18 +2396,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
           },
-          /* config.module.rule('image').oneOf('image-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('image').oneOf('image-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
-          },
           /* config.module.rule('image').oneOf('image-asset') */
           {
             type: 'asset',
@@ -2602,18 +2426,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
           {
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
-          },
-          /* config.module.rule('svg').oneOf('svg-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('svg').oneOf('svg-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
           },
           /* config.module.rule('svg').oneOf('svg-asset') */
           {
@@ -2646,18 +2458,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
           },
-          /* config.module.rule('media').oneOf('media-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('media').oneOf('media-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
-          },
           /* config.module.rule('media').oneOf('media-asset') */
           {
             type: 'asset',
@@ -2688,18 +2488,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
           {
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
-          },
-          /* config.module.rule('font').oneOf('font-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('font').oneOf('font-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
           },
           /* config.module.rule('font').oneOf('font-asset') */
           {
@@ -2732,18 +2520,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
           },
-          /* config.module.rule('assets').oneOf('assets-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('assets').oneOf('assets-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
-          },
           /* config.module.rule('assets').oneOf('assets-asset') */
           {
             type: 'asset',
@@ -2755,24 +2531,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             generator: {
               filename: 'static/assets/[name][ext]'
             }
-          }
-        ]
-      },
-      /* config.module.rule('json') */
-      {
-        test: /\\.json$/i,
-        oneOf: [
-          /* config.module.rule('json').oneOf('json-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('json').oneOf('json-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
           }
         ]
       },
@@ -2794,7 +2552,7 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             loader: '<PNPM_INNER>/@rsbuild/core/dist/transformRawLoader.mjs',
             options: {
               id: 'rsbuild-transform-0',
-              getEnvironment: ()=>environmentContext
+              getEnvironment: ()=>i
             }
           }
         ]
@@ -2840,8 +2598,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     ]
   },
   optimization: {
-    chunkIds: 'compact-hashed',
-    moduleIds: 'named',
     minimize: true,
     splitChunks: false,
     minimizer: [
@@ -2869,11 +2625,12 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
         }
       )
     ],
-    nodeEnv: 'production'
+    nodeEnv: 'production',
+    moduleIds: 'named'
   },
   plugins: [
     /* config.plugin('RsbuildCorePlugin') */
-    {},
+    new RsbuildCorePlugin(),
     /* config.plugin('define') */
     new DefinePlugin(
       {
@@ -2936,7 +2693,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     aggregateTimeout: 0
   },
   experiments: {
-    newCache: true,
     sourceImport: true,
     runtimeMode: 'rspack'
   },
@@ -3085,10 +2841,20 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     rules: [
       /* config.module.rule('mjs') */
       {
-        test: /\\.m?js/,
+        test: /\\.m?js$/,
         resolve: {
           fullySpecified: false
         }
+      },
+      /* config.module.rule('raw') */
+      {
+        dependency: [
+          'esm',
+          'commonjs'
+        ],
+        resourceQuery: /[?&]raw(?:&|=|$)/,
+        type: 'asset/source',
+        as: '[resource-path].text'
       },
       /* config.module.rule('css') */
       {
@@ -3097,13 +2863,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
           not: 'url'
         },
         oneOf: [
-          /* config.module.rule('css').oneOf('css-text') */
-          {
-            'with': {
-              type: 'text'
-            },
-            type: 'asset/source'
-          },
           /* config.module.rule('css').oneOf('css-url') */
           {
             resourceQuery: /[?&]url(?:&|=|$)/,
@@ -3259,18 +3018,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
               }
             ]
           },
-          /* config.module.rule('js').oneOf('js-text') */
-          {
-            'with': {
-              type: 'text'
-            },
-            type: 'asset/source'
-          },
-          /* config.module.rule('js').oneOf('js-raw') */
-          {
-            resourceQuery: /[?&]raw(?:&|=|$)/,
-            type: 'asset/source'
-          },
           /* config.module.rule('js').oneOf('js') */
           {
             use: [
@@ -3314,6 +3061,14 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
       },
       /* config.module.rule('js-data-uri') */
       {
+        'with': {
+          type: {
+            not: [
+              'text',
+              'bytes'
+            ]
+          }
+        },
         mimetype: {
           or: [
             'text/javascript',
@@ -3377,18 +3132,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
           },
-          /* config.module.rule('image').oneOf('image-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('image').oneOf('image-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
-          },
           /* config.module.rule('image').oneOf('image-asset') */
           {
             type: 'asset',
@@ -3419,18 +3162,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
           {
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
-          },
-          /* config.module.rule('svg').oneOf('svg-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('svg').oneOf('svg-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
           },
           /* config.module.rule('svg').oneOf('svg-asset') */
           {
@@ -3463,18 +3194,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
           },
-          /* config.module.rule('media').oneOf('media-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('media').oneOf('media-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
-          },
           /* config.module.rule('media').oneOf('media-asset') */
           {
             type: 'asset',
@@ -3505,18 +3224,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
           {
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
-          },
-          /* config.module.rule('font').oneOf('font-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('font').oneOf('font-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
           },
           /* config.module.rule('font').oneOf('font-asset') */
           {
@@ -3549,18 +3256,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
           },
-          /* config.module.rule('assets').oneOf('assets-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('assets').oneOf('assets-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
-          },
           /* config.module.rule('assets').oneOf('assets-asset') */
           {
             type: 'asset',
@@ -3572,24 +3267,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             generator: {
               filename: 'static/assets/[name][ext]'
             }
-          }
-        ]
-      },
-      /* config.module.rule('json') */
-      {
-        test: /\\.json$/i,
-        oneOf: [
-          /* config.module.rule('json').oneOf('json-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('json').oneOf('json-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
           }
         ]
       },
@@ -3611,7 +3288,7 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             loader: '<PNPM_INNER>/@rsbuild/core/dist/transformRawLoader.mjs',
             options: {
               id: 'rsbuild-transform-0',
-              getEnvironment: ()=>environmentContext
+              getEnvironment: ()=>i
             }
           }
         ]
@@ -3657,8 +3334,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     ]
   },
   optimization: {
-    chunkIds: 'compact-hashed',
-    moduleIds: 'named',
     minimize: true,
     splitChunks: false,
     minimizer: [
@@ -3687,11 +3362,12 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
         }
       )
     ],
-    nodeEnv: 'production'
+    nodeEnv: 'production',
+    moduleIds: 'named'
   },
   plugins: [
     /* config.plugin('RsbuildCorePlugin') */
-    {},
+    new RsbuildCorePlugin(),
     /* config.plugin('define') */
     new DefinePlugin(
       {
@@ -3754,7 +3430,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     aggregateTimeout: 0
   },
   experiments: {
-    newCache: true,
     sourceImport: true,
     runtimeMode: 'rspack'
   },
@@ -3837,10 +3512,20 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     rules: [
       /* config.module.rule('mjs') */
       {
-        test: /\\.m?js/,
+        test: /\\.m?js$/,
         resolve: {
           fullySpecified: false
         }
+      },
+      /* config.module.rule('raw') */
+      {
+        dependency: [
+          'esm',
+          'commonjs'
+        ],
+        resourceQuery: /[?&]raw(?:&|=|$)/,
+        type: 'asset/source',
+        as: '[resource-path].text'
       },
       /* config.module.rule('css') */
       {
@@ -3849,13 +3534,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
           not: 'url'
         },
         oneOf: [
-          /* config.module.rule('css').oneOf('css-text') */
-          {
-            'with': {
-              type: 'text'
-            },
-            type: 'asset/source'
-          },
           /* config.module.rule('css').oneOf('css-url') */
           {
             resourceQuery: /[?&]url(?:&|=|$)/,
@@ -4015,18 +3693,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
               }
             ]
           },
-          /* config.module.rule('js').oneOf('js-text') */
-          {
-            'with': {
-              type: 'text'
-            },
-            type: 'asset/source'
-          },
-          /* config.module.rule('js').oneOf('js-raw') */
-          {
-            resourceQuery: /[?&]raw(?:&|=|$)/,
-            type: 'asset/source'
-          },
           /* config.module.rule('js').oneOf('js') */
           {
             use: [
@@ -4075,6 +3741,14 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
       },
       /* config.module.rule('js-data-uri') */
       {
+        'with': {
+          type: {
+            not: [
+              'text',
+              'bytes'
+            ]
+          }
+        },
         mimetype: {
           or: [
             'text/javascript',
@@ -4143,18 +3817,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
           },
-          /* config.module.rule('image').oneOf('image-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('image').oneOf('image-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
-          },
           /* config.module.rule('image').oneOf('image-asset') */
           {
             type: 'asset',
@@ -4185,18 +3847,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
           {
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
-          },
-          /* config.module.rule('svg').oneOf('svg-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('svg').oneOf('svg-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
           },
           /* config.module.rule('svg').oneOf('svg-asset') */
           {
@@ -4229,18 +3879,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
           },
-          /* config.module.rule('media').oneOf('media-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('media').oneOf('media-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
-          },
           /* config.module.rule('media').oneOf('media-asset') */
           {
             type: 'asset',
@@ -4271,18 +3909,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
           {
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
-          },
-          /* config.module.rule('font').oneOf('font-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('font').oneOf('font-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
           },
           /* config.module.rule('font').oneOf('font-asset') */
           {
@@ -4315,18 +3941,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             type: 'asset/inline',
             resourceQuery: /[?&]inline(?:&|=|$)/
           },
-          /* config.module.rule('assets').oneOf('assets-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('assets').oneOf('assets-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
-          },
           /* config.module.rule('assets').oneOf('assets-asset') */
           {
             type: 'asset',
@@ -4338,24 +3952,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
             generator: {
               filename: 'static/assets/[name][ext]'
             }
-          }
-        ]
-      },
-      /* config.module.rule('json') */
-      {
-        test: /\\.json$/i,
-        oneOf: [
-          /* config.module.rule('json').oneOf('json-asset-text') */
-          {
-            type: 'asset/source',
-            'with': {
-              type: 'text'
-            }
-          },
-          /* config.module.rule('json').oneOf('json-asset-raw') */
-          {
-            type: 'asset/source',
-            resourceQuery: /[?&]raw(?:&|=|$)/
           }
         ]
       },
@@ -4409,8 +4005,6 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
     ]
   },
   optimization: {
-    chunkIds: 'compact-hashed',
-    moduleIds: 'compact-hashed',
     minimize: true,
     splitChunks: {
       chunks: 'all'
@@ -4452,7 +4046,7 @@ exports[`Should compose create Rsbuild config correctly > Merge Rsbuild config i
       }
     ),
     /* config.plugin('RsbuildCorePlugin') */
-    {},
+    new RsbuildCorePlugin(),
     /* config.plugin('define') */
     new DefinePlugin(
       {

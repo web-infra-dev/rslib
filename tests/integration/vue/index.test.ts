@@ -74,7 +74,7 @@ describe.runIf(platform() !== 'win32')('ESM', async () => {
             }
         };
         const exportHelper = rspackRequire("<MODULE_ID>");
-        const __exports__ = /*#__PURE__*/ (0, exportHelper.A)(Buttonvue_type_script_setup_true_lang_js, [
+        const __exports__ = /*#__PURE__*/ exportHelper.A(Buttonvue_type_script_setup_true_lang_js, [
             [
                 '__scopeId',
                 "data-v-1e8aa170"
@@ -147,7 +147,7 @@ describe.runIf(platform() !== 'win32')('ESM', async () => {
             }
         };
         const exportHelper = rspackRequire("<MODULE_ID>");
-        const __exports__ = /*#__PURE__*/ (0, exportHelper.A)(Buttonvue_type_script_setup_true_lang_js, [
+        const __exports__ = /*#__PURE__*/ exportHelper.A(Buttonvue_type_script_setup_true_lang_js, [
             [
                 '__scopeId',
                 "data-v-1e8aa170"
