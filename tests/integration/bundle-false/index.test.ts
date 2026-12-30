@@ -267,7 +267,6 @@ test('svgr in bundleless', async () => {
   const fixturePath = join(__dirname, 'svgr');
   const { contents } = await buildAndGetResults({ fixturePath });
 
-  // TODO: import "react"; in output now, we should shake this
   expect(Object.values(contents.esm)[0]).toMatchSnapshot();
   expect(Object.values(contents.cjs)[0]).toMatchSnapshot();
 });

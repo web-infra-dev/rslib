@@ -54,9 +54,9 @@ test('resolve false', async () => {
     };
     var hasOwnProperty = (obj, prop)=>Object.prototype.hasOwnProperty.call(obj, prop);
     moduleFactories.add({
-        iP () {}
+        i () {}
     });
-    const util_ignored_ = rspackRequire("iP");
+    const util_ignored_ = rspackRequire("i");
     var util_ignored__default = /*#__PURE__*/ compatGetDefaultExport(util_ignored_);
     console.log('foo:', util_ignored__default());
     console.log('bar: ', "bar");
