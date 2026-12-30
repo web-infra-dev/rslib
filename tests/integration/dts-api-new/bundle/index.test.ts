@@ -215,4 +215,18 @@ describe('dts with JavaScript API when bundle: true', () => {
     // override with bundledPackages
     expect(entries.esm2).not.toContain(`import { Action } from 'redux';`);
   });
+
+  test('bundles inherited aliases and preserves JS output for invalid paths', async () => {
+    const { js, dts } = await buildAndGetResults({
+      fixturePath: join(__dirname, 'alias'),
+      type: 'all',
+      logLevel: 'silent',
+    });
+    expect(dts.entries.esm0).toContain(
+      'function label(value: number): string;',
+    );
+    expect(dts.entries.esm0).toContain("Explicit = 'manual'");
+    expect(js.entries.esm1).toContain('label');
+    expect(dts.files.esm1).toBeUndefined();
+  });
 });

@@ -76,15 +76,18 @@ describe('TypeScript 7.1 stable JavaScript API', () => {
       type: 'dts',
     });
     const { esm0: bundleless, esm1: bundle } = contents;
-    expect(getFileBySuffix(bundleless!, 'index.d.ts')).toContain(
-      "from './Button.vue'",
-    );
+    const index = getFileBySuffix(bundleless!, 'index.d.ts');
+    expect(index).toContain("from './Button.vue'");
+    expect(index).toContain("from './Badge.vue'");
     const component = getFileBySuffix(bundleless!, 'Button.d.vue.ts');
     expect(component).toContain("from './props.js'");
     const bundled = getFileBySuffix(bundle!, 'index.d.ts');
     expect(bundled).toContain('export declare const Button');
     expect(bundled).toContain('label: string');
     expect(bundled).not.toContain('./Button.vue');
+    expect(bundled).toContain('export declare const Badge');
+    expect(bundled).toContain('text: string');
+    expect(bundled).not.toContain('@/Badge.vue');
 
     for (const declaration of [component, bundled]) {
       expect(declaration).toContain('DefineComponent');

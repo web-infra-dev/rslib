@@ -7,3 +7,4 @@ export const foo: Foo = {
 };
 
 export { sum } from './sum';
+export { double } from '@/sum';

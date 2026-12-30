@@ -191,6 +191,7 @@ export const pluginDts: (options?: PluginDtsOptions) => RsbuildPlugin = (
           const loadedTsconfig = loadResolvedTsconfig(
             cwd,
             configuredTsconfigPath,
+            bundle,
           );
           tsconfigPath = loadedTsconfig?.path;
           tsConfigResult = loadedTsconfig?.config;
@@ -266,7 +267,7 @@ export const pluginDts: (options?: PluginDtsOptions) => RsbuildPlugin = (
               })
             : [],
           tsconfigPath,
-          bundleTsconfigPath: resolvedBundleTsconfigPath ?? tsconfigPath,
+          bundleTsconfigPath: resolvedBundleTsconfigPath,
           tsConfigResult,
           name: environment.name,
           cwd,
