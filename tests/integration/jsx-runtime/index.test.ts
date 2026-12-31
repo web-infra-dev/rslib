@@ -1,7 +1,7 @@
 import { pluginReact } from '@rsbuild/plugin-react';
 import { createRslib } from '@rslib/core';
 import { expect, test } from '@rstest/core';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { proxyConsole } from 'test-helper';
@@ -69,3 +69,54 @@ test.each([
     }
   },
 );
+
+test('does not warn about an unused classic oneOf fallback', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'rslib-jsx-'));
+  const { logs, restore } = proxyConsole('warn');
+  try {
+    await writeFile(join(cwd, 'package.json'), '{}');
+    await writeFile(join(cwd, 'index.tsx'), 'export const element = <div />;');
+    await writeFile(
+      join(cwd, 'tsconfig.json'),
+      JSON.stringify({ compilerOptions: { jsx: 'react-jsx' } }),
+    );
+    const rslib = await createRslib({
+      cwd,
+      config: {
+        lib: [{ format: 'esm' }],
+        performance: { printFileSize: false },
+        source: { entry: { index: './index.tsx' } },
+        output: { externals: ['react/jsx-runtime'] },
+        tools: {
+          bundlerChain: (chain, { CHAIN_ID }) => {
+            chain.module.rules.delete(CHAIN_ID.RULE.JS);
+          },
+          rspack: (config) => {
+            config.module?.rules?.push({
+              test: /\.tsx$/,
+              oneOf: (['automatic', 'classic'] as const).map((runtime) => ({
+                test: runtime === 'automatic' ? /index\.tsx$/ : undefined,
+                loader: 'builtin:swc-loader',
+                options: {
+                  jsc: {
+                    parser: { syntax: 'typescript', tsx: true },
+                    transform: { react: { runtime } },
+                  },
+                },
+              })),
+            });
+          },
+        },
+      },
+    });
+    await (await rslib.build()).close();
+
+    const output = await readFile(join(cwd, 'dist/index.mjs'), 'utf8');
+    expect(output).toContain('react/jsx-runtime');
+    const warnings = logs.filter((log) => log.includes('compilerOptions.jsx'));
+    expect(warnings).toEqual([]);
+  } finally {
+    restore();
+    await rm(cwd, { recursive: true, force: true });
+  }
+});

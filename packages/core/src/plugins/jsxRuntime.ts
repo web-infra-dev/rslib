@@ -54,8 +54,8 @@ export function registerJsxRuntimeCheck(rsbuild: RsbuildInstance): void {
         return;
       }
 
-      const runtimes = [...getReactRuntimes(rules)];
-      if (!runtimes.length) {
+      const runtimes = new Set(getReactRuntimes(rules));
+      if (runtimes.size !== 1) {
         return;
       }
 
@@ -74,7 +74,7 @@ export function registerJsxRuntimeCheck(rsbuild: RsbuildInstance): void {
         default:
           return;
       }
-      if (!runtimes.includes(conflictingRuntime)) {
+      if (!runtimes.has(conflictingRuntime)) {
         return;
       }
 
