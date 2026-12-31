@@ -9,6 +9,7 @@ import {
 import util from 'node:util';
 import { composeRsbuildEnvironments, pruneEnvironments } from './config';
 import type { LoadConfigResult } from './loadConfig';
+import { registerJsxRuntimeCheck } from './plugins/jsxRuntime';
 import type {
   Format,
   RequireKey,
@@ -239,6 +240,7 @@ export async function createRslib(
     }
 
     applyDebugInspectConfigPlugin(rsbuildInstance, config);
+    registerJsxRuntimeCheck(rsbuildInstance);
 
     for (const callback of onAfterCreateRsbuildCallbacks) {
       await callback({ rsbuild: rsbuildInstance });
